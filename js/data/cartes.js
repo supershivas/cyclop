@@ -6,7 +6,7 @@
 //   r     : la description à chaque rareté ; `[[terme]]` s'explique au survol (GLOSSAIRE_CARTES), `[[terme|texte]]` montre le texte
 //   image : ce que montrera l'image de la carte (une place vide pour l'instant)
 //   stock : la carte reste dans les données mais n'est plus tirée (Jérôme, 27 nov., après l'audit de docs/chantiers/cartes-wtf.md)
-// Les effets (ce que la carte fait en jeu) ne sont pas encore branchés : ils viendront rareté par rareté, famille par famille.
+// Les effets (ce que la carte fait en jeu, rareté par rareté) : data/cartes-effets.js, joués par js/cartes-effets.js (S1, 29 nov.).
 
 // Les six familles (Jérôme, 26 nov. : « six, trois tirées chaque soir » ; 27 nov. : la percée et la main remplacent les engins et les largages)
 export const FAMILLES_CARTES = {

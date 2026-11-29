@@ -45,7 +45,7 @@ export const CAPRICES = [
   { id: 'mine', nom: 'La mine', rarete: 'epique', icone: '◉', camp: true,
     court: 'Une mine saute sous une tranchée : un cratère géant, une brèche à prendre',
     effet: 'Des sapeurs avaient creusé sous une tranchée d\'un camp tiré au hasard : elle saute. Un cratère géant, un tronçon rasé, une brèche à prendre ou à boucher en courant.',
-    cal: '220', coups: 6, ecart: 4, duree: 6 },
+    cal: '220', coups: 6, ecart: 4, duree: 6, vise: 40, victime: true },      // victime : son camp est celui qu'elle frappe ; vise : m ; la mine en poche (une carte du soir) saute sous leur tranchée la plus proche du clic, à moins de cette distance
   { id: 'as', nom: 'L\'as', rarete: 'legendaire', icone: '✈', camp: true,
     court: 'Un as, presque invincible, mitraille trois fois les lignes d\'en face ; abattu, il laisse une caisse légendaire',
     effet: 'Un as d\'un camp tiré au hasard passe trois fois au-dessus des lignes d\'en face en mitraillant ; son avion est six fois plus solide qu\'un autre. Abattu, il tombe avec une caisse légendaire.',

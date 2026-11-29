@@ -12,7 +12,7 @@
 //   C(rayon, hauteur, x, y, z, couleur, rotation, pans)           un cylindre (debout ; la rotation le couche), 8 pans par défaut
 //   K(rayon, hauteur, x, y, z, couleur, rotation, pans)           un cône, la pointe en haut
 // `rotation` : [rx, ry, rz] en radians (ou rien).
-import { RARETES_COULEURS, RARETES_BRILLANCE } from '../palette.js?v=0.170.8';
+import { RARETES_COULEURS, RARETES_BRILLANCE } from '../palette.js?v=0.170.9';
 
 const B = (w, h, d, x, y, z, c, r) => ({ f: 'b', t: [w, h, d], p: [x, y, z], c, r });
 const C = (rayon, h, x, y, z, c, r, n = 8) => ({ f: 'c', t: [rayon, h], p: [x, y, z], c, r, n });
@@ -190,7 +190,36 @@ export const OBJETS = [
     modele: [C(0.035, 0.18, 0, 0.09, 0, 'e', null, 8), C(0.04, 0.02, 0, 0.18, 0, 's', null, 8), C(0.018, 0.4, 0, -0.1, 0, 'b', null, 6), C(0.025, 0.06, 0, 0.21, 0, 'v', null, 6)] },
 ];
 for (const k of ORDRE_RARETES) RARETES[k].objets = OBJETS.filter(o => o.rarete === k).length;
-export const OBJET = Object.fromEntries(OBJETS.map(o => [o.id, o]));
+
+// Les objets des cartes du soir (lot 1 ; js/cartes-effets.js, data/cartes-effets.js) : ils n'arrivent que dans la musette, jamais d'une caisse (`horsCaisse`) ;
+// ni dans la vitrine ni dans le tirage. `e.caprice` : un caprice en poche, qu'on déclenche là où l'on clique (`e.reglage` : ce que la carte y change) ;
+// `icone` : l'icône de la musette (celle du caprice), à la place de celle de la catégorie. Sans modèle : ils ne tombent pas sur le champ.
+const ROULE = (cal, n) => Array.from({ length: n }, (_, k) => [cal, 30 * k, 8 * k]);
+export const OBJETS_CARTES = [
+  { id: 'roulant4', nom: 'Barrage roulant de quatre salves', rarete: 'rare', cat: 'bombardement', e: { tirs: ROULE('75', 4) },
+    effet: 'Quatre salves de 75 qui avancent de 30 m en 30 m vers l\'ennemi, toutes les 8 s.', court: '4 salves de 75 qui avancent · à viser' },
+  { id: 'roulant5', nom: 'Barrage roulant de cinq salves', rarete: 'epique', cat: 'bombardement', e: { tirs: ROULE('75', 5) },
+    effet: 'Cinq salves de 75 qui avancent de 30 m en 30 m vers l\'ennemi, toutes les 8 s.', court: '5 salves de 75 qui avancent · à viser' },
+  { id: 'roulant155', nom: 'Barrage roulant de 155', rarete: 'legendaire', cat: 'bombardement', e: { tirs: ROULE('155', 5) },
+    effet: 'Cinq salves de 155 qui avancent de 30 m en 30 m vers l\'ennemi, toutes les 8 s.', court: '5 salves de 155 qui avancent · à viser' },
+  { id: 'tirTriple', nom: 'Trois barrages de 220', rarete: 'legendaire', cat: 'bombardement', e: { tirs: [['220', 0, 0], ['220', 0, 0.4], ['220', 0, 0.8]] },
+    effet: 'Trois barrages de 220 au même endroit (18 obus).', court: '3 × 220 · à viser' },
+  { id: 'capZeppelin', nom: 'Notre zeppelin', rarete: 'rare', cat: 'bombardement', icone: '⬬', e: { caprice: 'zeppelin' },
+    effet: 'Notre dirigeable traverse le front, bas, et bombarde leurs tranchées.', court: 'Le zeppelin · on le lâche' },
+  { id: 'capZeppelinLent', nom: 'Notre zeppelin lent', rarete: 'legendaire', cat: 'bombardement', icone: '⬬', e: { caprice: 'zeppelin', reglage: { lent: 0.5 } },
+    effet: 'Notre dirigeable traverse le front deux fois plus lentement : deux fois plus de bombes sur leurs tranchées.', court: 'Le zeppelin lent · on le lâche' },
+  { id: 'capAs', nom: 'Notre as', rarete: 'legendaire', cat: 'bombardement', icone: '✈', e: { caprice: 'as' },
+    effet: 'Notre as passe trois fois au-dessus de leurs lignes en mitraillant.', court: 'L\'as · trois passages' },
+  { id: 'capAs6', nom: 'Notre as, six passages', rarete: 'relique', cat: 'bombardement', icone: '✈', e: { caprice: 'as', reglage: { passes: 6 } },
+    effet: 'Notre as passe six fois au-dessus de leurs lignes en mitraillant.', court: 'L\'as · six passages' },
+  { id: 'capMine', nom: 'La mine', rarete: 'epique', cat: 'bombardement', icone: '◉', e: { caprice: 'mine' },
+    effet: 'On clique une de leurs tranchées : elle saute (un cratère géant, une brèche).', court: 'La mine · sous leur tranchée' },
+  { id: 'capGaz', nom: 'La nappe de gaz', rarete: 'epique', cat: 'bombardement', icone: '☁', e: { caprice: 'gaz' },
+    effet: 'Un nuage de chlore part de là où l\'on clique et dérive avec le vent : il peut revenir sur nous.', court: 'Le gaz · le vent décide' },
+  { id: 'capGazLarge', nom: 'La grande nappe de gaz', rarete: 'legendaire', cat: 'bombardement', icone: '☁', e: { caprice: 'gaz', reglage: { large: 1.5 } },
+    effet: 'Un nuage de chlore une fois et demie plus large, qui dérive avec le vent : il peut revenir sur nous.', court: 'Le grand gaz · le vent décide' },
+].map(o => ({ ...o, horsCaisse: true }));
+export const OBJET = Object.fromEntries([...OBJETS, ...OBJETS_CARTES].map(o => [o.id, o]));
 export const INDICE_OBJET = Object.fromEntries(OBJETS.map((o, k) => [o.id, k]));
 export const musetteObjet = O => !!O.e.tirs;      // un objet à viser : il va dans la musette
 

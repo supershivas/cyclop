@@ -1,5 +1,8 @@
 # Journal des versions
 
+## 0.170.9 — 2026-11-29
+- Édition itch : les cartes du soir agissent en jeu (obus dans la musette, caprices en poche, héros, renforts, clairon, chars, armes de l'homme incarné, maudites) ; leur écran viendra
+
 ## 0.170.8 — 2026-11-29
 - Au labo : cinq couches pour les cartes du soir (brûlée, sanglante, censurée, enterrée, endeuillée), sur un ruban expliqué au survol
 

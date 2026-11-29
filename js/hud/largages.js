@@ -2,11 +2,11 @@
 // l'a pris ; « Nouvelle découverte » la première fois), la musette (trois emplacements au-dessus du râtelier, touches 7, 8, 9 : un clic arme la visée), et
 // les découvertes (la vitrine de l'accueil : `cyclopeen:decouvertes`, hud/vitrine.js). Le joueur apprend ce que fait un objet : (1) le fumigène et l'avion
 // (le carnet), (2) la flèche de sa couleur et le survol (la bulle), (3) le bandeau à la prise, (4) l'anneau sous l'homme boosté, (5) le carnet du soir.
-import { OBJET, RARETES, CATEGORIES, LARGAGE } from '../data/largages.js?v=0.170.8';
-import { CAPRICE, CAPRICES_JOUR } from '../data/caprices.js?v=0.170.8';
-import { zone, zoneDe, lettreZone } from '../bataille.js?v=0.170.8';
-import { prochaineCaisse, milieu } from '../largages.js?v=0.170.8';
-import { capricePrevu, lieuCaprice } from '../caprices.js?v=0.170.8';
+import { OBJET, RARETES, CATEGORIES, LARGAGE } from '../data/largages.js?v=0.170.9';
+import { CAPRICE, CAPRICES_JOUR } from '../data/caprices.js?v=0.170.9';
+import { zone, zoneDe, lettreZone } from '../bataille.js?v=0.170.9';
+import { prochaineCaisse, milieu } from '../largages.js?v=0.170.9';
+import { capricePrevu, lieuCaprice } from '../caprices.js?v=0.170.9';
 
 const el = (tag, cls, txt) => { const e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; };
 
@@ -146,7 +146,7 @@ export function creerLargagesHud({ $, bataille, moi, viser, decouvertes, son, al
       b.classList.toggle('vide', !O); b.classList.toggle('muet', !O); b.classList.toggle('vise', vise === k);
       b.setAttribute('aria-disabled', O ? 'false' : 'true');
       b.style.setProperty('--rarete', O ? RARETES[O.rarete].couleur : 'transparent');
-      b.querySelector('.objet-icone').textContent = O ? CATEGORIES[O.cat].icone : '';
+      b.querySelector('.objet-icone').textContent = O ? O.icone ?? CATEGORIES[O.cat].icone : '';      // (`icone` : un caprice en poche, une carte du soir)
       b.querySelector('b').textContent = O ? O.nom : 'Vide';
       b.querySelector('span').textContent = O ? (vise === k ? 'VISER' : 'PRÊT') : '';
       b.title = O ? `${O.nom} (${RARETES[O.rarete].nom}) : ${O.effet} Touche ${7 + k}, puis un clic sur le champ.` : `Musette, emplacement ${7 + k} : vide. Un objet de bombardement ramené dans une tranchée s'y range.`;

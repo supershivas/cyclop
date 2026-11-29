@@ -10,15 +10,16 @@
      { letal: le jour des balles incendiaires, bombes: celles qui restent pour le prochain vol } ;
    - le boost d'un régiment est sur le régiment (`reg.boost` : { o, fin, tir, vit, intrepide, pertes, tenace, aura }).
    Le calendrier ne tire rien du générateur : l'heure, l'endroit et l'objet viennent d'un hachage (graine, jour, numéro). */
-import { OBJET, LARGAGE as L, tirerObjet, musetteObjet } from './data/largages.js?v=0.170.8';
-import { CALIBRES } from './data/calibres.js?v=0.170.8';
-import { hash2 } from './lib/rng.js?v=0.170.8';
-import { ajouterSoldat, poserCaracs, effrayer, DENSITE, GRILLE, place } from './army.js?v=0.170.8';
-import { ligneY } from './tranchees.js?v=0.170.8';
-import { departCaracs } from './identite.js?v=0.170.8';
-import { positionDe } from './avions.js?v=0.170.8';
-import { pvAvion, sortieCaserne } from './camp.js?v=0.170.8';
-import { NIDS } from './data/nids.js?v=0.170.8';
+import { OBJET, LARGAGE as L, tirerObjet, musetteObjet, ORDRE_RARETES } from './data/largages.js?v=0.170.9';
+import { CALIBRES } from './data/calibres.js?v=0.170.9';
+import { hash2 } from './lib/rng.js?v=0.170.9';
+import { ajouterSoldat, poserCaracs, effrayer, DENSITE, GRILLE, place } from './army.js?v=0.170.9';
+import { ligneY } from './tranchees.js?v=0.170.9';
+import { departCaracs } from './identite.js?v=0.170.9';
+import { positionDe } from './avions.js?v=0.170.9';
+import { pvAvion, sortieCaserne } from './camp.js?v=0.170.9';
+import { NIDS } from './data/nids.js?v=0.170.9';
+import { CAPRICE } from './data/caprices.js?v=0.170.9';
 
 const NOUS = 0, EUX = 1;
 const PAS_LARGAGE = 1 / 30;
@@ -51,7 +52,7 @@ export function boostsDe(etat) {
   const S = etat.largages?.soldats;
   if (!S?.length) return null;
   const m = new Map();
-  for (const s of S) m.set(s.id, { ...OBJET[s.o].e, ...(OBJET[s.o].e.soldat ?? {}), o: s.o });
+  for (const s of S) m.set(s.id, { ...m.get(s.id), ...OBJET[s.o].e, ...(OBJET[s.o].e.soldat ?? {}), ...(s.e ?? {}), o: s.o });      // (les cartes du soir, cartes-effets.js : un homme peut en avoir plusieurs ; `s.e` : ce que la carte change à l'objet)
   return m;
 }
 /* Les hommes qui courent vers une caisse : numéro → [x, y] (army.js : leur but, à la place de leur place) */
@@ -68,7 +69,7 @@ function ciblesDe(etat) {
 function indiceDe(A, id) { for (let k = 0; k < A.n; k++) if (A.id[k] === id) return k; return -1; }
 
 // Le centre du carré le plus dense de `camp` à moins de `portee` m de (x, y) (le but d'une grenade, du tromblon) ; null s'il n'y a personne
-function cibleDense(A, x, y, camp, portee) {
+export function cibleDense(A, x, y, camp, portee) {
   const de = A.dens[camp], rB = Math.ceil(portee / DENSITE), bx = (x / DENSITE) | 0, by = (y / DENSITE) | 0;
   let best = -1, bn = 0, bx2 = 0, by2 = 0;
   for (let oy = -rB; oy <= rB; oy++) for (let ox = -rB; ox <= rB; ox++) {
@@ -79,6 +80,13 @@ function cibleDense(A, x, y, camp, portee) {
     best = yy * A.dw + xx; bn = m; bx2 = cx; by2 = cy;
   }
   return best < 0 ? null : [bx2, by2];
+}
+
+// Entre le milieu du no man's land (f = 0) et notre première ligne (f = 1) à l'abscisse x (sans tranchées : nos régiments) : une caisse « de notre côté »
+function versNous(B, x, f) {
+  const m = milieu(B, x), n = B.lignes?.find(l => l.camp === NOUS && l.rang === 0);
+  const r = B.etat.regiments.filter(q => q.camp === NOUS && q.effectif > 0), yn = n ? ligneY(n, x) : r.length ? r.reduce((s, q) => s + q.depart.y, 0) / r.length : m;
+  return m + (yn - m) * f;
 }
 
 // ─── Le calendrier : un avion de temps en temps, au-dessus du no man's land ───
@@ -112,19 +120,22 @@ export function prochaineCaisse(B, zone) {
   return { t: LG.prochain + 2.5, x: Math.round((Z.x0 + marge + hash2(etat.graine | 0, LG.n, 601) * (Z.x1 - Z.x0 - 2 * marge)) * 10) / 10 };
 }
 /* Une caisse lâchée au temps `t0` (la pluie de caisses et l'as des caprices s'en servent aussi, caprices.js) : l'endroit et l'objet du hachage de son numéro,
-   sauf `force` : { o (un objet imposé), rarete (une rareté imposée), x, y (le point de chute) }. Rend son numéro. */
+   sauf `force` : { o (un objet imposé), rarete (une rareté imposée), x, y (le point de chute), cote (de 0, le milieu du no man's land, à 1, notre première ligne),
+   monte (raretés en plus) }. Les cartes du soir (cartes-effets.js) règlent les caisses d'un jour par `LG.reglage` { jour, cote, monte }. Rend son numéro. */
 export function lacherCaisse(B, zone, t0, force = {}) {
   const { etat } = B, LG = etat.largages, g = etat.graine | 0;
   const n = LG.n++, u = k => hash2(g, n, 600 + k);
   const Z = zone, marge = 0.12 * (Z.x1 - Z.x0);
   const x = force.x ?? Math.round((Z.x0 + marge + u(1) * (Z.x1 - Z.x0 - 2 * marge)) * 10) / 10;
-  const y = force.y ?? Math.round((milieu(B, x) + (u(2) - 0.5) * 14) * 10) / 10;
-  const O = force.o ? OBJET[force.o] : force.rarete ? tirerDe(force.rarete, u(4)) : tirerObjet(u(3), u(4));
+  const rg = LG.reglage?.jour === etat.jour ? LG.reglage : null, cote = force.cote ?? rg?.cote ?? 0, monte = force.monte ?? rg?.monte ?? 0;
+  const y = force.y ?? Math.round(((cote ? versNous(B, x, cote) : milieu(B, x)) + (u(2) - 0.5) * 14) * 10) / 10;
+  let O = force.o ? OBJET[force.o] : force.rarete ? tirerDe(force.rarete, u(4)) : tirerObjet(u(3), u(4));
+  if (monte && !force.o) O = tirerDe(ORDRE_RARETES[Math.min(ORDRE_RARETES.length - 1, ORDRE_RARETES.indexOf(O.rarete) + monte)], u(4));
   LG.caisses.push({ id: n, o: O.id, x, y, dir: u(5) < 0.5 ? 1 : -1, t0: Math.round(t0 * 30) / 30, etat: 'chute', porteur: -1, camp: -1, coureurs: [], px: x, py: y });
   B.evenements.push({ type: 'largage', caisse: n, o: O.id, x, y });
   return n;
 }
-const tirerDe = (rarete, v) => { const l = Object.values(OBJET).filter(o => o.rarete === rarete); return l[Math.min(l.length - 1, Math.floor(v * l.length))]; };
+const tirerDe = (rarete, v) => { const l = Object.values(OBJET).filter(o => o.rarete === rarete && !o.horsCaisse); return l[Math.min(l.length - 1, Math.floor(v * l.length))]; };
 
 // Les coureurs : les `coureurs` hommes valides de chaque camp les plus proches, à moins de `rayonCourse` m (ni blessés, ni en déroute, ni à une mitrailleuse, ni pilotés)
 function choisirCoureurs(B, c, ctx) {
@@ -287,7 +298,7 @@ function prendre(B, ctx, c, i, zone) {
 
 // ─── Les effets ───
 
-function appliquer(B, ctx, O, camp, i, zone) {
+export function appliquer(B, ctx, O, camp, i, zone) {
   const { etat, armee: A } = B, LG = etat.largages, e = O.e, t = etat.temps, reg = etat.regiments[A.reg[i]];
   if (O.cat === 'soldat' || e.soldat) {
     const d = e.soldat?.duree ?? e.duree;
@@ -336,7 +347,7 @@ function guerir(B, reg) {
 }
 
 /* Des hommes en plus pour un régiment : ils sortent de la caserne (ou arrivent par l'arrière, 12 m derrière sa place) et rejoignent les rangs */
-function ajouterHommes(B, reg, n, rng) {
+export function ajouterHommes(B, reg, n, rng) {
   const { etat, armee: A } = B, LG = etat.largages, S = sortieCaserne(etat, reg.camp);
   let slot = 0;
   for (let i = 0; i < A.n; i++) if (A.reg[i] === reg.id) slot = Math.max(slot, A.slot[i] + 1);
@@ -354,7 +365,8 @@ function ajouterHommes(B, reg, n, rng) {
 }
 
 // Chaque homme du régiment qui a l'ennemi à moins de `portee` m lance ses grenades sur le plus gros groupe à sa portée, une toutes les 0,7 s
-function grenadesDuRegiment(B, ctx, reg, e) {
+// `muet` (les cartes du soir) : personne à portée, rien n'est dit ; rend le nombre d'hommes qui lancent
+export function grenadesDuRegiment(B, ctx, reg, e, muet = false) {
   const { etat, armee: A } = B, LG = etat.largages, t = etat.temps;
   let n = 0;
   for (let i = 0; i < A.n; i++) {
@@ -363,7 +375,9 @@ function grenadesDuRegiment(B, ctx, reg, e) {
     for (let k = 0; k < e.grenades; k++) LG.grenades.push({ x: Math.round((c[0] + (ctx.rng() - 0.5) * 8) * 10) / 10, y: Math.round((c[1] + (ctx.rng() - 0.5) * 8) * 10) / 10, t: t + 1.5 + k * 0.7 + (n % 10) * 0.07, camp: reg.camp });
     n++;
   }
+  if (!n && muet) return 0;
   B.evenements.push({ type: 'grenades-objet', camp: reg.camp, reg: reg.id, n: n * e.grenades });
+  return n;
 }
 
 // La flamme : les hommes d'en face à moins de `portee` m, devant lui (vers le plus gros groupe), brûlent (une chance sur trois) ou fuient
@@ -381,8 +395,8 @@ function flamme(B, ctx, rng, i, portee) {
 
 // Le tir d'un homme boosté (army.js et tir-joueur.js l'appellent) : un obus là où va la balle, ou une balle qui tue à coup sûr ; les coups se comptent
 function tirBooste(B, ctx, i, b, tx, ty) {
-  const LG = B.etat.largages, s = LG.soldats.find(q => q.id === B.armee.id[i]);
-  if (s && s.coups != null) s.coups--;
+  const LG = B.etat.largages, id = B.armee.id[i];
+  for (const s of LG.soldats) if (s.id === id && s.coups != null) s.coups--;      // (plusieurs objets d'un homme : ceux des cartes du soir)
   if (b.obus && tx !== undefined) ctx.obus(Math.round(tx * 10) / 10, Math.round(ty * 10) / 10, b.obus);
 }
 
@@ -400,7 +414,7 @@ function couperFil(B, x, demi, camp, y) {
 }
 
 // Un nid de mitrailleuse neuf sur la tranchée tenue par `camp` la plus proche de (x, y)
-function poserNid(B, camp, x, y) {
+export function poserNid(B, camp, x, y) {
   const { etat } = B;
   let best = -1, bd = Infinity;
   B.troncons.forEach((tr, k) => {
@@ -425,6 +439,12 @@ export function peutUtiliserObjet(B, camp, k, x, y, zone) {
   const o = LG.musette[camp][k];
   if (!o) return { refus: 'Rien à cet emplacement de la musette.' };
   if (!(x >= zone.x0 && x < zone.x1 && y >= zone.y0 && y < zone.y1)) return { refus: 'Hors du secteur.' };
+  const c = OBJET[o].e.caprice;      // un caprice en poche (une carte du soir) : un seul caprice à la fois
+  if (c) {
+    if (!etat.caprices) return { refus: 'Pas de caprices dans cette bataille.' };
+    if (etat.caprices.actif || etat.caprices.poche) return { refus: 'Un caprice est déjà en cours : il faut attendre qu\'il finisse.' };
+    if (c === 'mine' && B.troncons?.length && !trancheeVisee(B, 1 - camp, x, y)) return { refus: `La mine : visez une de leurs tranchées (à moins de ${CAPRICE.mine.vise} m).` };
+  }
   return { ok: true, o };
 }
 export function utiliserObjet(B, camp, k, x, y, zone) {
@@ -432,10 +452,24 @@ export function utiliserObjet(B, camp, k, x, y, zone) {
   if (!p.ok) return p;
   const { etat } = B, O = OBJET[p.o], sens = camp === NOUS ? -1 : 1;
   etat.largages.musette[camp].splice(k, 1);
-  for (const [cal, avance, delai, reste] of O.e.tirs) {
+  for (const [cal, avance, delai, reste] of O.e.tirs ?? []) {
     etat.barrages.push({ camp, cal, x: Math.round(x * 10) / 10, y: Math.round((y + sens * avance) * 10) / 10, reste: reste ?? Math.round(CALIBRES[cal].salve), prochain: etat.temps + 1.5 + delai });
   }
   if (O.e.fil) couperFil(B, x, O.e.fil, camp, y);
+  if (O.e.nid) poserNid(B, camp, x, y);      // le nid du matin (une carte du soir) : là où l'on clique
+  if (O.e.caprice) etat.caprices.poche = { id: O.e.caprice, camp, x: Math.round(x * 10) / 10, y: Math.round(y * 10) / 10, ...(O.e.reglage ?? {}) };      // il part au pas suivant (caprices.js)
   B.evenements.push({ type: 'objet-utilise', camp, o: O.id, x, y });
   return { ok: true, o: O.id };
+}
+
+// La tranchée tenue par `camp` la plus proche de (x, y), à moins de `CAPRICE.mine.vise` m : [tronçon, k] ou null (la mine en poche)
+export function trancheeVisee(B, camp, x, y) {
+  let best = null, bd = CAPRICE.mine.vise;
+  B.troncons.forEach((tr, k) => {
+    const Lg = B.lignes[tr.ligne];
+    if (Lg.camp !== camp || B.etat.troncons[k] !== camp) return;
+    const cx = Math.max(tr.x0, Math.min(tr.x1, x)), d = Math.hypot(cx - x, ligneY(Lg, cx) - y);
+    if (d < bd) { bd = d; best = [tr, k]; }
+  });
+  return best;
 }

@@ -2,17 +2,18 @@
    tirée d'un hachage de la graine et du jour, tiré selon les poids des raretés des objets parachutés (data/largages.js) ; le camp qu'il touche aussi (hachage).
    Aucun tirage du générateur pour le calendrier ; les effets (obus au hasard, gaz) tirent dans le générateur de la bataille, comme toute la bataille.
 
-   L'état : `etat.caprices` (sauvegardé) : { jour, prevu: { t, id, camp }, actif: { id, camp, t0, fin, ... }, soldats: [{ id, fin }] (les héros), histo: [[jour, id]] }.
+   L'état : `etat.caprices` (sauvegardé) : { jour, prevu: { t, id, camp }, actif: { id, camp, t0, fin, ... }, soldats: [{ id, fin }] (les héros), histo: [[jour, id]],
+   poche: { id, camp, x, y, … } (un caprice en poche tiré de la musette : une carte du soir, cartes-effets.js ; il part au pas suivant, s'il n'y en a pas d'autre en cours) }.
    Branché dans `avancer` après les largages (`avancerCaprices`) : il pose aussi `ctx.cibles` (les héros chargent) et `ctx.boosts` (ils sont invincibles).
    Ce que la bataille lui prête : `ctx.obus`, `ctx.sortirChar`, `ctx.marcher` (bataille.js) ; `lacherCaisse` (largages.js). */
-import { CAPRICES, CAPRICE, CAPRICES_JOUR as CJ } from './data/caprices.js?v=0.170.8';
-import { RARETES, ORDRE_RARETES, OBJET } from './data/largages.js?v=0.170.8';
-import { hash2 } from './lib/rng.js?v=0.170.8';
-import { ligneY } from './tranchees.js?v=0.170.8';
-import { vent } from './data/meteo.js?v=0.170.8';
-import { lacherCaisse, milieu } from './largages.js?v=0.170.8';
-import { ligneDe, tracerVol, positionDe } from './avions.js?v=0.170.8';
-import { pvAvion } from './camp.js?v=0.170.8';
+import { CAPRICES, CAPRICE, CAPRICES_JOUR as CJ } from './data/caprices.js?v=0.170.9';
+import { RARETES, ORDRE_RARETES, OBJET } from './data/largages.js?v=0.170.9';
+import { hash2 } from './lib/rng.js?v=0.170.9';
+import { ligneY } from './tranchees.js?v=0.170.9';
+import { vent } from './data/meteo.js?v=0.170.9';
+import { lacherCaisse, milieu, trancheeVisee } from './largages.js?v=0.170.9';
+import { ligneDe, tracerVol, positionDe } from './avions.js?v=0.170.9';
+import { pvAvion } from './camp.js?v=0.170.9';
 
 const NOUS = 0, EUX = 1, PAS = 1 / 30;
 const r1 = v => Math.round(v * 10) / 10;
@@ -30,7 +31,7 @@ export function capriceDuJour(graine, jour) {
 }
 
 // La première ligne d'un camp à l'abscisse x (sans tranchées : la moyenne des régiments du camp)
-function premiere(B, camp, x, rang = 0) {
+export function premiere(B, camp, x, rang = 0) {
   const L = B.lignes?.find(l => l.camp === camp && l.rang === rang) ?? B.lignes?.find(l => l.camp === camp && l.rang === 0);
   if (L) return ligneY(L, x);
   const r = B.etat.regiments.filter(q => q.camp === camp && q.effectif > 0);
@@ -54,8 +55,8 @@ export function obscuriteCaprice(etat) {
   return Math.max(0, f) * C.noir;
 }
 /* Où est le zeppelin, où est le nuage de gaz (le dessin les lit) */
-export function positionZeppelin(a, t) { return { x: a.x0 + a.dir * CAPRICE.zeppelin.vitesse * (t - a.t0), y: a.y, h: CAPRICE.zeppelin.altitude }; }
-export function positionGaz(a, t) { const d = Math.min(t, a.fin) - a.t0; return { x: a.x0 + a.vx * d, y: a.y0 + a.vy * d, r: CAPRICE.gaz.rayon * Math.min(1, 0.35 + d / 8) }; }
+export function positionZeppelin(a, t) { return { x: a.x0 + a.dir * CAPRICE.zeppelin.vitesse * (a.lent ?? 1) * (t - a.t0), y: a.y, h: CAPRICE.zeppelin.altitude }; }      // (`lent` : le zeppelin d'une carte du soir)
+export function positionGaz(a, t) { const d = Math.min(t, a.fin) - a.t0; return { x: a.x0 + a.vx * d, y: a.y0 + a.vy * d, r: CAPRICE.gaz.rayon * (a.large ?? 1) * Math.min(1, 0.35 + d / 8) }; }
 
 /* Le caprice qui vient (pour l'annonce, v0.164.0) : { t, id, camp } ou null ; et le lieu où regarder, avant qu'il tombe (les mêmes hachages que `demarrer`)
    ou pendant (sa place du moment). Lecture seule. */
@@ -95,6 +96,7 @@ export function avancerCaprices(B, ctx, rng, zone) {
     const K = capriceDuJour(g, etat.jour);
     C.prevu = { t: t - tj + CJ.debut[0] + hash2(g, etat.jour, 911) * (CJ.debut[1] - CJ.debut[0]), id: K.id, camp: hash2(g, etat.jour, 913) < 0.5 ? NOUS : EUX };
   }
+  if (C.poche && !C.actif) { const p = C.poche; C.poche = null; demarrer(B, ctx, rng, zone, { ...p, camp: CAPRICE[p.id].victime ? 1 - p.camp : p.camp, poche: true }); }      // un caprice en poche (une carte du soir ; la mine : `camp` est celui qu'elle frappe)
   if (C.prevu && !C.actif && t >= C.prevu.t) { const p = C.prevu; C.prevu = null; demarrer(B, ctx, rng, zone, p); }
   // les héros : invincibles, ils chargent la tranchée d'en face
   if (C.soldats.length) {
@@ -130,7 +132,7 @@ export function avancerCaprices(B, ctx, rng, zone) {
     }
   }
   if (a.id === 'as') {
-    while (a.passes < K.passes && t >= a.t0 + a.passes * K.ecart) { passeAs(B, a, zone); a.passes++; }
+    while (a.passes < (a.passesN ?? K.passes) && t >= a.t0 + a.passes * K.ecart) { passeAs(B, a, zone); a.passes++; }
     for (const v of etat.mitraillages) if (v.as === a.t0 && !v.recompense && (v.etat === 'chute' || v.etat === 'epave')) {
       v.recompense = true;
       const p = positionDe(v, t);
@@ -153,7 +155,7 @@ function demarrer(B, ctx, rng, zone, p) {
   const u = k => hash2(g, j, 920 + k);
   const a = { id: K.id, camp: p.camp, t0: t, fin: t + K.duree };
   const xAu = k => r1(zone.x0 + 30 + u(k) * (zone.x1 - zone.x0 - 60));
-  C.histo.push([j, K.id]);
+  if (p.poche) a.poche = true; else C.histo.push([j, K.id]);      // (le caprice en poche n'est pas celui du jour)
   if (K.id === 'tirCourt') {
     a.x = xAu(1); a.y = r1(premiere(B, p.camp, a.x));
     etat.barrages.push({ camp: p.camp, cal: K.cal, x: a.x, y: a.y, reste: K.obus, prochain: t + 1.5 });
@@ -190,21 +192,25 @@ function demarrer(B, ctx, rng, zone, p) {
     a.dir = u(9) < 0.5 ? 1 : -1;
     a.y = r1(premiere(B, 1 - p.camp, (zone.x0 + zone.x1) / 2, 1) * 0.5 + premiere(B, 1 - p.camp, (zone.x0 + zone.x1) / 2, 0) * 0.5);
     a.x0 = a.dir > 0 ? zone.x0 - 80 : zone.x1 + 80;
-    a.fin = t + (zone.x1 - zone.x0 + 160) / K.vitesse + 2;
+    if (p.lent) a.lent = p.lent;
+    a.fin = t + (zone.x1 - zone.x0 + 160) / (K.vitesse * (a.lent ?? 1)) + 2;
   } else if (K.id === 'gaz') {
     const v = vent(etat.meteo[j - 1], g, j);
-    a.x0 = xAu(10); a.y0 = r1(milieu(B, a.x0));
+    a.x0 = p.poche ? p.x : xAu(10); a.y0 = p.poche ? p.y : r1(milieu(B, a.x0));      // en poche : il part de là où l'on clique
+    if (p.large) a.large = p.large;
     a.vx = r1(Math.cos(v.ang) * Math.max(0.3, v.force) * K.derive); a.vy = r1(Math.sin(v.ang) * Math.max(0.3, v.force) * K.derive);
   } else if (K.id === 'mine') {
     const ts = B.troncons.map((tr, k) => [tr, k]).filter(([tr, k]) => B.lignes[tr.ligne].camp === p.camp && B.lignes[tr.ligne].rang === 0 && etat.troncons[k] === p.camp);
-    if (ts.length) {
-      const [tr, k] = ts[Math.floor(u(11) * ts.length)], x = (tr.x0 + tr.x1) / 2, y = ligneY(B.lignes[tr.ligne], x);
+    const vise = p.poche ? trancheeVisee(B, p.camp, p.x, p.y) : null;      // en poche : sous leur tranchée la plus proche du clic (le caprice du jour : sous celle du camp tiré)
+    if (vise || (!p.poche && ts.length)) {
+      const [tr, k] = vise ?? ts[Math.floor(u(11) * ts.length)], x = (tr.x0 + tr.x1) / 2, y = ligneY(B.lignes[tr.ligne], x);
       a.x = r1(x); a.y = r1(y); a.troncon = k;
       for (let c = 0; c < K.coups; c++) { const ang = c / K.coups * Math.PI * 2; ctx.obus(r1(x + (c ? Math.cos(ang) * K.ecart : 0)), r1(y + (c ? Math.sin(ang) * K.ecart * 0.6 : 0)), K.cal); }
       if (etat.fil) for (const [tr2, k2] of B.troncons.map((q, n) => [q, n])) if (Math.abs((tr2.x0 + tr2.x1) / 2 - x) < 30) etat.fil[k2] = 0;
-    } else { a.x = xAu(11); a.y = r1(premiere(B, p.camp, a.x)); for (let c = 0; c < K.coups; c++) ctx.obus(r1(a.x + (c - K.coups / 2) * 2), a.y, K.cal); }
+    } else { a.x = p.poche ? p.x : xAu(11); a.y = p.poche ? p.y : r1(premiere(B, p.camp, a.x)); for (let c = 0; c < K.coups; c++) ctx.obus(r1(a.x + (c - K.coups / 2) * 2), a.y, K.cal); }
   } else if (K.id === 'as') {
     a.passes = 0;
+    if (p.passes) a.passesN = p.passes;
   } else if (K.id === 'eclipse') {
     etat.ia.barrage = Math.max(etat.ia.barrage, a.fin); etat.ia.offensive = Math.max(etat.ia.offensive, a.fin);
   } else if (K.id === 'seisme') {

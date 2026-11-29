@@ -14,48 +14,49 @@
    La sauvegarde (photo) garde la graine, la liste compacte des impacts, l'état
    de la foule et les petites couches de logique ; jamais le relief : il se
    rejoue depuis la graine et les impacts (rejouerTerrain). */
-import { noterMoments } from './moments.js?v=0.170.8';
-import { createRng, hash2 } from './lib/rng.js?v=0.170.8';
-import { impact, trouBalle, toucher, hydroLignes, etat as etatCase, vitesseEtat, vitesseCase, ETAT } from './terrain.js?v=0.170.8';
-import { creerArmee, legere, ajouterSoldat, construireGrille, pasArmee, tuerDans, effrayer, compacter, photoArmee, restaurerArmee, b64, deB64, DENSITE, place, poserCaracs, lireCaracs, abimerCaracs, gagner, CARACS } from './army.js?v=0.170.8';
-import { ligneSous, solidite, y0En, arcMax } from './tranchees.js?v=0.170.8';
-import { terrainDuSecteur } from './secteur-terrain.js?v=0.170.8';
-import { detruirePont, reconstruirePont, pontEn } from './eaux.js?v=0.170.8';
-import { MISSIONS_SECONDAIRES as MS } from './data/missions.js?v=0.170.8';
-import { PONT_COUPE } from './data/ponts.js?v=0.170.8';
-import { amasDe, isoles } from './amas.js?v=0.170.8';
-import { calculerCouts, creerCacheChamps, dimensionsCouts, BLOC } from './champs.js?v=0.170.8';
-import { CALIBRES, NOMS_CALIBRES } from './data/calibres.js?v=0.170.8';
-import { PARTS_ZONES, armeEnMots } from './data/causes.js?v=0.170.8';
-import { preparerAleatoire, ID_ALEATOIRE } from './generateur.js?v=0.170.8';
-import { AVION, MITRAILLAGE } from './data/mitraillage.js?v=0.170.8';
-import { refusAvion, lancerAvion, avancerAvions, flotteDeDepart, reparerAvions } from './avions.js?v=0.170.8';
-import { CHAR, CHAR_RECHARGE, CHAR_SORTIE } from './data/chars.js?v=0.170.8';
-import { GENIE, GENIE_DATA } from './data/genie.js?v=0.170.8';
-import { filDeDepart, degatsFil } from './fil.js?v=0.170.8';
-import { tirerJoueur, exploserGrenades} from './tir-joueur.js?v=0.170.8';
-import { creerNids, avancerNids, pourvoirNids, degatsNids, reparerNid, aubeNids } from './nids.js?v=0.170.8';
-import { TOITS, NIDS } from './data/nids.js?v=0.170.8';
-import { BONUS, chevronsDe } from './data/experience.js?v=0.170.8';
+import { noterMoments } from './moments.js?v=0.170.9';
+import { createRng, hash2 } from './lib/rng.js?v=0.170.9';
+import { impact, trouBalle, toucher, hydroLignes, etat as etatCase, vitesseEtat, vitesseCase, ETAT } from './terrain.js?v=0.170.9';
+import { creerArmee, legere, ajouterSoldat, construireGrille, pasArmee, tuerDans, effrayer, compacter, photoArmee, restaurerArmee, b64, deB64, DENSITE, place, poserCaracs, lireCaracs, abimerCaracs, gagner, CARACS } from './army.js?v=0.170.9';
+import { ligneSous, solidite, y0En, arcMax } from './tranchees.js?v=0.170.9';
+import { terrainDuSecteur } from './secteur-terrain.js?v=0.170.9';
+import { detruirePont, reconstruirePont, pontEn } from './eaux.js?v=0.170.9';
+import { MISSIONS_SECONDAIRES as MS } from './data/missions.js?v=0.170.9';
+import { PONT_COUPE } from './data/ponts.js?v=0.170.9';
+import { amasDe, isoles } from './amas.js?v=0.170.9';
+import { calculerCouts, creerCacheChamps, dimensionsCouts, BLOC } from './champs.js?v=0.170.9';
+import { CALIBRES, NOMS_CALIBRES } from './data/calibres.js?v=0.170.9';
+import { PARTS_ZONES, armeEnMots } from './data/causes.js?v=0.170.9';
+import { preparerAleatoire, ID_ALEATOIRE } from './generateur.js?v=0.170.9';
+import { AVION, MITRAILLAGE } from './data/mitraillage.js?v=0.170.9';
+import { refusAvion, lancerAvion, avancerAvions, flotteDeDepart, reparerAvions } from './avions.js?v=0.170.9';
+import { CHAR, CHAR_RECHARGE, CHAR_SORTIE } from './data/chars.js?v=0.170.9';
+import { GENIE, GENIE_DATA } from './data/genie.js?v=0.170.9';
+import { filDeDepart, degatsFil } from './fil.js?v=0.170.9';
+import { tirerJoueur, exploserGrenades} from './tir-joueur.js?v=0.170.9';
+import { creerNids, avancerNids, pourvoirNids, degatsNids, reparerNid, aubeNids } from './nids.js?v=0.170.9';
+import { TOITS, NIDS } from './data/nids.js?v=0.170.9';
+import { BONUS, chevronsDe } from './data/experience.js?v=0.170.9';
 const resiste = reg => 1 - BONUS.regiment.moral * (reg.chev || 0);      // les chevrons d'un régiment adoucissent ses pertes de moral (lot E)
-import { refusGenie, lancerGenie, avancerGenies, degatsGenies, sectionsDeDepart } from './genie.js?v=0.170.8';
-import { refusChar, lancerChar, degatsChars, avancerChars } from './chars.js?v=0.170.8';
-import { METEO, SAISONS, SAISON_DEFAUT, PREVISION_JUSTE, temperature, vent } from './data/meteo.js?v=0.170.8';
-import { SECTEURS } from './data/secteur.js?v=0.170.8';
-import { REGIMENTS, REGIMENTS_GRANDS } from './data/lexique.js?v=0.170.8';
-import { STANCES, STANCE_DEFAUT } from './data/stances.js?v=0.170.8';
-import { DIFFICULTES, DIFFICULTE_DEFAUT } from './data/difficulte.js?v=0.170.8';
-import { grade, departCaracs, caracEnMots } from './identite.js?v=0.170.8';
-import { corvees, creerRegiment, prendreReserve } from './nuit.js?v=0.170.8';
-import { largagesDeDepart, avantArmee, apresArmee } from './largages.js?v=0.170.8';
-import { capricesDeDepart, avancerCaprices } from './caprices.js?v=0.170.8';
-import { cartesDeDepart } from './cartes.js?v=0.170.8';
-import { RENFORTS } from './data/renforts.js?v=0.170.8';
-import { campDeDepart, dotationSoir, aubeCamps, infanterie, refusOrdre, refusNid, appliquerDepart, modif, rechargeDe, sortieChars, sortieCaserne, entreeHopital, emplacementCamp, patients, renfortsDe } from './camp.js?v=0.170.8';
+import { refusGenie, lancerGenie, avancerGenies, degatsGenies, sectionsDeDepart } from './genie.js?v=0.170.9';
+import { refusChar, lancerChar, degatsChars, avancerChars } from './chars.js?v=0.170.9';
+import { METEO, SAISONS, SAISON_DEFAUT, PREVISION_JUSTE, temperature, vent } from './data/meteo.js?v=0.170.9';
+import { SECTEURS } from './data/secteur.js?v=0.170.9';
+import { REGIMENTS, REGIMENTS_GRANDS } from './data/lexique.js?v=0.170.9';
+import { STANCES, STANCE_DEFAUT } from './data/stances.js?v=0.170.9';
+import { DIFFICULTES, DIFFICULTE_DEFAUT } from './data/difficulte.js?v=0.170.9';
+import { grade, departCaracs, caracEnMots } from './identite.js?v=0.170.9';
+import { corvees, creerRegiment, prendreReserve } from './nuit.js?v=0.170.9';
+import { largagesDeDepart, avantArmee, apresArmee } from './largages.js?v=0.170.9';
+import { capricesDeDepart, avancerCaprices } from './caprices.js?v=0.170.9';
+import { cartesDeDepart } from './cartes.js?v=0.170.9';
+import { avancerCartes } from './cartes-effets.js?v=0.170.9';
+import { RENFORTS } from './data/renforts.js?v=0.170.9';
+import { campDeDepart, dotationSoir, aubeCamps, infanterie, refusOrdre, refusNid, appliquerDepart, modif, rechargeDe, sortieChars, sortieCaserne, entreeHopital, emplacementCamp, patients, renfortsDe } from './camp.js?v=0.170.9';
 
 export const PAS = 1 / 30;                 // s de jeu par pas
 export const NOUS = 0, EUX = 1;
-const VERSION = 39;   // 39 : les cartes du soir (`etat.cartes`, cartes.js, lot 1 de l'édition itch) ; 38 : la mitrailleuse à la main creuse et abat les arbres (`etat.arbresTombes`, `etat.arbresTouches`, impacts de calibre −1, v0.169.0) ; 37 : les caprices du front (`etat.caprices`, `reg.verrou`, v0.163.0) ; 36 : les largages (`etat.largages`, `reg.boost`, v0.162.0) ; 35 : les arbres du camp (`camp.rangs`, `camp.achats` ; plus de chantier ni de panier), l'Infanterie au lieu de `reg.equip` (la soirée, troisième jet) ; 34 : la dotation tombe le soir, le panier du soir payé à l'aube (`camp.panier`, `camp.soir`, la soirée, lot 1) ; 33 : la fiche de chaque mort (`etat.defunts`, v0.148.0) ; 32 : l'homme posté à chaque nid de mitrailleuse (`n.servant`, v0.144.1) ; 31 : les moments clés de chaque jour (`etat.moments`, `reg.deroutes`, la fin de partie, v0.134.0) ; 30 : les chars rentrés au parc avec leurs dégâts (`etat.parcChars`, v0.130.0) ; 29 : l'historique des soirs (`etat.histo`, la refonte des données, v0.120.0) ; 28 : les transferts de la nuit (`etat.transferts`) et les régiments frais déjà engagés (`etat.reservesPrises`), v0.116.0 ; 27 : le génie répare un engin par jour (`etat.genieJour`, `etat.reparesAvions`), les chars et les postes comptent leurs victimes (v0.116.0) ; 26 : la taille du secteur (`etat.dim`, v0.110.0) ; 25 : la contre-attaque éclair (`etat.contre`, v0.109.0) ; 24 : les postes de mitrailleuse (munitions, expérience, direction du cône) et l'expérience des chars (lot E, v0.102.0) ; 23 : les renforts (`etat.ralliees`, `etat.arrives`, `reg.versCaserne`, lot D, v0.101.0) ; 22 : l'affectation des guéris de l'hôpital (`etat.affectation`, v0.99.11) ; 21 : le stock de chars du parc (`etat.charsDispo`, v0.99.10) ; 20 : les missions secondaires (`etat.secondaires`, v0.99.0) ; 19 : le fil de fer de chaque tronçon (`etat.fil`, v0.98.0) ; 18 : le camp d'en face (`etat.campEux`, v0.92.0) ; 17 : l'équipement des régiments (`reg.equip`, v0.91.0) ; 16 : le camp (`etat.camp` : la dotation, les niveaux des bâtiments, v0.86.0) ; 15 : les nids de mitrailleuses (`etat.nids`, v0.83.0) ; 14 : la victoire anticipée (`etat.priseJours`, v0.77.0) ; 13 : les médailles (`tues`, `pris`, `debut` de chaque régiment, `etat.victDebut`, v0.73.1) ; 12 : le niveau de difficulté (`etat.difficulte`, la posture d'en face `etat.iaStance`, v0.70.0) ; 11 : les caractéristiques de chaque homme (adresse, force, endurance, calme) dans l'armée, le corps à corps (v0.69.0) ; 10 : la solidité des ponts (pv, nom, historique), la coupure en attente de ses coûts (`etat.couts.coupure`) ; 9 : le génie (les sections, les ponts refaits) ; 8 : le chemin et le cap des chars ; 7 : le rapport du jour (les sorties et les pertes d'avions) ; 6 : les avions de mitraillage (une passe tracée, des points de vie, une flotte) ; 5 : la forme des cratères (rond, lèvre jetée, éclats : les impacts rejoués changent) ; 2 : la graine d'identité ; 3 : la campagne et les relevés ; 4 : les numéros de campagne, un effectif par camp, le rythme de l'IA (campagne, lots 1 à 3)
+const VERSION = 40;   // 40 : les effets des cartes du soir (`etat.cartes.jeu`, cartes-effets.js ; `largages.reglage`, `caprices.poche`) ; 39 : les cartes du soir (`etat.cartes`, cartes.js, lot 1 de l'édition itch) ; 38 : la mitrailleuse à la main creuse et abat les arbres (`etat.arbresTombes`, `etat.arbresTouches`, impacts de calibre −1, v0.169.0) ; 37 : les caprices du front (`etat.caprices`, `reg.verrou`, v0.163.0) ; 36 : les largages (`etat.largages`, `reg.boost`, v0.162.0) ; 35 : les arbres du camp (`camp.rangs`, `camp.achats` ; plus de chantier ni de panier), l'Infanterie au lieu de `reg.equip` (la soirée, troisième jet) ; 34 : la dotation tombe le soir, le panier du soir payé à l'aube (`camp.panier`, `camp.soir`, la soirée, lot 1) ; 33 : la fiche de chaque mort (`etat.defunts`, v0.148.0) ; 32 : l'homme posté à chaque nid de mitrailleuse (`n.servant`, v0.144.1) ; 31 : les moments clés de chaque jour (`etat.moments`, `reg.deroutes`, la fin de partie, v0.134.0) ; 30 : les chars rentrés au parc avec leurs dégâts (`etat.parcChars`, v0.130.0) ; 29 : l'historique des soirs (`etat.histo`, la refonte des données, v0.120.0) ; 28 : les transferts de la nuit (`etat.transferts`) et les régiments frais déjà engagés (`etat.reservesPrises`), v0.116.0 ; 27 : le génie répare un engin par jour (`etat.genieJour`, `etat.reparesAvions`), les chars et les postes comptent leurs victimes (v0.116.0) ; 26 : la taille du secteur (`etat.dim`, v0.110.0) ; 25 : la contre-attaque éclair (`etat.contre`, v0.109.0) ; 24 : les postes de mitrailleuse (munitions, expérience, direction du cône) et l'expérience des chars (lot E, v0.102.0) ; 23 : les renforts (`etat.ralliees`, `etat.arrives`, `reg.versCaserne`, lot D, v0.101.0) ; 22 : l'affectation des guéris de l'hôpital (`etat.affectation`, v0.99.11) ; 21 : le stock de chars du parc (`etat.charsDispo`, v0.99.10) ; 20 : les missions secondaires (`etat.secondaires`, v0.99.0) ; 19 : le fil de fer de chaque tronçon (`etat.fil`, v0.98.0) ; 18 : le camp d'en face (`etat.campEux`, v0.92.0) ; 17 : l'équipement des régiments (`reg.equip`, v0.91.0) ; 16 : le camp (`etat.camp` : la dotation, les niveaux des bâtiments, v0.86.0) ; 15 : les nids de mitrailleuses (`etat.nids`, v0.83.0) ; 14 : la victoire anticipée (`etat.priseJours`, v0.77.0) ; 13 : les médailles (`tues`, `pris`, `debut` de chaque régiment, `etat.victDebut`, v0.73.1) ; 12 : le niveau de difficulté (`etat.difficulte`, la posture d'en face `etat.iaStance`, v0.70.0) ; 11 : les caractéristiques de chaque homme (adresse, force, endurance, calme) dans l'armée, le corps à corps (v0.69.0) ; 10 : la solidité des ponts (pv, nom, historique), la coupure en attente de ses coûts (`etat.couts.coupure`) ; 9 : le génie (les sections, les ponts refaits) ; 8 : le chemin et le cap des chars ; 7 : le rapport du jour (les sorties et les pertes d'avions) ; 6 : les avions de mitraillage (une passe tracée, des points de vie, une flotte) ; 5 : la forme des cratères (rond, lèvre jetée, éclats : les impacts rejoués changent) ; 2 : la graine d'identité ; 3 : la campagne et les relevés ; 4 : les numéros de campagne, un effectif par camp, le rythme de l'IA (campagne, lots 1 à 3)
 
 const ticksParHeure = R => Math.max(1, Math.round(R.jour.duree / (R.jour.heureFin - R.jour.heureDebut) / PAS));
 export const ticksParJour = R => ticksParHeure(R) * (R.jour.heureFin - R.jour.heureDebut);
@@ -171,7 +172,7 @@ export function nouvelleBataille(graine, R, opts = {}) {
     temps: 0,                           // s de jeu écoulées, nuits non comptées
     largages: opts.largages === false ? null : largagesDeDepart(),      // les caisses parachutées, la musette, les boosts (largages.js, v0.162.0)
     caprices: opts.caprices === false ? null : capricesDeDepart(),      // un caprice du front par jour (caprices.js, v0.163.0)
-    cartes: opts.cartes ? cartesDeDepart() : null,      // les cartes du soir (cartes.js ; l'édition itch les branchera avec leur écran)
+    cartes: opts.cartes ? cartesDeDepart() : null,      // les cartes du soir (cartes.js, leurs effets : cartes-effets.js) ; l'édition le dit (data/editions.js)
     rng: 0,
   };
   if (opts.camp && opts.dotationBonus) etat.camp.dotation += opts.dotationBonus;      // le Mémorial (v0.99.4)
@@ -754,6 +755,7 @@ export function avancer(B) {
   if (T.coupes.length) noyades(B);
   if (etat.largages) avantArmee(B, ctx, rng, zone(B));      // les largages : l'avion, les hommes qui courent, les boosts (largages.js)
   if (etat.caprices) avancerCaprices(B, ctx, rng, zone(B));      // le caprice du jour (caprices.js)
+  if (etat.cartes) avancerCartes(B, ctx, rng, zone(B), ticksParJour(R));      // les cartes du soir tenues (cartes-effets.js)
   enFace(B, rng);
   ctx.infanterie = [NOUS, EUX].map(c => ({ melee: infanterie(etat, c, 'melee'), portee: infanterie(etat, c, 'portee'), tir: infanterie(etat, c, 'tir') }));      // l'onglet « Infanterie » du camp, pour tous les régiments (troisième jet)
   pasArmee(A, ctx);

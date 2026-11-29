@@ -150,6 +150,48 @@ La question pour chaque carte : **change-t-elle ce que le joueur fait ou voit su
 
 **Décidé (Jérôme, 27 nov.)** : les sept cartes ★ en stock (la musette profonde, les coureurs, le pilote ami, la cheddite, le mécanicien, les bombes Aasen, le blindage) ; la percée et la main écrites en six raretés et ajoutées ; les deux maudites nouvelles aussi ; la bonne étoile rejoint les caprices. Le drapeau et le chaos en poche restent des propositions. En données : 35 cartes, 28 tirées (`js/data/cartes.js`).
 
+## Les effets en jeu : la première mesure (S1, 29 nov.)
+
+Les effets sont branchés (`js/cartes-effets.js`, `data/cartes-effets.js` ; détail : `docs/domaines/bataille.md`, « Les cartes du soir »). Mesure : **un seul jour**, graine 7, 600 soldats, la carte tenue dès le matin, **un joueur passif** qui vide sa musette toutes les 10 s sur leur première ligne et incarne un homme sans tirer ; les morts **nous / eux** du jour. Sans carte : **53 / 7**. (Script de session, non gardé : à refaire en outil si l'équilibrage commence.)
+
+| Carte | Commune (nous / eux) | Mythique (nous / eux) |
+|---|---|---|
+| depot | 55 / 8 | 46 / 14 |
+| roulant | 49 / 10 | 39 / 41 |
+| quatreCents | 48 / 11 | 31 / 90 |
+| bonneEtoile | 43 / 7 | 33 / 25 |
+| heros | 56 / 49 | 58 / 286 |
+| zeppelin | 54 / 15 | 46 / 17 |
+| as | 43 / 121 | 35 / 175 |
+| mine | 51 / 23 | 51 / 23 |
+| renforts | 48 / 7 | 68 / 6 |
+| clairon | 53 / 7 | 28 / 21 |
+| flammes | 53 / 7 | 53 / 7 |
+| grenadiers | 53 / 7 | 53 / 7 |
+| ftMatin | 60 / 11 | 35 / 25 |
+| moteur | 53 / 7 | 53 / 7 |
+| crapouillot | 31 / 29 | 44 / 23 |
+| nidMatin | 45 / 4 | 42 / 5 |
+| escadrille | 53 / 7 | 53 / 7 |
+| revenant | 53 / 7 | 53 / 7 |
+| chauchat | 53 / 7 | 53 / 7 |
+| tromblon | 52 / 15 | 66 / 54 |
+| lunette | 53 / 7 | 53 / 7 |
+| canonnier | 53 / 7 | 53 / 7 |
+| artilleursIvres | 90 / 25 | 36 / 42 |
+| ventQuiTourne | 51 / 34 | 42 / 77 |
+| chargeFolle | 92 / 45 | 98 / 54 |
+| charsFous | 46 / 71 | 34 / 239 |
+| obusDeTous | 41 / 25 | 45 / 35 |
+| foireCaisses | 55 / 16 | 66 / 13 |
+
+**Ce qu'on lit** (un jour, un joueur passif : un ordre de grandeur, pas un équilibrage) :
+- **Trop fortes, sans rien faire** : les héros mythiques (286 morts en face : trois hommes invincibles, deux fois par jour), les chars fous (71 en commun, 239 en mythique : des chars contre une IA qui ne s'en défend pas), l'as (121 dès le commun). À revoir avant l'écran : moins de héros ou plus courts, l'as en « une fois par partie » plus longtemps.
+- **Le 400 de Douaumont mythique** (90) et **le barrage roulant mythique** (41) : forts mais visés, c'est voulu.
+- **Les maudites coûtent** : l'ordre absurde du général à cheval double nos pertes (92 et 98 contre 53) ; les artilleurs ivres en commun aussi (90). Le défaut se voit : c'est le but.
+- **Invisibles sans le joueur** (aucun effet mesuré) : le clairon, les lance-flammes, les grenadiers, le moteur (il faut des ordres, des assauts), la main (il faut tirer à la personne), l'escadrille (il faut faire voler les avions). À mesurer avec un joueur scripté qui donne des ordres et tire.
+- La mine mythique vaut la commune sur un jour (une mine par jour, une par partie au premier) : la différence est sur la bataille entière.
+
 ## Les couches : retirées (Jérôme, 29 nov.)
 
 Dix proposées, cinq dessinées au labo, puis tout retiré : `docs/archives/cartes-couches.md`. Ne pas reconstruire.
