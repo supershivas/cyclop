@@ -150,6 +150,25 @@ La question pour chaque carte : **change-t-elle ce que le joueur fait ou voit su
 
 **Décidé (Jérôme, 27 nov.)** : les sept cartes ★ en stock (la musette profonde, les coureurs, le pilote ami, la cheddite, le mécanicien, les bombes Aasen, le blindage) ; la percée et la main écrites en six raretés et ajoutées ; les deux maudites nouvelles aussi ; la bonne étoile rejoint les caprices. Le drapeau et le chaos en poche restent des propositions. En données : 35 cartes, 28 tirées (`js/data/cartes.js`).
 
+## Les couches (proposition, 29 nov. : « une couche, brûlée, noyée, ancienne… s'ajoute à une carte existante, comme un foil, et change son effet »)
+
+Une couche se pose sur n'importe quelle carte, par-dessus la matière de sa rareté, et change sa règle. Toutes s'appuient sur ce qui existe (la pluie, les pertes du jour, la déroute, les blessés qui se relèvent, la nappe de gaz).
+
+| Couche | L'effet | Ce qu'on voit |
+|---|---|---|
+| Brûlée | l'effet compte double ; la carte se consume en trois jours, puis disparaît | des bords calcinés qui avancent chaque jour, des braises |
+| Noyée | les jours de pluie, l'effet compte double ; par temps sec, rien | papier gondolé, encre qui coule, gouttes |
+| Ancienne | l'effet de la rareté au-dessus, un jour sur deux | sépia, craquelures, coins écornés |
+| Sanglante | l'effet grandit avec nos morts de la veille (un cran par centaine) | des éclaboussures (le sang, exception de la palette) |
+| Trouée | deux fois par jour, mais rate une fois sur trois | trois trous de balle, la lumière au travers |
+| Censurée | sa rareté est tirée chaque matin (de commune à mythique), cachée jusqu'à l'aube | bandes noires sur le texte, tampon « CENSURÉ » |
+| Endeuillée | quand un de nos régiments part en déroute, l'effet joue une fois de plus, tout de suite | liseré noir de faire-part, crêpe |
+| Bénie | le soir où elle a joué, les blessés de notre régiment le plus éprouvé se relèvent | image pieuse en filigrane, halo pâle |
+| Enterrée | dort deux jours, puis joue à deux raretés de plus | terre collée, une motte sur un coin |
+| Gazée | chaque fois qu'elle joue, une petite nappe de gaz part devant leurs lignes ; le vent est au hasard | un voile de brume qui dérive, un masque à gaz en filigrane |
+
+Proposé pour la règle : une couche par carte (une nouvelle remplace l'ancienne) ; environ une carte sur dix en porte une, un paquet rose toujours ; la couche se lit par son nom sur un ruban en travers de la carte, expliqué au survol ; elle se superpose au foil de la rareté.
+
 ## Le glossaire du survol
 
 Ce que dit la bulle quand on survole un terme souligné. Une ligne, des chiffres ; une icône quand le jeu en a déjà une (celles des catégories de `CATEGORIES` et des caprices).
