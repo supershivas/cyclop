@@ -1,5 +1,8 @@
 # Journal des versions
 
+## 0.170.8 — 2026-11-29
+- Au labo : cinq couches pour les cartes du soir (brûlée, sanglante, censurée, enterrée, endeuillée), sur un ruban expliqué au survol
+
 ## 0.170.7 — 2026-11-27
 - Au labo : les cartes du soir montrent la nouvelle série « La percée » (le crapouillot, le nid du matin, le moteur gonflé, le FT du matin, l'escadrille)
 

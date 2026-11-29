@@ -294,6 +294,17 @@ export const CARTES = {
 };
 for (const [id, C] of Object.entries(CARTES)) C.id = id;
 
+// Les couches (Jérôme, 29 nov. : « une couche s'ajoute à une carte existante, comme un foil, et change son effet » ; cinq gardées sur dix proposées,
+// docs/chantiers/cartes-wtf.md, « Les couches ») : une par carte, par-dessus la matière de la rareté. La règle n'est pas encore écrite ; le dessin est au labo.
+//   effet : la bulle du ruban ; image : ce que montre la couche
+export const COUCHES = {
+  brulee:     { nom: 'Brûlée', effet: 'L\'effet compte double ; mais la carte se consume en trois jours, puis disparaît', image: 'des bords calcinés qui avancent chaque jour, des braises' },
+  sanglante:  { nom: 'Sanglante', effet: 'L\'effet grandit avec nos morts de la veille : un cran de plus par centaine', image: 'des éclaboussures de sang' },
+  censuree:   { nom: 'Censurée', effet: 'Sa rareté est tirée chaque matin, de commune à mythique, et reste cachée jusqu\'à l\'aube', image: 'des bandes noires sur le texte, un tampon « censuré »' },
+  enterree:   { nom: 'Enterrée', effet: 'Elle dort deux jours, puis joue avec deux raretés de plus', image: 'de la terre collée, une motte sur un coin' },
+  endeuillee: { nom: 'Endeuillée', effet: 'Quand un de nos régiments part en déroute, l\'effet joue une fois de plus, tout de suite', image: 'un liseré noir de faire-part, un ruban de crêpe' },
+};
+
 // La bulle de chaque terme et la description de son image (docs/chantiers/cartes-wtf.md, « Le glossaire du survol »)
 export const GLOSSAIRE_CARTES = {
   'musette': ['Ce que vous gardez pour plus tard : 3 objets au plus, lancés avec les touches 7, 8, 9 puis un clic sur le terrain', 'les trois emplacements de la musette au-dessus du râtelier'],

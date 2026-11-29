@@ -4,9 +4,12 @@
 // s'expliquent au survol (la bulle et la place de son image : le glossaire du document).
 // Trois façons de dessiner le paquet, trois ouvertures, trois façons de dessiner la carte. Couleurs : la palette du jeu, plus celles des raretés
 // (l'exception des objets parachutés, RARETES_COULEURS) et la brillance du mythique. `prefers-reduced-motion` : tout est posé d'un coup.
-import { PALETTE as P, RARETES_COULEURS as RC, RARETES_BRILLANCE } from './palette.js?v=0.170.7';
-import { RARETES } from './data/largages.js?v=0.170.7';
-import { CARTES as CARTES_JEU, GLOSSAIRE_CARTES } from './data/cartes.js?v=0.170.7';
+import { PALETTE as P, RARETES_COULEURS as RC, RARETES_BRILLANCE } from './palette.js?v=0.170.8';
+import { RARETES } from './data/largages.js?v=0.170.8';
+import { CARTES as CARTES_JEU, GLOSSAIRE_CARTES, COUCHES } from './data/cartes.js?v=0.170.8';
+import { FEU } from './data/effets.js?v=0.170.8';
+import { SANG } from './data/aspect-soldat.js?v=0.170.8';
+import { ALERTES } from './palette.js?v=0.170.8';
 
 const reduit = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 const el = (tag, cls = '', ...kids) => { const e = document.createElement(tag); if (cls) e.className = cls; e.append(...kids.flat().filter(k => k != null)); return e; };
@@ -30,7 +33,7 @@ export const FAMILLES = {
 export const CARTES = CARTES_JEU;      // les cartes du jeu (data/cartes.js) : une seule source
 
 // La bulle de chaque terme et la description de son image (docs/chantiers/cartes-wtf.md, « Le glossaire du survol »)
-export const GLOSSAIRE = GLOSSAIRE_CARTES;
+export const GLOSSAIRE = { ...GLOSSAIRE_CARTES, ...Object.fromEntries(Object.values(COUCHES).map(K => [K.nom, [K.effet, K.image]])) };      // les termes, et les couches (leur ruban)
 
 // Les trois paquets d'un tirage, et le contenu de chacun (exemple fixe : 3, 4 et 5 cartes ; en jeu, tiré de la graine).
 // La rareté du paquet (Jérôme, 26 nov.) : commun (mat), brillant, rose (brillant, et toujours une carte mythique dedans).
@@ -242,6 +245,91 @@ const CSS = `
 ${CSS_BOOSTER}
 `;
 
+// ─── Les couches (Jérôme, 29 nov. : « une couche s'ajoute à une carte, comme un foil, et change son effet » ; cinq gardées) ───────────
+// Une couche se pose par-dessus la matière de la rareté ; son nom est sur un ruban en travers du coin, expliqué au survol (la bulle des termes).
+// Les couleurs : celles du feu et du sang, déjà admises en jeu (data/effets.js, data/aspect-soldat.js), l'alerte rouge pour le tampon ; le reste, la palette.
+const CSS_COUCHES = `
+.cs-carte>.cs-couche{position:absolute;inset:0;border-radius:inherit;pointer-events:none;z-index:3}
+.cs-carte>.cs-coin{position:absolute;inset:0;border-radius:inherit;overflow:hidden;pointer-events:none;z-index:6}
+.cs-ruban{position:absolute;bottom:22px;right:-32px;width:122px;transform:rotate(-36deg);text-align:center;pointer-events:auto;cursor:help;
+  font-family:'Antonio','Arial Narrow',sans-serif;font-weight:300;font-size:12px;letter-spacing:.14em;text-transform:uppercase;padding:2px 0;box-shadow:0 2px 0 ${rgba(P.t, .6)}}
+.cs-ruban.cs-terme{text-decoration:none}
+/* brûlée : les bords mangés (un contour déchiqueté), calcinés, des braises */
+.c-brulee>.cs-couche{box-shadow:inset 0 0 0 2px ${P.t},inset 0 0 14px 6px ${rgba(P.t, .9)},inset 0 0 26px 12px ${rgba(FEU.couleurs.rouge, .45)}}
+.c-brulee .cs-ruban{background:${P.t};color:${FEU.couleurs.jaune}}
+.cs-braise{position:absolute;width:3px;height:3px;border-radius:50%;background:${FEU.couleurs.orange};box-shadow:0 0 5px 2px ${rgba(FEU.couleurs.orange, .7)};animation:cs-braise 1.8s ease-in-out infinite}
+@keyframes cs-braise{0%,100%{opacity:.25;scale:.6}50%{opacity:1;scale:1.2}}
+/* sanglante : des éclaboussures, loin du texte */
+.c-sanglante>.cs-couche{background:
+  radial-gradient(circle at 74% 26%,${rgba(SANG.couleur, .92)} 0 13px,transparent 14px),radial-gradient(circle at 63% 21%,${rgba(SANG.couleur, .9)} 0 5px,transparent 6px),
+  radial-gradient(circle at 86% 33%,${rgba(SANG.couleur, .9)} 0 4px,transparent 5px),radial-gradient(circle at 76% 31%,${rgba(SANG.couleur, .85)} 0 3px,transparent 4px),
+  radial-gradient(ellipse 7% 16% at 76% 38%,${rgba(SANG.couleur, .8)},transparent 70%),
+  radial-gradient(circle at 14% 90%,${rgba(SANG.couleur, .9)} 0 10px,transparent 11px),radial-gradient(circle at 26% 95%,${rgba(SANG.couleur, .85)} 0 4px,transparent 5px),
+  radial-gradient(circle at 8% 78%,${rgba(SANG.couleur, .8)} 0 3px,transparent 4px)}
+.c-sanglante .cs-ruban{background:${SANG.couleur};color:${P.o}}
+/* censurée : le texte caviardé, la rareté cachée, le tampon */
+.c-censuree .cs-effet{color:transparent;background:repeating-linear-gradient(180deg,${P.t} 0 10px,transparent 10px 13.6px);border-radius:1px}
+.c-censuree .cs-effet .cs-terme{text-decoration-color:transparent;color:transparent}
+.c-censuree .cs-bande,.c-censuree>.cs-rar{background:${P.r}!important;color:${P.t}!important}
+.cs-tampon-censure{position:absolute;left:50%;top:58%;transform:translate(-50%,-50%) rotate(-16deg);z-index:5;pointer-events:none;
+  font-family:'Antonio','Arial Narrow',sans-serif;font-weight:300;font-size:22px;letter-spacing:.16em;color:${ALERTES.rouge};border:2px solid ${ALERTES.rouge};padding:0 8px;opacity:.9}
+.c-censuree .cs-ruban{background:${P.o};color:${P.t}}
+/* enterrée : terne, de la terre collée en bas, une motte sur un coin */
+.cs-carte.c-enterree{filter:saturate(.45) brightness(.82)}
+.c-enterree>.cs-couche{background:
+  radial-gradient(ellipse 34% 16% at 18% 100%,${P.s} 0 60%,transparent 62%),radial-gradient(ellipse 28% 12% at 52% 102%,${P.b} 0 60%,transparent 62%),
+  radial-gradient(ellipse 22% 14% at 88% 99%,${P.s} 0 58%,transparent 60%),radial-gradient(circle at 6% 6%,${P.b} 0 14px,transparent 15px),
+  radial-gradient(circle at 13% 4%,${P.s} 0 8px,transparent 9px),radial-gradient(circle,${rgba(P.g, .35)} 0 1px,transparent 1.5px) 0 0/5px 5px}
+.c-enterree .cs-ruban{background:${P.b};color:${P.o}}
+/* endeuillée : le liseré noir du faire-part, un crêpe en travers du coin */
+.c-endeuillee>.cs-couche{box-shadow:inset 0 0 0 5px ${P.t},inset 0 0 0 6px ${rgba(P.o, .5)}}
+.c-endeuillee>.cs-coin::before{content:"";position:absolute;left:-26px;top:10px;width:92px;height:10px;background:${P.t};transform:rotate(-40deg);box-shadow:0 0 0 1px ${rgba(P.o, .2)}}
+.c-endeuillee .cs-ruban{background:${P.t};color:${P.o}}
+@media (prefers-reduced-motion: reduce){.cs-braise{animation:none}}
+`;
+// Le contour mangé d'une carte brûlée : un polygone déchiqueté (le même à chaque dessin : un petit hasard à graine)
+function contourBrule(graine) {
+  let x = graine >>> 0 || 7;
+  const u = () => { x ^= x << 13; x ^= x >>> 17; x ^= x << 5; return (x >>> 0) / 4294967296; };
+  const pts = [], n = 14, b = () => (u() * 6).toFixed(1);
+  for (let i = 0; i <= n; i++) pts.push(`${(i / n * 100).toFixed(1)}% ${b()}px`);
+  for (let i = 1; i <= n; i++) pts.push(`calc(100% - ${b()}px) ${(i / n * 100).toFixed(1)}%`);
+  for (let i = n - 1; i >= 0; i--) pts.push(`${(i / n * 100).toFixed(1)}% calc(100% - ${b()}px)`);
+  for (let i = n - 1; i >= 1; i--) pts.push(`${b()}px ${(i / n * 100).toFixed(1)}%`);
+  return `polygon(${pts.join(',')})`;
+}
+export function couche(c, id, { jours = 2 } = {}) {
+  const K = COUCHES[id];
+  c.classList.add(`c-${id}`);
+  const ruban = el('span', 'cs-terme cs-ruban', id === 'enterree' ? `${K.nom} · ${jours} j` : K.nom);
+  ruban.dataset.terme = K.nom; ruban.tabIndex = 0;
+  c.append(el('div', 'cs-couche'), el('div', 'cs-coin', ruban));
+  if (id === 'brulee') {
+    c.style.clipPath = contourBrule(c.textContent.length * 97 + 13);
+    for (const [x, y, d] of [[8, 12, 0], [92, 40, .6], [14, 70, 1.1], [88, 88, .3], [50, 97, .9], [30, 3, 1.4]]) {
+      const e = el('i', 'cs-braise'); e.style.cssText = `left:${x}%;top:${y}%;animation-delay:${d}s`; c.querySelector('.cs-couche').append(e);
+    }
+  }
+  if (id === 'censuree') {
+    c.append(el('div', 'cs-tampon-censure', 'CENSURÉ'));
+    for (const b of c.querySelectorAll('.cs-bande,.cs-rar')) b.textContent = '? ? ?';
+  }
+  return c;
+}
+
+export function cartesCouches(stage) {
+  const r = cadre(stage, 'Les couches', 'Cinq couches, posées sur la même carte (rare) ; la sixième montre une couche sur un mythique. Survolez le ruban : la bulle dit ce que la couche change.');
+  const ids = ['depot', 'renforts', 'crapouillot'];
+  let k = 0;
+  const rang = el('div', 'cs-rang cs-six'), pied = el('div', 'cs-pied');
+  const dessiner = () => {
+    rang.replaceChildren(...Object.keys(COUCHES).map(id => couche(carte(ids[k], 'rare', 'c'), id)), couche(carte(ids[k], 'relique', 'c'), 'brulee'));
+    pied.replaceChildren(...ids.map((id, j) => { const b = bouton(CARTES[id].nom, () => { k = j; dessiner(); }); b.setAttribute('aria-pressed', j === k); return b; }));
+  };
+  dessiner();
+  r.append(pied, rang, el('p', 'cs-legende', 'Brûlée · sanglante · censurée · enterrée · endeuillée · et un mythique brûlé : la couche passe par-dessus la matière de la rareté'));
+}
+
 // ─── Le survol : la bulle d'un terme (une seule par sujet) ─────────────────────────────────────────
 function brancherBulles(racine) {
   const bulle = el('div', 'cs-bulle'); bulle.hidden = true; racine.append(bulle);
@@ -325,7 +413,7 @@ export function paquet(p, style = 'a', { nb = true } = {}) {
 }
 
 function cadre(stage, titre, sous) {
-  const st = el('style', '', CSS), r = el('div', 'cs', st, el('h3', '', titre), el('p', 'cs-sous', sous));
+  const st = el('style', '', CSS + CSS_COUCHES), r = el('div', 'cs', st, el('h3', '', titre), el('p', 'cs-sous', sous));
   stage.append(r); brancherBulles(r);
   return r;
 }

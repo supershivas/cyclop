@@ -167,6 +167,8 @@ Une couche se pose sur n'importe quelle carte, par-dessus la matière de sa rare
 | Enterrée | dort deux jours, puis joue à deux raretés de plus | terre collée, une motte sur un coin |
 | Gazée | chaque fois qu'elle joue, une petite nappe de gaz part devant leurs lignes ; le vent est au hasard | un voile de brume qui dérive, un masque à gaz en filigrane |
 
+**Gardées (Jérôme, 29 nov.)** : brûlée, sanglante, censurée, enterrée, endeuillée (`COUCHES` de `js/data/cartes.js` ; le dessin au labo, sujet « Les cartes du soir », variante « Les couches ») ; noyée, ancienne, trouée, bénie et gazée sont écartées.
+
 Proposé pour la règle : une couche par carte (une nouvelle remplace l'ancienne) ; environ une carte sur dix en porte une, un paquet rose toujours ; la couche se lit par son nom sur un ruban en travers de la carte, expliqué au survol ; elle se superpose au foil de la rareté.
 
 ## Le glossaire du survol
