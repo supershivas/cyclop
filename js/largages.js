@@ -124,7 +124,7 @@ export function lacherCaisse(B, zone, t0, force = {}) {
   B.evenements.push({ type: 'largage', caisse: n, o: O.id, x, y });
   return n;
 }
-const tirerDe = (rarete, v) => { const l = Object.values(OBJET).filter(o => o.rarete === rarete); return l[Math.min(l.length - 1, Math.floor(v * l.length))]; };
+const tirerDe = (rarete, v) => { const l = Object.values(OBJET).filter(o => o.rarete === rarete && !o.carte); return l[Math.min(l.length - 1, Math.floor(v * l.length))]; };
 
 // Les coureurs : les `coureurs` hommes valides de chaque camp les plus proches, à moins de `rayonCourse` m (ni blessés, ni en déroute, ni à une mitrailleuse, ni pilotés)
 function choisirCoureurs(B, c, ctx) {

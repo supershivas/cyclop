@@ -9,7 +9,7 @@
    L'état vit dans `etat.cartes` (sauvegardé avec la bataille) :
    - `tenues` : id → rareté (la plus haute) ; `histo` : [soir, id, rareté] de chaque carte gardée ;
    - `offre` : le tirage du soir en cours { soir, paquets: [{ famille, rarete, cartes: [[id, rareté]] }], ouvert: indice | -1 }, ou null.
-   Les effets en jeu ne sont pas encore branchés (ils viendront famille par famille). */
+   - `vu`, `dons` : où en sont les effets en jeu (cartes-effets.js : la musette est branchée, lot 1a ; les autres familles viennent ensuite). */
 import { CARTES, FAMILLES_CARTES, ORDRE_FAMILLES, PAQUETS, SOIR_CARTES } from './data/cartes.js?v=0.170.8';
 import { RARETES, ORDRE_RARETES } from './data/largages.js?v=0.170.8';
 import { hash2 } from './lib/rng.js?v=0.170.8';
@@ -17,7 +17,7 @@ import { hash2 } from './lib/rng.js?v=0.170.8';
 const MYTHIQUE = 'relique', RANG = Object.fromEntries(ORDRE_RARETES.map((r, k) => [r, k]));
 const SEL = 1700;      // le sel du hachage des cartes (les largages et les caprices ont le leur)
 
-export const cartesDeDepart = () => ({ tenues: {}, histo: [], offre: null });
+export const cartesDeDepart = () => ({ tenues: {}, histo: [], offre: null, vu: {}, dons: {} });
 
 // Un tirage pondéré : `u` dans [0, 1[, `poids` : [[clé, poids]] → la clé
 function pondere(u, poids) {

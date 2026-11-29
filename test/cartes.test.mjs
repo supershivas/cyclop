@@ -2,7 +2,10 @@
 import { CARTES, FAMILLES_CARTES, ORDRE_FAMILLES, PAQUETS, GLOSSAIRE_CARTES } from '../js/data/cartes.js';
 import { ORDRE_RARETES } from '../js/data/largages.js';
 import { tirerOffre, offrirCartes, ouvrirPaquet, garderCarte, cartesDeDepart, cartesProposables } from '../js/cartes.js';
-import { nouvelleBataille as nb, photo, restaurer } from '../js/bataille.js';
+import { nouvelleBataille as nb, avancer, photo, restaurer, NOUS } from '../js/bataille.js';
+import { EFFETS } from '../js/data/cartes-effets.js';
+import { OBJET } from '../js/data/largages.js';
+import { utiliserObjet } from '../js/largages.js';
 import { REGLAGES as R } from '../js/data/reglages.js';
 
 group('cartes du soir');
@@ -90,4 +93,75 @@ test('la bataille : sans l\'option, pas de cartes ; avec, l\'état des cartes se
   offrirCartes(B.etat, 2);
   const C = restaurer(photo(B), R);
   assert.deepEqual(C.etat.cartes, B.etat.cartes);
+});
+
+// ─── Lot 1a : les effets de la musette ───
+const tenir = (B, id, r) => { B.etat.cartes.tenues[id] = r; return B; };
+const jouer = (B, n) => { const ev = []; for (let k = 0; k < n; k++) ev.push(...avancer(B)); return ev.filter(e => e.type === 'carte-effet'); };
+const bat = (o = {}) => nb(7, R, { soldats: 200, cartes: true, ...o });
+
+test('les effets : chaque carte de la musette a un effet aux six raretés, dont les objets existent', () => {
+  for (const C of Object.values(CARTES).filter(C => C.famille === 'musette' && !C.stock)) {
+    for (const r of ORDRE_RARETES) {
+      const e = EFFETS[C.id]?.[r]; assert.ok(e, `${C.id} ${r}`);
+      assert.ok(e.objets.length && e.objets.every(o => OBJET[o]?.e.tirs), `${C.id} ${r} : des objets de musette`);
+    }
+  }
+  assert.ok(!Object.values(OBJET).filter(o => !o.carte).some(o => o.id === 'roulant4'), 'les variantes des cartes ne sont pas des objets de caisse');
+});
+
+test('le dépôt : une salve de 75 dans la musette chaque matin, et rien deux fois pour le même matin', () => {
+  const B = tenir(bat(), 'depot', 'commun');
+  const ev = jouer(B, 20);
+  assert.equal(ev.length, 1);
+  assert.deepEqual(ev[0].objets, ['fuseeRouge']);
+  assert.deepEqual(B.etat.largages.musette[NOUS], ['fuseeRouge']);
+  assert.equal(jouer(B, 200).length, 0, 'pas deux fois le même matin');
+  // relue au milieu du jour : elle ne redonne rien
+  const C = restaurer(photo(B), R);
+  assert.equal(jouer(C, 200).length, 0);
+  assert.deepEqual(C.etat.cartes.vu, B.etat.cartes.vu);
+});
+
+test('le dépôt mythique : le matin et à midi ; une musette pleine perd l\'objet et le dit', () => {
+  const B = tenir(bat(), 'depot', 'relique');
+  const ev = jouer(B, 30 * 200);
+  assert.equal(ev.length, 2, 'le matin et à midi');
+  assert.deepEqual(B.etat.largages.musette[NOUS], ['obus220', 'obus220']);
+  const P = tenir(bat(), 'depot', 'peuCommun');
+  P.etat.largages.musette[NOUS].push('fuseeRouge', 'fuseeRouge');
+  const e = jouer(P, 5)[0];
+  assert.deepEqual([e.objets.length, e.perdus], [1, 1]);
+  assert.equal(P.etat.largages.musette[NOUS].length, 3);
+});
+
+test('le barrage roulant : à midi seulement ; chaque rareté tire le bon nombre de salves', () => {
+  const B = tenir(bat(), 'roulant', 'rare');
+  assert.equal(jouer(B, 30 * 100).length, 0, 'pas avant midi');
+  assert.equal(jouer(B, 30 * 100).length, 1);
+  const o = OBJET[B.etat.largages.musette[NOUS][0]];
+  assert.equal(o.e.tirs.length, 5);
+  const r = utiliserObjet(B, NOUS, 0, 200, 150, { x0: 0, x1: 400, y0: 0, y1: 300 });
+  assert.ok(r.ok);
+  assert.equal(B.etat.barrages.length, 5);
+});
+
+test('le 400 de Douaumont : une fois par partie (deux, trois plus haut), le matin des premiers jours', () => {
+  const B = tenir(bat(), 'quatreCents', 'legendaire');
+  assert.equal(jouer(B, 20).length, 1);
+  B.etat.largages.musette[NOUS].length = 0;
+  B.etat.jour++; B.etat.tickJour = 0;      // le matin d'après
+  assert.equal(jouer(B, 5).length, 1);
+  B.etat.largages.musette[NOUS].length = 0;
+  B.etat.jour++; B.etat.tickJour = 0;
+  assert.equal(jouer(B, 5).length, 0, 'deux fois par partie, pas trois');
+  assert.equal(B.etat.cartes.dons.quatreCents, 2);
+  const e = tenir(bat(), 'quatreCents', 'epique'), o = (jouer(e, 5), e.etat.largages.musette[NOUS][0]);
+  assert.equal(OBJET[o].e.tirs.length, 4, 'l\'obus de 400 : quatre barrages de 220');
+});
+
+test('sans carte tenue, ou sans l\'option, rien ne tombe dans la musette', () => {
+  assert.equal(jouer(bat(), 100).length, 0);
+  const B = nb(7, R, { soldats: 200 });
+  assert.equal(jouer(B, 100).length, 0);
 });

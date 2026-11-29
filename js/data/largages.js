@@ -191,6 +191,14 @@ export const OBJETS = [
 ];
 for (const k of ORDRE_RARETES) RARETES[k].objets = OBJETS.filter(o => o.rarete === k).length;
 export const OBJET = Object.fromEntries(OBJETS.map(o => [o.id, o]));
+// Les objets que seules les cartes du soir donnent (cartes-effets.js ; v0.170.9) : jamais dans une caisse (ils ne sont pas dans OBJETS), mais lus comme les autres
+// (`OBJET[id]` : la musette, la fiche, le bandeau). Chacun reprend le modèle et la rareté de l'objet dont il est la variante.
+const variante = (base, id, nom, court, tirs) => { OBJET[id] = { ...OBJET[base], id, nom, court, effet: `Dans la musette : ${court.toLowerCase().replace(' · à viser', '')} où l'on clique.`, e: { tirs }, carte: true }; };
+const roulant = (n, cal) => Array.from({ length: n }, (_, k) => [cal, 30 * k, 8 * k]);
+variante('barrageRoulant', 'roulant4', 'Barrage roulant de quatre salves', '4 salves de 75 qui avancent · à viser', roulant(4, '75'));
+variante('barrageRoulant', 'roulant5', 'Barrage roulant de cinq salves', '5 salves de 75 qui avancent · à viser', roulant(5, '75'));
+variante('obus220', 'roulant5lourd', 'Barrage roulant de cinq salves de 155', '5 salves de 155 qui avancent · à viser', roulant(5, '155'));
+variante('obus220', 'trois220', 'Trois barrages de 220', '3 × 220 · à viser', [['220', 0, 0], ['220', 0, 0.4], ['220', 0, 0.8]]);
 export const INDICE_OBJET = Object.fromEntries(OBJETS.map((o, k) => [o.id, k]));
 export const musetteObjet = O => !!O.e.tirs;      // un objet à viser : il va dans la musette
 
