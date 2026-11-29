@@ -1173,8 +1173,9 @@ body.vue-verrouillee .char-fiche { display: none; }      /* la fiche cacherait l
 @media (prefers-reduced-motion: reduce) { .accident { animation: none; } }
 
 /* ─── La soirée (troisième jet, v0.150.0 ; les feuilles du labo, sujet « La soirée », variante A, reprises telles quelles : tout sélecteur porte .ps-e) ─── */
-.haut-centre:has(#soiree:not([hidden])) .pertes { display: none; }
-#soiree.pn { width: min(1240px, calc(100vw - 2 * var(--e4))); max-height: none; overflow: visible; }
+.haut-centre:has(#soiree:not([hidden])) .pertes, .haut-centre:has(#cartes-soir:not([hidden])) .pertes { display: none; }
+#soiree.pn, #cartes-soir.pn { width: min(1240px, calc(100vw - 2 * var(--e4))); max-height: none; overflow: visible; }
+#cartes-soir.pn { padding: 0; }
 
 .ps-e { --action: #7a0f1c; --action-survol: #9b1426; --action-appui: #5a0a14; --ps-h: clamp(260px, calc(100dvh - 372px), 430px);
   grid-template-columns: minmax(0, 1fr); grid-template-areas: none; row-gap: 0; }

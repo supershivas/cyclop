@@ -1,13 +1,13 @@
 // La nuit (Jérôme, v0.13.0) : un état (la soirée, puis le bilan de l'aube), jamais une boîte de dialogue : le champ reste là, on choisit des régiments (clic, cadre, T)
 // et on leur donne une corvée. Depuis la v0.150.0 le soir est la soirée en trois étapes (hud/soiree.js) ; le papier `#nuit` ne garde que le bilan de l'aube.
-import { NOUS, aube } from '../bataille.js?v=0.170.9';
-import { CORVEES, CONTACT } from '../data/corvees.js?v=0.170.9';
-import { renfortsDe } from '../camp.js?v=0.170.9';
-import { ARBRES } from '../data/ameliorations.js?v=0.170.9';
-import { creerSoiree } from './soiree.js?v=0.170.9';
-import { refusCorvee, contactDe } from '../nuit.js?v=0.170.9';
-import { lireJournee } from '../donnees-jour.js?v=0.170.9';
-import { tuilesDeLAube } from './aube.js?v=0.170.9';
+import { NOUS, aube } from '../bataille.js?v=0.171.0';
+import { CORVEES, CONTACT } from '../data/corvees.js?v=0.171.0';
+import { renfortsDe } from '../camp.js?v=0.171.0';
+import { ARBRES } from '../data/ameliorations.js?v=0.171.0';
+import { creerSoiree } from './soiree.js?v=0.171.0';
+import { refusCorvee, contactDe } from '../nuit.js?v=0.171.0';
+import { lireJournee } from '../donnees-jour.js?v=0.171.0';
+import { tuilesDeLAube } from './aube.js?v=0.171.0';
 
 export const corveeDe = id => [...CORVEES, CONTACT].find(c => c.id === id)?.nom || '';
 export const corveeCourte = id => [...CORVEES, CONTACT].find(c => c.id === id)?.court || '';
@@ -29,7 +29,7 @@ const dotationDe = (B, d0, camp = 0) => {
   const fin = (d.achetes ?? []).map(([o, p, k]) => `${ARBRES[o].court} : ${ARBRES[o].pistes[p].rangs[k].nom.toLowerCase()}.`);
   return { fin, payes: fin.length, caisse: K.dotation };
 };
-export function creerNuit({ $, bataille, choisis, choisir = () => {}, pauser, reprendre, sauvegarder, majHud, toast, dire, invalider, moi = () => NOUS, enReseau = () => false, surChoix = () => {}, surPret = () => {}, voir = () => {}, auRetour = () => {}, rang = () => {}, transfert = () => {} }) {
+export function creerNuit({ $, bataille, choisis, choisir = () => {}, pauser, reprendre, sauvegarder, majHud, toast, dire, invalider, moi = () => NOUS, enReseau = () => false, surChoix = () => {}, surPret = () => {}, voir = () => {}, auRetour = () => {}, rang = () => {}, transfert = () => {}, ecranSoir = null }) {
   let etat = null;                 // 'choix' | 'aube' | null
   // la loupe (v0.132.0) : le papier se range, la vue va au régiment ou à l'homme ; la nuit reste arrêtée, « Revenir au papier » ou Échap le rouvre
   function regarder(lien) { if (etat !== 'choix') return; $('soiree').hidden = true; $('nuit-retour').hidden = false; voir(lien); }
@@ -52,7 +52,7 @@ export function creerNuit({ $, bataille, choisis, choisir = () => {}, pauser, re
     donnees = new Set();
     etat = 'choix';
     $('nuit').hidden = true; $('nuit-retour').hidden = true;
-    soiree.montrer(); cleOrdres = '';
+    (ecranSoir ?? soiree).montrer(); cleOrdres = '';
     invalider();
     majHud();
   }
@@ -93,18 +93,18 @@ export function creerNuit({ $, bataille, choisis, choisir = () => {}, pauser, re
     $('aube').disabled = false;
     etat = 'aube';
     $('nuit-titre').textContent = `L'aube du ${nomJour(B.etat.jour)} jour`;
-    soiree.fermer(); $('nuit').hidden = false;
+    soiree.fermer(); ecranSoir?.fermer(); $('nuit').hidden = false;
     // le bilan en tuiles (Jérôme, 8 nov.) : ce que la nuit a fait, puis les effectifs au matin (`lireJournee` : le jour neuf est déjà ouvert, ses chiffres sont ceux du matin)
     const regs = B.etat.regiments;
     $('aube-bilan').replaceChildren(...tuilesDeLAube({ b: r.bilan[moi()], refus: (r.bilan[moi()].refus || []).map(id => regs[id].nom), dotation: dotationDe(B, r.dotation, moi()), matin: lireJournee(B, moi()) }));
     $('aube-bilan').hidden = false; $('aube').textContent = 'Le jour se lève';
     invalider();
   }
-  function fermer() { etat = null; $('nuit').hidden = true; soiree.fermer(); $('nuit-retour').hidden = true; invalider(); }
+  function fermer() { etat = null; $('nuit').hidden = true; soiree.fermer(); ecranSoir?.fermer(); $('nuit-retour').hidden = true; invalider(); }
   $('aube').onclick = () => { if (etat === 'choix') passer(); else { fermer(); reprendre(); } };
 
   return {
-    montrer, donner, fermer, apresAube, revenir, maj: majOrdres, majCamp: () => soiree.majCamp(), majRegiments: () => soiree.majRegiments(), soiree,
+    montrer, donner, fermer, apresAube, revenir, passer, maj: majOrdres, majCamp: () => soiree.majCamp(), majRegiments: () => soiree.majRegiments(), soiree,
     get etat() { return etat; },
     get corvees() { return corvees; },
     get donnees() { return donnees; },

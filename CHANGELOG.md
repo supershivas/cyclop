@@ -1,5 +1,8 @@
 # Journal des versions
 
+## 0.171.0 — 2026-11-29
+- Édition itch : le soir, on déchire un paquet parmi trois et on garde une carte, qui joue jusqu'à la fin ; la soirée en trois étapes n'y est plus (le jeu actuel la garde)
+
 ## 0.170.9 — 2026-11-29
 - Édition itch : les cartes du soir agissent en jeu (obus dans la musette, caprices en poche, héros, renforts, clairon, chars, armes de l'homme incarné, maudites) ; leur écran viendra
 

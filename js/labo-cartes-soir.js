@@ -4,9 +4,9 @@
 // s'expliquent au survol (la bulle et la place de son image : le glossaire du document).
 // Trois façons de dessiner le paquet, trois ouvertures, trois façons de dessiner la carte. Couleurs : la palette du jeu, plus celles des raretés
 // (l'exception des objets parachutés, RARETES_COULEURS) et la brillance du mythique. `prefers-reduced-motion` : tout est posé d'un coup.
-import { PALETTE as P, RARETES_COULEURS as RC, RARETES_BRILLANCE } from './palette.js?v=0.170.9';
-import { RARETES } from './data/largages.js?v=0.170.9';
-import { CARTES as CARTES_JEU, GLOSSAIRE_CARTES } from './data/cartes.js?v=0.170.9';
+import { PALETTE as P, RARETES_COULEURS as RC, RARETES_BRILLANCE } from './palette.js?v=0.171.0';
+import { RARETES } from './data/largages.js?v=0.171.0';
+import { CARTES as CARTES_JEU, FAMILLES_CARTES, GLOSSAIRE_CARTES } from './data/cartes.js?v=0.171.0';
 
 const reduit = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 const el = (tag, cls = '', ...kids) => { const e = document.createElement(tag); if (cls) e.className = cls; e.append(...kids.flat().filter(k => k != null)); return e; };
@@ -18,11 +18,7 @@ export const TIERS = ['commun', 'peuCommun', 'rare', 'epique', 'legendaire', 're
 const NOM_TIER = t => RARETES[t].nom;
 const CRANS = { commun: 1, peuCommun: 2, rare: 3, epique: 4, legendaire: 5, relique: 6 };
 
-export const FAMILLES = {
-  musette: { nom: 'La musette', icone: '✹', dit: 'des obus à viser' },
-  hommes:  { nom: 'Les hommes', icone: 'R', dit: 'nos régiments' },
-  percee:  { nom: 'La percée', icone: 'C', dit: 'des engins qui ouvrent un assaut' },
-};
+export const FAMILLES = FAMILLES_CARTES;      // les six familles du jeu (data/cartes.js)
 
 // `[[terme]]` : un terme du glossaire, souligné, expliqué au survol. `image` : ce que montrera l'image de la carte (une place vide pour l'instant).
 // `r` : la description à chaque rareté (les six des largages) ; la valeur est dans la phrase (Jérôme, 26 nov. : « les gros chiffres ne sont pas clairs »).
@@ -110,7 +106,7 @@ const CSS_BOOSTER = `
 .cs-eclat{z-index:6}
 @media (prefers-reduced-motion: reduce){.cs-foil,.bo-metal::after{animation:none}.cs-incl{transition:none}}
 `;
-const CSS = `
+export const CSS_CARTES = `
 .cs{font:13px/1.4 ui-monospace,"DejaVu Sans Mono",Menlo,Consolas,monospace;color:${P.o};background:${P.s};padding:20px;min-height:100%;box-sizing:border-box;position:relative}
 .cs h3{margin:0 0 4px;font-size:15px;font-weight:600;letter-spacing:.04em}
 .cs .cs-sous{color:${P.r};margin:0 0 16px}
@@ -243,7 +239,7 @@ ${CSS_BOOSTER}
 `;
 
 // ─── Le survol : la bulle d'un terme (une seule par sujet) ─────────────────────────────────────────
-function brancherBulles(racine) {
+export function brancherBulles(racine) {
   const bulle = el('div', 'cs-bulle'); bulle.hidden = true; racine.append(bulle);
   const montrer = (t, x, y) => {
     const g = GLOSSAIRE[t]; if (!g) return;
@@ -325,7 +321,7 @@ export function paquet(p, style = 'a', { nb = true } = {}) {
 }
 
 function cadre(stage, titre, sous) {
-  const st = el('style', '', CSS), r = el('div', 'cs', st, el('h3', '', titre), el('p', 'cs-sous', sous));
+  const st = el('style', '', CSS_CARTES), r = el('div', 'cs', st, el('h3', '', titre), el('p', 'cs-sous', sous));
   stage.append(r); brancherBulles(r);
   return r;
 }
@@ -360,7 +356,7 @@ export function cartesRaretes(stage, style) {
 // Les places des cartes en rang (centrées), puis la plus rare se retourne en dernier.
 const places = (n, ecart = 162) => Array.from({ length: n }, (_, i) => (i - (n - 1) / 2) * ecart);
 const anim = (e, kf, o) => reduit() ? (Object.assign(e.style, kf[kf.length - 1]), { finished: Promise.resolve() }) : e.animate(kf, { fill: 'forwards', easing: 'cubic-bezier(.2,.8,.2,1)', ...o });
-const attendre = ms => new Promise(res => setTimeout(res, reduit() ? 0 : ms));
+export const attendre = ms => new Promise(res => setTimeout(res, reduit() ? 0 : ms));
 
 export function ouverture(stage, style) {
   const p = TIRAGE[1];   // les hommes, 4 cartes, dont un mythique
@@ -436,10 +432,10 @@ export function ouverture(stage, style) {
 // ─── Le booster (Jérôme, 26 nov. : « un paquet style Pokémon, même si pas historique ; effet 3D au survol » ; puis « seulement le nom du set, et en
 // petit le nom du jeu ; trois raretés : les communs ne sont pas brillants, les moyens sont brillants, les rares sont brillants, roses, et ont toujours
 // une carte rose ») ─────────────────────────────────────────────────────────────────────────────────────────────────────────
-const COULEUR_FAMILLE = { musette: P.g, hommes: P.n, percee: P.h };
+const COULEUR_FAMILLE = { musette: P.g, hommes: P.n, percee: P.h, caprices: P.v, main: P.o, maudites: P.r };
 export const RARETES_PAQUET = { commun: 'Paquet commun (mat)', brillant: 'Paquet brillant', rose: 'Paquet rose (toujours un mythique)' };
 // un petit hasard à graine (le labo dessine la même déchirure à chaque graine)
-const alea = graine => { let x = graine >>> 0 || 1; return () => { x ^= x << 13; x ^= x >>> 17; x ^= x << 5; return (x >>> 0) / 4294967296; }; };
+export const alea = graine => { let x = graine >>> 0 || 1; return () => { x ^= x << 13; x ^= x >>> 17; x ^= x << 5; return (x >>> 0) / 4294967296; }; };
 // la ligne de déchirure : irrégulière, un peu en biais, en px dans le paquet
 function ligneDechirure(u) {
   const n = 22, pente = (u() - 0.5) * 10, pts = [];
@@ -499,6 +495,70 @@ function eclats(parent, x, y, couleurs, u, n = 3) {
   }
 }
 
+/* L'ouverture d'un paquet sur `table` : le paquet se déchire au clic, les cartes sortent de la moins rare à la plus rare, puis `surChoix(faces, cartes)` (les cartes
+   sont posées de face, à choisir : `cartes[i].i` est la place de la carte dans le paquet). Le labo et le soir du jeu (hud/cartes-soir.js) s'en servent. Rend le paquet. */
+export function deroulerOuverture(table, p, { u, graine, vivant = () => true, surChoix }) {
+  const cartes = p.cartes.map(([id, t], i) => ({ id, t, i })).sort((a, b) => CRANS[a.t] - CRANS[b.t] || a.i - b.i);
+  const b = booster({ ...p, cartes: cartes.map(c => [c.id, c.t]) }, { nb: false, graine });
+  const corps = b.querySelector('.bo-corps'), haut = b.querySelector('.bo-haut'), ligne = corps._ligne;
+  table.append(b);
+  const couleurs = [P.o, P.r, getComputedStyle(corps).getPropertyValue('--fam').trim() || P.g];
+  let ouvert = false;
+  b.onclick = async () => {
+    if (ouvert) return; ouvert = true;
+    corps.dataset.fige = '1'; corps.style.transform = ''; corps.classList.remove('is-survol'); b.style.cursor = 'default';
+    b.querySelector('.bo-pointilles').remove();
+    // 1. la déchirure court de gauche à droite : la bande se soulève à mesure, des éclats sautent là où le papier cède
+    const pas = reduit() ? 1 : 9;
+    for (let k = 1; k <= pas; k++) {
+      if (!vivant()) return;
+      const q = k / pas, j = Math.min(ligne.length - 1, Math.round(q * (ligne.length - 1)));
+      haut.style.transform = `translateY(${(-q * 4).toFixed(1)}px) rotate(${(q * 7 + (u() - 0.5) * 1.5).toFixed(1)}deg)`;
+      if (!reduit()) eclats(corps, ligne[j][0], ligne[j][1], couleurs, u, 3);
+      await attendre(40 + u() * 30);
+    }
+    if (!reduit()) eclats(corps, W_BO - 4, ligne[ligne.length - 1][1], couleurs, u, 7);
+    await anim(haut, [{ transform: haut.style.transform, opacity: 1 }, { transform: `translate(${120 + u() * 50}px,-${100 + u() * 40}px) rotate(${40 + u() * 25}deg)`, opacity: 0 }], { duration: 520, easing: 'ease-in' }).finished;
+    await attendre(120);
+    b.style.zIndex = 60;     // la carte qui sort passe au-dessus de celles déjà posées
+    // 2. les cartes montent hors du sachet, une à une, de face, puis se posent dans le rang
+    const n = cartes.length, boite = table.getBoundingClientRect();
+    // le léger éventail : les cartes se chevauchent, penchent du centre vers les bords et descendent un peu sur les côtés ; la dernière sortie est dessus
+    const eventail = k => { const d = k - (n - 1) / 2; return { x: d * 104, y: d * d * 7, a: d * 5 }; };
+    for (const [k, c] of cartes.entries()) {
+      if (!vivant()) return;
+      const myth = c.t === 'relique', carteEl = carte(c.id, c.t, 'c');   // l'étiquette, le dessin retenu (Jérôme, 26 nov.)
+      carteEl.dataset.fige = '1';
+      corps.querySelector('.bo-cartes').append(carteEl);
+      if (myth) await attendre(260);
+      anim(corps, [{ transform: 'translateY(0)' }, { transform: 'translateY(4px)' }, { transform: 'translateY(0)' }], { duration: 260 });
+      await anim(carteEl, [
+        { transform: 'translateY(0) rotate(0)' },
+        { transform: `translateY(-60px) rotate(${myth ? 0 : (k % 2 ? 1.5 : -1.5)}deg)`, offset: .35 },
+        { transform: `translateY(-${H_HAUT + 18 + H_CARTE + 16}px) rotate(0)` }], { duration: myth ? 760 : 360, easing: 'cubic-bezier(.3,.1,.3,1)' }).finished;
+      if (!vivant()) return;
+      const rc = carteEl.getBoundingClientRect(), place = el('div', 'bo-place');
+      place.style.left = `${rc.left - boite.left}px`; place.style.top = `${rc.top - boite.top}px`;
+      carteEl.getAnimations().forEach(a => a.cancel());
+      carteEl.style.position = 'static';
+      place.append(carteEl); place.style.zIndex = 10 + k; table.append(place);
+      const f = eventail(k), cx = boite.width / 2 + f.x - 75 - (rc.left - boite.left), cy = 30 + f.y - (rc.top - boite.top);
+      anim(place, [{ transform: 'translate(0,0) rotate(0)' }, { transform: `translate(${cx.toFixed(1)}px,${cy.toFixed(1)}px) rotate(${f.a}deg)` }], { duration: 320 });
+      if (myth) {
+        const e = el('div', 'cs-eclat'); place.append(e);
+        anim(e, [{ transform: 'scale(1)', opacity: 1 }, { transform: 'scale(16)', opacity: 0 }], { duration: 800, easing: 'ease-out' });
+      }
+      await attendre(myth ? 260 : 110);
+    }
+    if (!vivant()) return;
+    anim(b, [{ transform: 'translateY(0)', opacity: 1 }, { transform: 'translateY(120px)', opacity: 0 }], { duration: 500, easing: 'ease-in' });
+    b.style.pointerEvents = 'none';
+    const faces = [...table.querySelectorAll('.bo-place .cs-carte')];
+    surChoix(faces, cartes);
+  };
+  return b;
+}
+
 // ─── L'ouverture : au clic, le haut du paquet se déchire (une ligne irrégulière, des éclats de papier) ; les cartes sortent par le haut,
 // une à une, de face, de la plus commune à la plus rare ─────────────────────────────────────────────────────────────────────
 export function dechirer(stage) {
@@ -509,63 +569,8 @@ export function dechirer(stage) {
     const ce = ++jeton, vivant = () => ce === jeton, p = TIRAGE[quel], u = alea(1234 + tour++ * 7919);
     choix.querySelectorAll('button[data-k]').forEach(x => x.setAttribute('aria-pressed', +x.dataset.k === quel));
     table.replaceChildren(); dit.textContent = ' ';
-    const cartes = p.cartes.map(([id, t], i) => ({ id, t, i })).sort((a, b) => CRANS[a.t] - CRANS[b.t] || a.i - b.i);
-    const b = booster({ ...p, cartes: cartes.map(c => [c.id, c.t]) }, { nb: false, graine: tour * 31 + 5 });
-    const corps = b.querySelector('.bo-corps'), haut = b.querySelector('.bo-haut'), ligne = corps._ligne;
-    table.append(b);
-    const couleurs = [P.o, P.r, getComputedStyle(corps).getPropertyValue('--fam').trim() || P.g];
-    let ouvert = false;
-    b.onclick = async () => {
-      if (ouvert) return; ouvert = true;
-      corps.dataset.fige = '1'; corps.style.transform = ''; corps.classList.remove('is-survol'); b.style.cursor = 'default';
-      b.querySelector('.bo-pointilles').remove();
-      // 1. la déchirure court de gauche à droite : la bande se soulève à mesure, des éclats sautent là où le papier cède
-      const pas = reduit() ? 1 : 9;
-      for (let k = 1; k <= pas; k++) {
-        if (!vivant()) return;
-        const q = k / pas, j = Math.min(ligne.length - 1, Math.round(q * (ligne.length - 1)));
-        haut.style.transform = `translateY(${(-q * 4).toFixed(1)}px) rotate(${(q * 7 + (u() - 0.5) * 1.5).toFixed(1)}deg)`;
-        if (!reduit()) eclats(corps, ligne[j][0], ligne[j][1], couleurs, u, 3);
-        await attendre(40 + u() * 30);
-      }
-      if (!reduit()) eclats(corps, W_BO - 4, ligne[ligne.length - 1][1], couleurs, u, 7);
-      await anim(haut, [{ transform: haut.style.transform, opacity: 1 }, { transform: `translate(${120 + u() * 50}px,-${100 + u() * 40}px) rotate(${40 + u() * 25}deg)`, opacity: 0 }], { duration: 520, easing: 'ease-in' }).finished;
-      await attendre(120);
-      b.style.zIndex = 60;     // la carte qui sort passe au-dessus de celles déjà posées
-      // 2. les cartes montent hors du sachet, une à une, de face, puis se posent dans le rang
-      const n = cartes.length, boite = table.getBoundingClientRect();
-      // le léger éventail : les cartes se chevauchent, penchent du centre vers les bords et descendent un peu sur les côtés ; la dernière sortie est dessus
-      const eventail = k => { const d = k - (n - 1) / 2; return { x: d * 104, y: d * d * 7, a: d * 5 }; };
-      for (const [k, c] of cartes.entries()) {
-        if (!vivant()) return;
-        const myth = c.t === 'relique', carteEl = carte(c.id, c.t, 'c');   // l'étiquette, le dessin retenu (Jérôme, 26 nov.)
-        carteEl.dataset.fige = '1';
-        corps.querySelector('.bo-cartes').append(carteEl);
-        if (myth) await attendre(260);
-        anim(corps, [{ transform: 'translateY(0)' }, { transform: 'translateY(4px)' }, { transform: 'translateY(0)' }], { duration: 260 });
-        await anim(carteEl, [
-          { transform: 'translateY(0) rotate(0)' },
-          { transform: `translateY(-60px) rotate(${myth ? 0 : (k % 2 ? 1.5 : -1.5)}deg)`, offset: .35 },
-          { transform: `translateY(-${H_HAUT + 18 + H_CARTE + 16}px) rotate(0)` }], { duration: myth ? 760 : 360, easing: 'cubic-bezier(.3,.1,.3,1)' }).finished;
-        if (!vivant()) return;
-        const rc = carteEl.getBoundingClientRect(), place = el('div', 'bo-place');
-        place.style.left = `${rc.left - boite.left}px`; place.style.top = `${rc.top - boite.top}px`;
-        carteEl.getAnimations().forEach(a => a.cancel());
-        carteEl.style.position = 'static';
-        place.append(carteEl); place.style.zIndex = 10 + k; table.append(place);
-        const f = eventail(k), cx = boite.width / 2 + f.x - 75 - (rc.left - boite.left), cy = 30 + f.y - (rc.top - boite.top);
-        anim(place, [{ transform: 'translate(0,0) rotate(0)' }, { transform: `translate(${cx.toFixed(1)}px,${cy.toFixed(1)}px) rotate(${f.a}deg)` }], { duration: 320 });
-        if (myth) {
-          const e = el('div', 'cs-eclat'); place.append(e);
-          anim(e, [{ transform: 'scale(1)', opacity: 1 }, { transform: 'scale(16)', opacity: 0 }], { duration: 800, easing: 'ease-out' });
-        }
-        await attendre(myth ? 260 : 110);
-      }
-      if (!vivant()) return;
-      anim(b, [{ transform: 'translateY(0)', opacity: 1 }, { transform: 'translateY(120px)', opacity: 0 }], { duration: 500, easing: 'ease-in' });
-      b.style.pointerEvents = 'none';
+    deroulerOuverture(table, p, { u, graine: tour * 31 + 5, vivant, surChoix: (faces, cartes) => {
       dit.textContent = 'Cliquez la carte à garder';
-      const faces = [...table.querySelectorAll('.bo-place .cs-carte')];
       faces.forEach((f, i) => {
         delete f.dataset.fige; f.style.cursor = 'pointer'; f.tabIndex = 0; f.setAttribute('role', 'button');
         const garder = () => {
@@ -575,7 +580,7 @@ export function dechirer(stage) {
         f.onclick = e => { if (!e.target.closest('.cs-terme')) garder(); };
         f.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); garder(); } };
       });
-    };
+    } });
   };
   choix.append(...TIRAGE.map((p, k) => { const x = bouton(RARETES_PAQUET[p.rarete], () => { quel = k; jouer(); }); x.dataset.k = k; return x; }), bouton('Rejouer', jouer));
   jouer();

@@ -1,7 +1,7 @@
 {
-  "version": "0.170.9",
+  "version": "0.171.0",
   "date": "2026-11-29",
   "changes": [
-    "Édition itch : les cartes du soir agissent en jeu (obus dans la musette, caprices en poche, héros, renforts, clairon, chars, armes de l'homme incarné, maudites) ; leur écran viendra"
+    "Édition itch : le soir, on déchire un paquet parmi trois et on garde une carte, qui joue jusqu'à la fin ; la soirée en trois étapes n'y est plus"
   ]
 }
