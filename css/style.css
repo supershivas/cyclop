@@ -1641,3 +1641,20 @@ body.vue-soldat .caprice-puce { display: none; }
 @media (prefers-reduced-motion: reduce) { .annonce.vient, .annonce.caprice { animation: none; } }
 body.vue-soldat .annonce { top: 72px; }
 body:has(#annonce:not([hidden])) .objet-bandeau { top: 300px; }
+
+/* ─── L'écran allégé (ROADMAP, lot 2 ; Jérôme, 29 nov. : « l'objectif, les effectifs, la musette ; la carte reste ; le reste au survol » ; édition itch : `body.allege`) ───
+   Reste en permanence : l'objectif (le bouton de mission), les effectifs (le duel des pertes), la musette, la carte du secteur, la rangée des régiments. Se replient : la frise du
+   jour (l'heure et le temps restent, en une ligne ; la frise revient au survol du billet), les batteries et le camp (une languette ; elles reviennent au survol de leur coin, au
+   focus clavier, ou tant qu'un barrage est visé : jamais cachées quand on s'en sert). Les touches 1 à 6 marchent repliées. */
+.allege .frise { padding-top: 0; }
+.allege .frise-drapeau { position: static; left: auto !important; transform: none !important; }
+.allege .frise-meteo, .allege .frise-nuit, .allege .frise-chg, .allege .frise-repere { display: none; }
+.allege .billet:hover .frise { padding-top: 22px; }
+.allege .billet:hover .frise-drapeau { position: absolute; }
+.allege .billet:hover .frise-meteo, .allege .billet:hover .frise-nuit { display: flex; }
+.allege .billet:hover .frise-chg { display: flex; }
+.allege .billet:hover .frise-repere { display: block; }
+.allege .droite:not(:hover):not(:focus-within) .batteries:not(:has(.vise)),
+.allege .droite:not(:hover):not(:focus-within) .camp-btn:not(.est-survol) { height: 10px; min-height: 0; overflow: hidden; padding: 0; opacity: .75; }
+.allege .droite:not(:hover):not(:focus-within) .batteries:not(:has(.vise)) > .batterie > *, .allege .droite:not(:hover):not(:focus-within) .camp-btn:not(.est-survol) { visibility: hidden; }
+.allege .droite:not(:hover):not(:focus-within) .camp-btn:not(.est-survol) { visibility: visible; font-size: 0; }

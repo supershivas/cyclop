@@ -1,5 +1,8 @@
 # Journal des versions
 
+## 0.172.0 — 2026-11-29
+- Édition itch : l'écran est allégé (la frise du jour, les batteries et le camp se replient et reviennent au survol ; l'objectif, les effectifs, la musette et la carte restent)
+
 ## 0.171.0 — 2026-11-29
 - Édition itch : le soir, on déchire un paquet parmi trois et on garde une carte, qui joue jusqu'à la fin ; la soirée en trois étapes n'y est plus (le jeu actuel la garde)
 

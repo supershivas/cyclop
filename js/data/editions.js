@@ -4,10 +4,11 @@
 //   cartes   : les cartes du soir sont dans la bataille (`etat.cartes` ; leurs effets en jeu : cartes-effets.js, lot 1, S1 ; leur écran : hud/cartes-soir.js, S2)
 //   soir     : ce qui s'ouvre le soir ('soiree' : les trois étapes de hud/soiree.js ; 'cartes' : le tirage de trois cartes, hud/cartes-soir.js, lot 1 S2)
 //   campagne : 'fixe' (data/campagne.js : trois secteurs) ; 'arbre' (lot 5, pas construit)
+//   allege   : l'écran allégé (lot 2, v0.172.0) : la frise du jour, les batteries et le camp se replient, le survol les rouvre (hud/edition.js pose `body.allege`, css/style.css, « L'écran allégé »)
 //   deux     : le jeu à deux est offert sur l'écran titre
 export const EDITIONS = {
-  classique: { cle: 'cyclopeen', cartes: false, soir: 'soiree', campagne: 'fixe', deux: true },
-  itch: { cle: 'cyclopeen-itch', cartes: true, soir: 'cartes', campagne: 'fixe', deux: false },
+  classique: { cle: 'cyclopeen', cartes: false, soir: 'soiree', campagne: 'fixe', allege: false, deux: true },
+  itch: { cle: 'cyclopeen-itch', cartes: true, soir: 'cartes', campagne: 'fixe', allege: true, deux: false },
 };
 export const EDITION_DEFAUT = 'classique';
 // l'édition demandée par l'adresse (?edition=itch), ou celle par défaut

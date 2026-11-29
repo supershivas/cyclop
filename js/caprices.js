@@ -6,14 +6,14 @@
    poche: { id, camp, x, y, … } (un caprice en poche tiré de la musette : une carte du soir, cartes-effets.js ; il part au pas suivant, s'il n'y en a pas d'autre en cours) }.
    Branché dans `avancer` après les largages (`avancerCaprices`) : il pose aussi `ctx.cibles` (les héros chargent) et `ctx.boosts` (ils sont invincibles).
    Ce que la bataille lui prête : `ctx.obus`, `ctx.sortirChar`, `ctx.marcher` (bataille.js) ; `lacherCaisse` (largages.js). */
-import { CAPRICES, CAPRICE, CAPRICES_JOUR as CJ } from './data/caprices.js?v=0.171.0';
-import { RARETES, ORDRE_RARETES, OBJET } from './data/largages.js?v=0.171.0';
-import { hash2 } from './lib/rng.js?v=0.171.0';
-import { ligneY } from './tranchees.js?v=0.171.0';
-import { vent } from './data/meteo.js?v=0.171.0';
-import { lacherCaisse, milieu, trancheeVisee } from './largages.js?v=0.171.0';
-import { ligneDe, tracerVol, positionDe } from './avions.js?v=0.171.0';
-import { pvAvion } from './camp.js?v=0.171.0';
+import { CAPRICES, CAPRICE, CAPRICES_JOUR as CJ } from './data/caprices.js?v=0.172.0';
+import { RARETES, ORDRE_RARETES, OBJET } from './data/largages.js?v=0.172.0';
+import { hash2 } from './lib/rng.js?v=0.172.0';
+import { ligneY } from './tranchees.js?v=0.172.0';
+import { vent } from './data/meteo.js?v=0.172.0';
+import { lacherCaisse, milieu, trancheeVisee } from './largages.js?v=0.172.0';
+import { ligneDe, tracerVol, positionDe } from './avions.js?v=0.172.0';
+import { pvAvion } from './camp.js?v=0.172.0';
 
 const NOUS = 0, EUX = 1, PAS = 1 / 30;
 const r1 = v => Math.round(v * 10) / 10;
