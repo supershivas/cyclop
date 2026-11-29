@@ -24,7 +24,7 @@ page.on('console', m => { if (m.type() === 'error') erreurs.push(`console : ${m.
 
 // L'empreinte d'un instant : le HTML de chaque élément à id du HUD et des papiers (sans l'écran
 // titre, le canvas ni ce qui change à chaque image comme les étiquettes et la bulle).
-const ignorer = ['canvas', 'ecran', 'etiquettes', 'chars-etiq', 'equerres', 'repere', 'repere-soldat', 'bulle', 'visee', 'visee-nid', 'version', 'changelog'];
+const ignorer = ['canvas', 'ecran', 'etiquettes', 'chars-etiq', 'equerres', 'repere', 'repere-soldat', 'bulle', 'visee', 'visee-nid', 'version', 'changelog', 'objet-bandeau'];      // (le bandeau d'un objet parachuté dépend de l'instant où la caisse tombe et du minuteur qui le cache : instable avant comme après le lot de dette, v0.170.8)
 // --sans-bulles : le texte des infobulles (data-info, title, aria-label) et la bulle elle-même sont retirés AVANT la mesure (au-delà de 4 000 caractères
 // on ne garde que la longueur) ; pour dire qu'une refonte des bulles n'a rien changé d'autre, comparer à une empreinte du code d'avant prise de même
 const sansBulles = process.argv.includes('--sans-bulles');
