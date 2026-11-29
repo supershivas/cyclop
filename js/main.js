@@ -1,84 +1,85 @@
 // Le cycle de vie : écran titre → bataille → nuit → fin ; pause active,
 // réglages, sauvegarde, mise à jour, debug. Les règles sont dans bataille.js
 // (pures), le dessin dans rendu3d.js (il ne modifie jamais l'état).
-import { createLoop } from './lib/loop.js?v=0.172.0';
-import { createKeys, stopTypeahead } from './lib/keys.js?v=0.172.0';
-import { createPointer, lockBrowserGestures } from './lib/pointer.js?v=0.172.0';
-import { createGamepad } from './lib/gamepad.js?v=0.172.0';
-import { createStore, autosave } from './lib/save.js?v=0.172.0';
-import { startUpdateCheck } from './lib/app-update.js?v=0.172.0';
-import { ROLES } from './palette.js?v=0.172.0';
-import { VERSION_CAMPAGNE, CLE as CLE_CAMPAGNE, cloturerDansLeStore, nouvelleCampagne, suivante, passage, bilan as bilanCampagne } from './campagne.js?v=0.172.0';
-import { CAMPAGNE } from './data/campagne.js?v=0.172.0';
-import { MISSIONS, MEMORIAL, peutDeployer, deployer, progressionMission, progressionSecondaire, EUX, nouvelleBataille, etapesRestaurer, avancer, aube, ordonnerMarche, peutOrdonner, ordonnerBarrage, peutBarrage, ordonnerStance, peutStance, horloge, effectifs, moralEnMots, largeurZone, etendueZones, actionDe, tronconsDeLigne, zone, photo, PAS, NOUS } from './bataille.js?v=0.172.0';
-import { ligneY, y0En } from './tranchees.js?v=0.172.0';
-import { CALIBRES, NOMS_CALIBRES } from './data/calibres.js?v=0.172.0';
-import { AVION, MITRAILLAGE } from './data/mitraillage.js?v=0.172.0';
-import { NIDS } from './data/nids.js?v=0.172.0';
-import { avionsRestants, positionDe, balayage, commanderAile } from './avions.js?v=0.172.0';
-import { creerSon } from './audio.js?v=0.172.0';
-import { CHAR } from './data/chars.js?v=0.172.0';
-import { GENIE } from './data/genie.js?v=0.172.0';
-import { pontEn } from './eaux.js?v=0.172.0';
-import { PONTS_JEU, typePont } from './data/ponts.js?v=0.172.0';
-import { STANCES } from './data/stances.js?v=0.172.0';
-import { METEO, SAISONS } from './data/meteo.js?v=0.172.0';
-import { creerRendu, CAMERA, ZOOMS, ZOOMS_CADRAGE } from './rendu3d.js?v=0.172.0';
-import { etatEnMots, experienceEnMots, caracteristiques } from './identite.js?v=0.172.0';
-import { aspect } from './aspect-soldat.js?v=0.172.0';
-import { placeDe } from './amas.js?v=0.172.0';
-import { numeroCampagne } from './bataille.js?v=0.172.0';
-import { peutUtiliserObjet, utiliserObjet } from './largages.js?v=0.172.0';
-import { OBJET, RARETES as RARETES_OBJETS, CATEGORIES as CATEGORIES_OBJETS, ORDRE_RARETES as ORDRE_RARETES_OBJETS } from './data/largages.js?v=0.172.0';
-import { creerLargagesHud, creerDecouvertes } from './hud/largages.js?v=0.172.0';
-import { creerVitrine } from './hud/vitrine.js?v=0.172.0';
-import { ARTICULE, BOUE_SOLDATS, SANG, VARIETE_SOLDATS } from './data/aspect-soldat.js?v=0.172.0';
-import { refusCorvee, refusTransfert, planifierTransfert, retirerTransfert, annulerTransferts } from './nuit.js?v=0.172.0';
-import { chargerAnimationsJeu } from './animations-store.js?v=0.172.0';
-import { chargerContenu, appliquerSecteurs, appliquerCartes, appliquerCampagne } from './design-store.js?v=0.172.0';
-import { ordonnerChar, refusOrdreChar, commanderConduite } from './chars.js?v=0.172.0';
-import { orienterNid, refusOrienterNid, raisonInactif, commanderMitrailleur } from './nids.js?v=0.172.0';
-import { REPARE_AVION, reparationFaite, codeAvion, codeChar } from './genie.js?v=0.172.0';
-import { creerNidsHud } from './hud/nids.js?v=0.172.0';
-import { creerPastilles } from './hud/pastilles.js?v=0.172.0';
-import { creerSuivi } from './hud/suivi.js?v=0.172.0';
-import { creerCharsHud } from './hud/chars.js?v=0.172.0';
-import { creerCampHud } from './hud/camp.js?v=0.172.0';
-import { sortieChars, affecterGueris, acheterRang, rendreRang, annulerSoir, refusRang, refusRendre, campDe, refusOrdre, batimentSous, emplacementCamp, etendueCamp } from './camp.js?v=0.172.0';
-import { deplacable } from './hud/deplacer.js?v=0.172.0';
-import { creerSecteur, caseDe } from './hud/secteur.js?v=0.172.0';
-import * as lecture from './hud/lecture.js?v=0.172.0';
-import { commanderPilote } from './tir-joueur.js?v=0.172.0';
-import { creerFiche } from './hud/fiche.js?v=0.172.0';
-import { creerNuit } from './hud/nuit.js?v=0.172.0';
-import { creerCartesSoir } from './hud/cartes-soir.js?v=0.172.0';
-import { creerCampagne } from './hud/campagne.js?v=0.172.0';
-import { creerChoixSecteur } from './hud/choix-secteur.js?v=0.172.0';
-import { EDITIONS, editionDe } from './data/editions.js?v=0.172.0';
-import { choisirLangue, langueDe } from './textes.js?v=0.172.0';
-import { brancherEdition } from './hud/edition.js?v=0.172.0';
-import { creerDecor } from './hud/decor-titre.js?v=0.172.0';
-import { creerJeuADeux } from './reseau/partie.js?v=0.172.0';
-import { creerFin } from './hud/fin.js?v=0.172.0';
-import { creerVisees } from './hud/visees.js?v=0.172.0';
-import { creerEtiquettes } from './hud/etiquettes.js?v=0.172.0';
-import { creerRangee } from './hud/rangee.js?v=0.172.0';
-import { creerRecit } from './hud/recit.js?v=0.172.0';
-import { creerSurvol } from './hud/survol.js?v=0.172.0';
-import { creerBatteries } from './hud/batteries.js?v=0.172.0';
-import { creerParc } from './hud/parc.js?v=0.172.0';
-import { brancherReglages } from './hud/reglages.js?v=0.172.0';
-import { creerFicheAvion } from './hud/fiche-avion.js?v=0.172.0';
-import { creerCarnet } from './hud/carnet.js?v=0.172.0';
-import { creerCarte } from './hud/carte.js?v=0.172.0';
-import { creerPertes } from './hud/pertes.js?v=0.172.0';
-import { creerBarreTemps } from './hud/temps.js?v=0.172.0';
-import { creerChargement } from './hud/chargement.js?v=0.172.0';
-import { creerRetours } from './hud/retours.js?v=0.172.0';
-import { creerInfobulle } from './hud/infobulle.js?v=0.172.0';
-import { SECTEURS } from './data/secteur.js?v=0.172.0';
-import { empreinteEtat } from './reseau/lockstep.js?v=0.172.0';
-import { SOLEIL_JEU } from './data/soleil.js?v=0.172.0';
+import { createLoop } from './lib/loop.js?v=0.173.0';
+import { createKeys, stopTypeahead } from './lib/keys.js?v=0.173.0';
+import { createPointer, lockBrowserGestures } from './lib/pointer.js?v=0.173.0';
+import { createGamepad } from './lib/gamepad.js?v=0.173.0';
+import { createStore, autosave } from './lib/save.js?v=0.173.0';
+import { startUpdateCheck } from './lib/app-update.js?v=0.173.0';
+import { ROLES } from './palette.js?v=0.173.0';
+import { VERSION_CAMPAGNE, CLE as CLE_CAMPAGNE, cloturerDansLeStore, nouvelleCampagne, suivante, passage, bilan as bilanCampagne } from './campagne.js?v=0.173.0';
+import { CAMPAGNE } from './data/campagne.js?v=0.173.0';
+import { MISSIONS, MEMORIAL, peutDeployer, deployer, progressionMission, progressionSecondaire, EUX, nouvelleBataille, etapesRestaurer, avancer, aube, ordonnerMarche, peutOrdonner, ordonnerBarrage, peutBarrage, ordonnerStance, peutStance, horloge, effectifs, moralEnMots, largeurZone, etendueZones, actionDe, tronconsDeLigne, zone, photo, PAS, NOUS } from './bataille.js?v=0.173.0';
+import { ligneY, y0En } from './tranchees.js?v=0.173.0';
+import { CALIBRES, NOMS_CALIBRES } from './data/calibres.js?v=0.173.0';
+import { AVION, MITRAILLAGE } from './data/mitraillage.js?v=0.173.0';
+import { NIDS } from './data/nids.js?v=0.173.0';
+import { avionsRestants, positionDe, balayage, commanderAile } from './avions.js?v=0.173.0';
+import { creerSon } from './audio.js?v=0.173.0';
+import { CHAR } from './data/chars.js?v=0.173.0';
+import { GENIE } from './data/genie.js?v=0.173.0';
+import { pontEn } from './eaux.js?v=0.173.0';
+import { PONTS_JEU, typePont } from './data/ponts.js?v=0.173.0';
+import { STANCES } from './data/stances.js?v=0.173.0';
+import { METEO, SAISONS } from './data/meteo.js?v=0.173.0';
+import { creerRendu, CAMERA, ZOOMS, ZOOMS_CADRAGE } from './rendu3d.js?v=0.173.0';
+import { etatEnMots, experienceEnMots, caracteristiques } from './identite.js?v=0.173.0';
+import { aspect } from './aspect-soldat.js?v=0.173.0';
+import { placeDe } from './amas.js?v=0.173.0';
+import { numeroCampagne } from './bataille.js?v=0.173.0';
+import { peutUtiliserObjet, utiliserObjet } from './largages.js?v=0.173.0';
+import { OBJET, RARETES as RARETES_OBJETS, CATEGORIES as CATEGORIES_OBJETS, ORDRE_RARETES as ORDRE_RARETES_OBJETS } from './data/largages.js?v=0.173.0';
+import { creerLargagesHud, creerDecouvertes } from './hud/largages.js?v=0.173.0';
+import { creerVitrine } from './hud/vitrine.js?v=0.173.0';
+import { ARTICULE, BOUE_SOLDATS, SANG, VARIETE_SOLDATS } from './data/aspect-soldat.js?v=0.173.0';
+import { refusCorvee, refusTransfert, planifierTransfert, retirerTransfert, annulerTransferts } from './nuit.js?v=0.173.0';
+import { chargerAnimationsJeu } from './animations-store.js?v=0.173.0';
+import { chargerContenu, appliquerSecteurs, appliquerCartes, appliquerCampagne } from './design-store.js?v=0.173.0';
+import { ordonnerChar, refusOrdreChar, commanderConduite } from './chars.js?v=0.173.0';
+import { orienterNid, refusOrienterNid, raisonInactif, commanderMitrailleur } from './nids.js?v=0.173.0';
+import { REPARE_AVION, reparationFaite, codeAvion, codeChar } from './genie.js?v=0.173.0';
+import { creerNidsHud } from './hud/nids.js?v=0.173.0';
+import { creerPastilles } from './hud/pastilles.js?v=0.173.0';
+import { creerSuivi } from './hud/suivi.js?v=0.173.0';
+import { creerCharsHud } from './hud/chars.js?v=0.173.0';
+import { creerCampHud } from './hud/camp.js?v=0.173.0';
+import { sortieChars, affecterGueris, acheterRang, rendreRang, annulerSoir, refusRang, refusRendre, campDe, refusOrdre, batimentSous, emplacementCamp, etendueCamp } from './camp.js?v=0.173.0';
+import { deplacable } from './hud/deplacer.js?v=0.173.0';
+import { creerSecteur, caseDe } from './hud/secteur.js?v=0.173.0';
+import * as lecture from './hud/lecture.js?v=0.173.0';
+import { commanderPilote } from './tir-joueur.js?v=0.173.0';
+import { creerFiche } from './hud/fiche.js?v=0.173.0';
+import { creerNuit } from './hud/nuit.js?v=0.173.0';
+import { creerCartesSoir } from './hud/cartes-soir.js?v=0.173.0';
+import { creerEntrer } from './hud/entrer.js?v=0.173.0';
+import { creerCampagne } from './hud/campagne.js?v=0.173.0';
+import { creerChoixSecteur } from './hud/choix-secteur.js?v=0.173.0';
+import { EDITIONS, editionDe } from './data/editions.js?v=0.173.0';
+import { choisirLangue, langueDe } from './textes.js?v=0.173.0';
+import { brancherEdition } from './hud/edition.js?v=0.173.0';
+import { creerDecor } from './hud/decor-titre.js?v=0.173.0';
+import { creerJeuADeux } from './reseau/partie.js?v=0.173.0';
+import { creerFin } from './hud/fin.js?v=0.173.0';
+import { creerVisees } from './hud/visees.js?v=0.173.0';
+import { creerEtiquettes } from './hud/etiquettes.js?v=0.173.0';
+import { creerRangee } from './hud/rangee.js?v=0.173.0';
+import { creerRecit } from './hud/recit.js?v=0.173.0';
+import { creerSurvol } from './hud/survol.js?v=0.173.0';
+import { creerBatteries } from './hud/batteries.js?v=0.173.0';
+import { creerParc } from './hud/parc.js?v=0.173.0';
+import { brancherReglages } from './hud/reglages.js?v=0.173.0';
+import { creerFicheAvion } from './hud/fiche-avion.js?v=0.173.0';
+import { creerCarnet } from './hud/carnet.js?v=0.173.0';
+import { creerCarte } from './hud/carte.js?v=0.173.0';
+import { creerPertes } from './hud/pertes.js?v=0.173.0';
+import { creerBarreTemps } from './hud/temps.js?v=0.173.0';
+import { creerChargement } from './hud/chargement.js?v=0.173.0';
+import { creerRetours } from './hud/retours.js?v=0.173.0';
+import { creerInfobulle } from './hud/infobulle.js?v=0.173.0';
+import { SECTEURS } from './data/secteur.js?v=0.173.0';
+import { empreinteEtat } from './reseau/lockstep.js?v=0.173.0';
+import { SOLEIL_JEU } from './data/soleil.js?v=0.173.0';
 
 const $ = id => document.getElementById(id);
 const params = new URLSearchParams(location.search);
@@ -769,7 +770,7 @@ function majHud() {
   majFiche();
   $('pause-active').hidden = !pauseActive;
   laRangee.maj(); nuit.maj(); laCarte.maj(); leDetail.maj();
-  leCamp?.maj(B); lesBatteries.maj(); largHud.maj(modeBarrage?.startsWith?.(OBJ) ? +modeBarrage.slice(OBJ.length) : null);
+  lEntree.maj(EDITION.personne && e.phase === 'jour'); leCamp?.maj(B); lesBatteries.maj(); largHud.maj(modeBarrage?.startsWith?.(OBJ) ? +modeBarrage.slice(OBJ.length) : null);
   $('ecran').classList.toggle('vise', !!modeBarrage || modeMarche || !!modeChar);
 }
 const lesBatteries = creerBatteries({ $, bataille: () => B, moi: () => MOI, vise: () => modeBarrage, nuit, BATTERIES, viser: cal => viser(cal), ouvrirBatiment: k => { choisirBatiment(k); montrerBatiment(k); } });      // les boutons des batteries (hud/batteries.js)
@@ -1072,6 +1073,7 @@ function regimentSous(x, y, r = 4, camp = -1) {
 }
 const leSurvol = creerSurvol({ $, rendu, bataille: () => B, moi: () => MOI, nidChoisi: () => nidChoisi });      // le survol du champ (hud/survol.js)
 const { hommeSous, majTerrain, majViseeNid } = leSurvol;
+const lEntree = creerEntrer({ $, bataille: () => B, moi: () => MOI, rendu, suivi: leSuivi, dire: r => dire(r), sous: () => (souris && dePres() ? hommeSous(souris.x, souris.y) : -1), choix: () => ({ char: charChoisi, nid: nidChoisi, avion: avionChoisi, regs: choisis }) });      // le bouton et la touche V (lot 3, hud/entrer.js)
 // Le survol global (Jérôme, v0.21.1) : le régiment sous la souris, ou sous une carte ou un cercle du HUD, s'allume avec tous ses hommes ; sinon le
 // tronçon sous la souris (sauf quand la visée d'un ordre le montre déjà). Le dessin seulement.
 let survolHud = -1;
@@ -1199,7 +1201,7 @@ function ficheSous() {
 const STANCES_TOUCHES = ['volonte', 'retenu'];       // Maj+1, Maj+2 (touches physiques, comme les barrages)
 const keys = createKeys({
   actions: {
-    menu: 'Escape', pause: ' ', pauseP: 'KeyP', tout: 't', centrer: 'c', camp: 'b', fiche: 'i', plus: ['+', '=', 'NumpadAdd'], moins: ['-', 'NumpadSubtract'],
+    menu: 'Escape', pause: ' ', pauseP: 'KeyP', personne: 'KeyV', tout: 't', centrer: 'c', camp: 'b', fiche: 'i', plus: ['+', '=', 'NumpadAdd'], moins: ['-', 'NumpadSubtract'],
     b1: 'Digit1', b2: 'Digit2', b3: 'Digit3', b4: 'Digit4', b5: 'Digit5', b6: 'Digit6',
     o1: 'Digit7', o2: 'Digit8', o3: 'Digit9',      // la musette (v0.162.0)
   },
@@ -1208,6 +1210,7 @@ const keys = createKeys({
     // dans la vue d'un soldat (v0.152.0) : Espace franchit, C s'accroupit (suivi.js), P met en pause ; les raccourcis du commandant (barrages, choix, caméra, zoom) se taisent
     if (leSuivi.mene) { if (nom === (leSuivi.actif.genre === 'soldat' ? 'pauseP' : 'pause')) basculerPause(); if (nom !== 'menu') return; }      // (un char conduit, v0.156.0 : Espace reste la pause, C et T sont à lui)
     if (nom === 'pauseP') return;
+    if (nom === 'personne') { if (EDITION.personne && B.etat.phase === 'jour') lEntree.entrer(); return; }      // V : entrer dans ce qu'on regarde (lot 3)
     if (e?.shiftKey && (nom === 'b1' || nom === 'b2' || nom === 'b3')) { if (nom !== 'b3') donnerStance(STANCES_TOUCHES[Number(nom[1]) - 1]); return; }   // Maj+chiffre : la posture, jamais le barrage
     if (nom === 'menu') {
       // Échap ferme la fenêtre ouverte, rien d'autre (v0.108.0 : la modale du « ? » fermait aussi le gros plan derrière elle) ; `keys` a retenu la touche, le navigateur ne ferme plus la fenêtre de lui-même : l'événement `cancel` y est rejoué
@@ -1480,7 +1483,7 @@ window.cyclopStats = () => ({
 
 // ─── Le compteur de performances (?perf=1, v0.134.1) : chargé seulement avec le paramètre ───
 if (params.has('perf')) {
-  const { creerCompteur } = await import('./compteur-perf.js?v=0.172.0');
+  const { creerCompteur } = await import('./compteur-perf.js?v=0.173.0');
   compteur = creerCompteur({ rendu, stats: () => ({ sim: perf.sim, vitesse: loop.timeScale ?? vitesse, soldats: B?.armee.n ?? 0 }) });
 }
 
@@ -1492,7 +1495,7 @@ startUpdateCheck({
 });
 
 // ─── Mode debug (section 18) : chargé seulement avec ?debug=1 ──────────────
-if (DEBUG) await (await import('./debug-jeu.js?v=0.172.0')).installerDebugJeu({ ouvrirSoir, B: () => B, reseau: () => reseau, oublierBataille: () => { B = null; }, poserSouris: p => { souris = p; }, charChoisi: () => [charChoisi, modeChar, choisis.size], horloge, effectifs, enJeu, loop, rendu, jouer, nouvelle, store, montrerTitre, son, leSuivi, choisirAvion, choisirChar, aube, nuit, avancer, evenements, raconter, majHud, choisirBatiment, montrerBatiment, commanderRang, lancerBarrage, ordonnerBarrage, lancerStance, ordonnerStance, lancerMarche, ordonnerMarche, empreinteEtat, montrerSoldat, majFiche, laFiche, $, majBulle, montrerFin, demarrerCampagne, laCampagne, CALIBRES });      // le mode debug (js/debug-jeu.js)
+if (DEBUG) await (await import('./debug-jeu.js?v=0.173.0')).installerDebugJeu({ ouvrirSoir, B: () => B, reseau: () => reseau, oublierBataille: () => { B = null; }, poserSouris: p => { souris = p; }, charChoisi: () => [charChoisi, modeChar, choisis.size], horloge, effectifs, enJeu, loop, rendu, jouer, nouvelle, store, montrerTitre, son, leSuivi, choisirAvion, choisirChar, aube, nuit, avancer, evenements, raconter, majHud, choisirBatiment, montrerBatiment, commanderRang, lancerBarrage, ordonnerBarrage, lancerStance, ordonnerStance, lancerMarche, ordonnerMarche, empreinteEtat, montrerSoldat, majFiche, laFiche, $, majBulle, montrerFin, demarrerCampagne, laCampagne, CALIBRES });      // le mode debug (js/debug-jeu.js)
 
 await chargement.frame();
 montrerTitre();

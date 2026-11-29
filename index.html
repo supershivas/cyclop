@@ -9,9 +9,9 @@
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <meta property="og:image" content="og.png">
-<link rel="stylesheet" href="js/lib/game.css?v=0.172.0">
-<link rel="stylesheet" href="css/style.css?v=0.172.0">
-<link rel="stylesheet" href="css/ds-v2.css?v=0.172.0">
+<link rel="stylesheet" href="js/lib/game.css?v=0.173.0">
+<link rel="stylesheet" href="css/style.css?v=0.173.0">
+<link rel="stylesheet" href="css/ds-v2.css?v=0.173.0">
 </head>
 <body class="charge">
 <!-- La barre de chargement (v0.28.0) : là avant tout script ; main.js la remplit, puis la retire. `body.charge` (v0.100.0) : tout le reste de l'écran est caché tant qu'elle est là (le menu et le titre ne se voient plus derrière) -->
@@ -214,6 +214,8 @@
     <div class="tampon-fps" id="tampon-fps" hidden aria-live="polite"><b></b><span></span></div>
     <div class="papier suivi" id="suivi" hidden><span id="suivi-nom"></span><button type="button" class="bouton" id="suivi-rentrer" hidden>Rentrer à la base</button><button type="button" class="bouton" id="suivi-liberer">Libérer la vue</button></div>
     <div class="hud-bas">
+      <!-- En bas à gauche : entrer dans un homme ou un engin (V ; l'édition itch, lot 3) -->
+      <button class="bouton entrer" id="entrer" type="button" hidden aria-keyshortcuts="V"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg><span></span><kbd>V</kbd></button>
       <!-- Au centre du bas : nos régiments, une rangée de cartes ; celle qu'on a choisie s'ouvre vers le haut -->
       <div class="regiments" id="regiments" aria-label="Nos régiments">
         <button class="fleche papier" id="reg-prec" aria-label="Régiments précédents" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></button>
@@ -443,6 +445,6 @@
   <div class="papier objet-bandeau" id="objet-bandeau" role="status" aria-live="polite" hidden></div>
   <div class="papier caprice-puce" id="caprice" hidden></div>
   <div class="papier annonce" id="annonce" role="alert" hidden></div>
-<script type="module" src="js/main.js?v=0.172.0"></script>
+<script type="module" src="js/main.js?v=0.173.0"></script>
 </body>
 </html>

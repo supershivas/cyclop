@@ -1,5 +1,8 @@
 # Journal des versions
 
+## 0.173.0 — 2026-11-29
+- Édition itch : un bouton « À la personne » et la touche V entrent dans l'homme ou l'engin qu'on regarde (l'engin choisi, l'homme sous le pointeur, sinon un homme du régiment choisi)
+
 ## 0.172.0 — 2026-11-29
 - Édition itch : l'écran est allégé (la frise du jour, les batteries et le camp se replient et reviennent au survol ; l'objectif, les effectifs, la musette et la carte restent)
 

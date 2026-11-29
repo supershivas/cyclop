@@ -24,4 +24,8 @@ export const TEXTES = {
   'soir.paquet.dit': 'Contient',
   'soir.sans': 'Pas de cartes dans cette partie.',
   'soir.vide': 'Plus aucune carte à tirer : la collection est complète.',
+  // Entrer dans un homme ou un engin (hud/entrer.js, lot 3)
+  'entrer.bouton': 'À la personne',
+  'entrer.info': '# À la personne (V)\nL\'engin choisi | **ou l\'homme sous le pointeur**\nSinon | un homme du régiment choisi\nSortir | Échap',
+  'entrer.personne': 'Personne à rejoindre : aucun homme de chez nous n\'est debout.',
 };

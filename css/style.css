@@ -1658,3 +1658,10 @@ body:has(#annonce:not([hidden])) .objet-bandeau { top: 300px; }
 .allege .droite:not(:hover):not(:focus-within) .camp-btn:not(.est-survol) { height: 10px; min-height: 0; overflow: hidden; padding: 0; opacity: .75; }
 .allege .droite:not(:hover):not(:focus-within) .batteries:not(:has(.vise)) > .batterie > *, .allege .droite:not(:hover):not(:focus-within) .camp-btn:not(.est-survol) { visibility: hidden; }
 .allege .droite:not(:hover):not(:focus-within) .camp-btn:not(.est-survol) { visibility: visible; font-size: 0; }
+
+/* ─── Entrer dans un homme ou un engin (lot 3 ; hud/entrer.js) : un bouton de papier en bas à gauche, toujours là le jour ─── */
+.entrer { align-self: flex-end; display: flex; align-items: center; gap: var(--pas); min-height: var(--jeu-cible); padding: 0 var(--pas) 0 var(--e2); margin-right: var(--pas); font: inherit; font-size: var(--texte); color: var(--jeu-fond); background: var(--jeu-encre); border: 0; box-shadow: var(--ombre-papier); cursor: pointer; pointer-events: auto; white-space: nowrap; }
+.entrer[hidden] { display: none; }
+.entrer svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.entrer kbd { font: inherit; font-size: var(--texte-petit); border: 1px solid currentColor; padding: 0 var(--e1); }
+@media (hover: hover) { .entrer:hover { background: var(--jeu-accent); } }
