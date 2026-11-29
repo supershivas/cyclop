@@ -1453,7 +1453,7 @@ body.vue-verrouillee .char-fiche { display: none; }      /* la fiche cacherait l
 #soiree .ps3-c-tete .ps3-etat b { font-size: var(--texte); }
 #soiree .ps3-c-tete .ps3-etat small { min-width: 0; }
 body:has(#soiree:not([hidden])) #carte, body:has(#soiree:not([hidden])) #secteur,
-body:has(#soiree:not([hidden])) #objet-bandeau, body:has(#soiree:not([hidden])) #caprice { visibility: hidden; }      /* (le bandeau d’un largage passait par-dessus la carte du front, v0.165.1) */
+body:has(#soiree:not([hidden])) #objet-bandeau, body:has(#soiree:not([hidden])) #caprice, body:has(#cartes-soir:not([hidden])) #objet-bandeau, body:has(#cartes-soir:not([hidden])) #caprice { visibility: hidden; }      /* (le bandeau d’un largage passait par-dessus la carte du front, v0.165.1) */
 
 /* ─── Les fiches, deuxième jet (Jérôme, 20 nov., v0.153.0 ; le sujet « Les données : les fiches » du labo, variante « La bande noire ») ───
    Une charpente pour l'homme, le mort, le régiment, le char, l'avion et la mitrailleuse (hud/fiche-cadre.js) : la bande noire de la soirée, quatre chiffres clés, deux colonnes
