@@ -1,7 +1,7 @@
 {
-  "version": "0.173.0",
+  "version": "0.174.0",
   "date": "2026-11-29",
   "changes": [
-    "Édition itch : un bouton « À la personne » et la touche V entrent dans l'homme ou l'engin qu'on regarde"
+    "Édition itch : le premier jour est guidé, quatre consignes d'une ligne (choisir, marcher, barrage, entrer dans un homme), qu'on peut couper"
   ]
 }

@@ -28,4 +28,9 @@ export const TEXTES = {
   'entrer.bouton': 'À la personne',
   'entrer.info': '# À la personne (V)\nL\'engin choisi | **ou l\'homme sous le pointeur**\nSinon | un homme du régiment choisi\nSortir | Échap',
   'entrer.personne': 'Personne à rejoindre : aucun homme de chez nous n\'est debout.',
+  // Le premier jour guidé (hud/guide.js, lot 4)
+  'guide.choisir': 'Cliquez un régiment en bas (ou T pour tous) pour le choisir.',
+  'guide.marcher': 'Cliquez sur le terrain : le régiment choisi y marche. Espace arrête le temps.',
+  'guide.barrage': 'Touche 1 : un barrage de 75. Cliquez où il doit tomber.',
+  'guide.personne': 'Touche V : sautez dans un homme. Échap pour en sortir.',
 };

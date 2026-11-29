@@ -1,5 +1,8 @@
 # Journal des versions
 
+## 0.174.0 — 2026-11-29
+- Édition itch : le premier jour est guidé, quatre consignes d'une ligne (choisir, marcher, barrage, entrer dans un homme), qui s'effacent seules et se coupent dans les réglages
+
 ## 0.173.0 — 2026-11-29
 - Édition itch : un bouton « À la personne » et la touche V entrent dans l'homme ou l'engin qu'on regarde (l'engin choisi, l'homme sous le pointeur, sinon un homme du régiment choisi)
 

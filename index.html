@@ -9,9 +9,9 @@
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <meta property="og:image" content="og.png">
-<link rel="stylesheet" href="js/lib/game.css?v=0.173.0">
-<link rel="stylesheet" href="css/style.css?v=0.173.0">
-<link rel="stylesheet" href="css/ds-v2.css?v=0.173.0">
+<link rel="stylesheet" href="js/lib/game.css?v=0.174.0">
+<link rel="stylesheet" href="css/style.css?v=0.174.0">
+<link rel="stylesheet" href="css/ds-v2.css?v=0.174.0">
 </head>
 <body class="charge">
 <!-- La barre de chargement (v0.28.0) : là avant tout script ; main.js la remplit, puis la retire. `body.charge` (v0.100.0) : tout le reste de l'écran est caché tant qu'elle est là (le menu et le titre ne se voient plus derrière) -->
@@ -355,6 +355,7 @@
   <div class="son-reglages">
     <label>Effets <input type="range" id="son-effets" min="0" max="100" step="5" aria-label="Volume des effets"></label>
     <label>Musique <input type="range" id="son-musique" min="0" max="100" step="5" aria-label="Volume de la musique"></label>
+    <label>Consignes du premier jour <input type="checkbox" id="guide-actif" aria-label="Consignes du premier jour"></label>
     <label>Éclairage <select id="eclairage" aria-label="Qualité de l'éclairage"><option value="bas">Bas</option><option value="moyen">Moyen</option><option value="haut">Haut (ombres des hommes et des arbres)</option></select></label>
   </div>
   <p class="version" id="version">v…</p>
@@ -442,9 +443,10 @@
 </dialog>
 
 <div class="jeu-toast" id="toast" role="status" hidden></div>
+<div class="papier guide" id="guide" role="status" hidden><span id="guide-texte"></span><button type="button" class="guide-couper" id="guide-couper" aria-label="Couper les consignes" data-info="# Couper les consignes&#10;Le premier jour | **plus de consignes**&#10;Réglages | on peut les rétablir">×</button></div>
   <div class="papier objet-bandeau" id="objet-bandeau" role="status" aria-live="polite" hidden></div>
   <div class="papier caprice-puce" id="caprice" hidden></div>
   <div class="papier annonce" id="annonce" role="alert" hidden></div>
-<script type="module" src="js/main.js?v=0.173.0"></script>
+<script type="module" src="js/main.js?v=0.174.0"></script>
 </body>
 </html>
