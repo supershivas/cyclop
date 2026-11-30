@@ -6,14 +6,14 @@
    poche: { id, camp, x, y, … } (un caprice en poche tiré de la musette : une carte du soir, cartes-effets.js ; il part au pas suivant, s'il n'y en a pas d'autre en cours) }.
    Branché dans `avancer` après les largages (`avancerCaprices`) : il pose aussi `ctx.cibles` (les héros chargent) et `ctx.boosts` (ils sont invincibles).
    Ce que la bataille lui prête : `ctx.obus`, `ctx.sortirChar`, `ctx.marcher` (bataille.js) ; `lacherCaisse` (largages.js). */
-import { CAPRICES, CAPRICE, CAPRICES_JOUR as CJ } from './data/caprices.js?v=0.174.0';
-import { RARETES, ORDRE_RARETES, OBJET } from './data/largages.js?v=0.174.0';
-import { hash2 } from './lib/rng.js?v=0.174.0';
-import { ligneY } from './tranchees.js?v=0.174.0';
-import { vent } from './data/meteo.js?v=0.174.0';
-import { lacherCaisse, milieu, trancheeVisee } from './largages.js?v=0.174.0';
-import { ligneDe, tracerVol, positionDe } from './avions.js?v=0.174.0';
-import { pvAvion } from './camp.js?v=0.174.0';
+import { CAPRICES, CAPRICE, CAPRICES_JOUR as CJ } from './data/caprices.js?v=0.175.0';
+import { RARETES, ORDRE_RARETES, OBJET } from './data/largages.js?v=0.175.0';
+import { hash2 } from './lib/rng.js?v=0.175.0';
+import { ligneY } from './tranchees.js?v=0.175.0';
+import { vent } from './data/meteo.js?v=0.175.0';
+import { lacherCaisse, milieu, trancheeVisee } from './largages.js?v=0.175.0';
+import { ligneDe, tracerVol, positionDe } from './avions.js?v=0.175.0';
+import { pvAvion } from './camp.js?v=0.175.0';
 
 const NOUS = 0, EUX = 1, PAS = 1 / 30;
 const r1 = v => Math.round(v * 10) / 10;
@@ -21,12 +21,12 @@ const r1 = v => Math.round(v * 10) / 10;
 export const capricesDeDepart = () => ({ jour: 0, prevu: null, actif: null, soldats: [], histo: [] });
 
 /* Le caprice du jour (graine, jour) : la rareté selon les poids, puis un caprice de la rareté ; sans caprice de cette rareté, le plus proche en dessous */
-export function capriceDuJour(graine, jour) {
+export function capriceDuJour(graine, jour, exclus = null) {      // exclus : les caprices coupés (la campagne en arbre : la mécanique n'est pas encore arrivée)
   const u = k => hash2(graine | 0, jour, 900 + k);
   const total = ORDRE_RARETES.reduce((s, k) => s + RARETES[k].poids, 0);
   let x = u(1) * total, r = 0;
   for (let k = 0; k < ORDRE_RARETES.length; k++) { if (x < RARETES[ORDRE_RARETES[k]].poids) { r = k; break; } x -= RARETES[ORDRE_RARETES[k]].poids; }
-  for (; r >= 0; r--) { const l = CAPRICES.filter(c => c.rarete === ORDRE_RARETES[r]); if (l.length) return l[Math.min(l.length - 1, Math.floor(u(2) * l.length))]; }
+  for (; r >= 0; r--) { const l = CAPRICES.filter(c => c.rarete === ORDRE_RARETES[r] && !exclus?.includes(c.id)); if (l.length) return l[Math.min(l.length - 1, Math.floor(u(2) * l.length))]; }
   return CAPRICES[0];
 }
 
@@ -93,8 +93,9 @@ export function avancerCaprices(B, ctx, rng, zone) {
   // le calendrier : un caprice par jour
   if (C.jour !== etat.jour) {
     C.jour = etat.jour;
-    const K = capriceDuJour(g, etat.jour);
-    C.prevu = { t: t - tj + CJ.debut[0] + hash2(g, etat.jour, 911) * (CJ.debut[1] - CJ.debut[0]), id: K.id, camp: hash2(g, etat.jour, 913) < 0.5 ? NOUS : EUX };
+    const impose = etat.imposes?.caprices?.[etat.jour];      // (la campagne en arbre : la particularité, le boss)
+    const K = impose ?? capriceDuJour(g, etat.jour, etat.coupes?.caprices);
+    C.prevu = { t: t - tj + CJ.debut[0] + hash2(g, etat.jour, 911) * (CJ.debut[1] - CJ.debut[0]), id: K.id, camp: impose?.camp ?? (hash2(g, etat.jour, 913) < 0.5 ? NOUS : EUX) };
   }
   if (C.poche && !C.actif) { const p = C.poche; C.poche = null; demarrer(B, ctx, rng, zone, { ...p, camp: CAPRICE[p.id].victime ? 1 - p.camp : p.camp, poche: true }); }      // un caprice en poche (une carte du soir ; la mine : `camp` est celui qu'elle frappe)
   if (C.prevu && !C.actif && t >= C.prevu.t) { const p = C.prevu; C.prevu = null; demarrer(B, ctx, rng, zone, p); }

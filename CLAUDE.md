@@ -30,13 +30,7 @@ immersion ; ton : la danse macabre. L'intention est dans `DESIGN.md`.
   écran tactile, l'écran titre dit que le jeu se joue sur un ordinateur.
 - **Public** : joueur averti ; l'édition itch.io vise plus large (premier jour guidé, écran allégé : `DESIGN.md`).
 - **Difficulté** (Jérôme, v0.70.0) : trois niveaux au choix du secteur (`DIFFICULTES` de data/difficulte.js), qui ne changent que l'adversaire ; le dernier choix est gardé dans `prefs.difficulte`. Détail : `docs/domaines/bataille.md`.
-- **Session** : un run = une bataille de 10 à 15 jours sur un secteur (Jérôme, v0.9.0 ;
-  trois avant), avec une mission (`etat.mission` : tenir, prendre ; `juger` à la fin,
-  ou avant si le secteur tombe ; « prendre » se gagne aussi avant : leur 1re ligne tenue à 75 % deux soirs de suite, v0.77.0 ; `etat.issue`) et une réserve de régiments frais pour
-  la relève (`etat.reserves`, corvée `releve` de nuit.js : le régiment frais monte à
-  12 m derrière la place qu'il prend ; v0.101.0 : il se déploie aussi à tout moment du jour depuis la caserne, et la déroute se retire vers elle : `docs/domaines/bataille.md`). L'ordre de mission s'affiche au premier matin
-  (pas en mode debug, que les scripts pilotent). La progression permanente de l'édition itch (cartes
-  débloquées, galons) : `DESIGN.md`, pas construite.
+- **Session** : dans le jeu actuel, une bataille de 10 à 15 jours sur un secteur (Jérôme, v0.9.0), une mission (`etat.mission` : tenir, prendre ; `juger` ; « prendre » se gagne aussi avant, v0.77.0 ; `etat.issue`), une réserve de régiments frais (`etat.reserves`, la relève, la caserne : `docs/domaines/bataille.md`) ; l'ordre de mission au premier matin (pas en debug). **Dans l'édition itch** (v0.175.0) : une campagne en arbre de 3 ou 5 parties de 1 à 5 jours, les mécaniques une à une, les galons et les cartes débloquées (`cyclopeen-itch:meta`) : `docs/domaines/campagne.md`.
 - **La soirée** (Jérôme, 18 nov., v0.150.0, `hud/soiree.js`) : trois étapes le soir (la journée, le camp et ses arbres `data/ameliorations.js` / `camp.js`, les régiments et leurs paquets de 10), « Continuer la bataille » ; détail : `docs/domaines/bataille.md` et `interface.md`.
 - **Les largages** (Jérôme, 23 nov., v0.162.0) : des caisses parachutées au-dessus du no man's land, 35 objets à six raretés (`data/largages.js`), le premier homme qui l'atteint le prend ; la musette (touches 7, 8, 9) ; la vitrine (`cyclopeen:decouvertes`). Règle : `largages.js` ; détail : `docs/domaines/bataille.md`, « Les largages ».
 - **Les caprices du front** (Jérôme, 23 nov., v0.163.0) : un par jour, tiré de la graine parmi douze (`data/caprices.js`), annoncé 12 s avant. Règle : `caprices.js` ; détail : `docs/domaines/bataille.md`, « Les caprices du front ».
@@ -92,7 +86,7 @@ Souris et clavier (choisir, marcher, barrages 1-2-3, avion 4, génie 6, musette 
 | `js/army.js`, `bataille.js`, `nuit.js`, `tranchees.js`, `champs.js`, `identite.js`, `data/` : tir, moral, postures, corvées, mêlée de nuit, tranchées, champs de coûts, équilibrage, sauvegarde rejouée | `docs/domaines/bataille.md` |
 | `js/rendu3d.js`, `js/rendu/` : caméra, sol, soldats, nuit et ciel, effets, performances du dessin (chargé seul dans `js/rendu/`) | `docs/domaines/rendu.md` |
 | `js/main.js`, `js/hud/`, `index.html`, `css/` : cartes, fiche, carte, papier de la nuit, haut de l'écran, survol, choix du secteur (chargé seul dans `js/hud/`) | `docs/domaines/interface.md` (+ `docs/design-system.md`, `docs/ui-cible.md`) |
-| `js/campagne.js`, `data/campagne.js` : registre, papier de campagne, reconstitution, identité portable | `docs/domaines/campagne.md` |
+| `js/campagne.js`, `data/campagne.js`, `js/campagne-arbre.js`, `js/meta.js` : registre, papier de campagne, reconstitution, identité portable, la campagne en arbre (itch) | `docs/domaines/campagne.md` |
 | `js/eaux.js`, `generateur.js`, saisons, secteurs, ponts, `js/chars.js`, `js/avions.js`, mitraillage aérien | `docs/domaines/terrain-engins.md` |
 | `js/reseau/`, le jeu à deux, `lancerMarche`, `executerCmd` (chargé seul dans `js/reseau/`) | `docs/domaines/reseau.md` |
 | `labo.html`, `js/labo*.js`, `atelier.html`, `atelier-animation.html`, `js/atelier*.js`, `js/pose-soldat.js`, `design-store.js`, contenu publié | `docs/domaines/labo-atelier.md` |
@@ -103,7 +97,7 @@ Autres : `DESIGN.md` (l'intention), `ROADMAP.md` (`docs/archives/pistes-avancees
 
 ## Structure (une ligne par module ; le détail est dans le fichier du domaine)
 
-- Logique pure (aucun DOM, aucune horloge, aucun hasard hors de la graine ; testée dans Node) : `terrain.js`, `army.js` (la foule), `tranchees.js`, `nuit.js` (corvées), `champs.js` (coûts de marche), `bataille.js` (état, règles, ordres, sauvegarde), `formes.js`, `objets.js`, `secteur-terrain.js`, `identite.js`, `eaux.js`, `generateur.js`, `chars.js`, `avions.js`, `nids.js`, `moments.js`, `epaves.js`, `fil.js`, `largages.js`, `caprices.js`, `cartes.js` (les cartes du soir, lot 1 : la règle), `cartes-effets.js` (leurs effets en jeu, S1 ; l'écran du soir de l'édition itch : `hud/cartes-soir.js`, S2), `campagne.js`, `reseau/lockstep.js`, `data/` (les nombres et les textes) ; une ligne par module : `docs/domaines/bataille.md`, « Les modules ».
+- Logique pure (aucun DOM, aucune horloge, aucun hasard hors de la graine ; testée dans Node) : `terrain.js`, `army.js` (la foule), `tranchees.js`, `nuit.js` (corvées), `champs.js` (coûts de marche), `bataille.js` (état, règles, ordres, sauvegarde), `formes.js`, `objets.js`, `secteur-terrain.js`, `identite.js`, `eaux.js`, `generateur.js`, `chars.js`, `avions.js`, `nids.js`, `moments.js`, `epaves.js`, `fil.js`, `largages.js`, `caprices.js`, `cartes.js` (les cartes du soir, lot 1 : la règle), `campagne-arbre.js` et `meta.js` (la campagne en arbre de l'édition itch, lot 5 ; écran : `hud/campagne-arbre.js`), `cartes-effets.js` (leurs effets en jeu, S1 ; l'écran du soir de l'édition itch : `hud/cartes-soir.js`, S2), `campagne.js`, `reseau/lockstep.js`, `data/` (les nombres et les textes) ; une ligne par module : `docs/domaines/bataille.md`, « Les modules ».
 - Rendu : `rendu3d.js` (three.js, la caméra, l'API) + `rendu/` (soldats, sol, ciel, temps, effets, ponts, chars, avions). Les ouvrages des tranchées : `rendu/tranchee-modeles.js` (trois niveaux de détail, choisis selon le zoom : `rendu.niveauTranchees` vaut `'auto'`, v0.88.1 ; échelles : `data/tranchees.js`) et `rendu/troncons.js` (le dessin d'avant, niveau 0, au labo). La barre de solidité d'une tranchée : `solidite` de `tranchees.js`. Le rendu ne modifie jamais l'état.
 - Interface : `main.js` (écran titre → bataille → nuit → fin, commandes, boucle ; il ne fait que brancher les modules : ROADMAP, « Garde-fous » ; `ouvrirSoir` : le seul point d'entrée du soir), `hud/` (un module par morceau d'écran : papiers, rangée, étiquettes, visées, survol, batteries, fin… ; douze sortis de main.js le 24 nov.), `reseau/partie.js` (l'appairage à deux), `debug-jeu.js` (`window.__jeu`), `index.html`, `css/style.css`.
 - Outils de contenu : `labo.html` + `js/labo.js` + un `js/labo-*.js` par sujet (27 sujets en 6 familles), `atelier.html` + `js/atelier*.js` + `design-store.js` ; la liste des sujets et leurs fichiers : `docs/domaines/labo-atelier.md`, « Les sujets du labo ».
@@ -137,6 +131,7 @@ Autres : `DESIGN.md` (l'intention), `ROADMAP.md` (`docs/archives/pistes-avancees
 | `terrain.js`, eaux, formes, générateur, saisons | `... test/terrain.test.mjs` (~13 s) |
 | `bataille.js`, `nuit.js`, `tranchees.js`, `champs.js`, sauvegarde | `... test/bataille.test.mjs` (~195 s) ; `--filtre <mot>` pour un test |
 | `campagne.js`, `data/campagne.js` | `... test/campagne.test.mjs` (~46 s) |
+| `campagne-arbre.js`, `meta.js`, `data/campagne-arbre.js` | `... test/campagne-arbre.test.mjs` (~12 s) puis `node outils/campagne-arbre.mjs` (~1 min, édition itch) |
 | `js/reseau/` | `... test/lockstep.test.mjs` (~9 s) puis `node outils/deux.mjs` |
 | le dessin | `node outils/rendu-empreinte.mjs` ; le HUD : `node outils/fumee.mjs` |
 | `js/lumiere/`, `labo-lumiere.html` | `... test/lumiere.test.mjs` (~1 s) puis `node outils/lumiere.mjs` (~1 min ; `--banc` : le coût GPU de chaque étape) |

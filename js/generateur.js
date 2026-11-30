@@ -2,12 +2,12 @@
 // Une carte est un secteur de `data/secteur.js` (mêmes lignes de tranchées, mêmes 400 × 300 m) dont on tire le sol : bosses et nappe, des montagnes et des chaînes, des collines et des plateaux (`retouches`, `formes.js`),
 // un fleuve en travers du no man's land avec ses ponts, un fleuve ou des lacs derrière les lignes, une côte (un grand disque d'eau d'un des quatre côtés), et ce qui pousse. Chaque tirage est contrôlé par `validerSecteur` :
 // l'eau ne touche jamais une tranchée (la même règle que l'atelier) ; sans accord après `essais` tirages, la carte n'a pas d'eau. `genererCarte(graine)` rend toujours la même carte.
-import { createRng } from './lib/rng.js?v=0.174.0';
-import { SECTEURS } from './data/secteur.js?v=0.174.0';
-import { validerSecteur } from './tranchees.js?v=0.174.0';
-import { GENERATEUR as G, ID_ALEATOIRE } from './data/generateur.js?v=0.174.0';
-import { PONTS_JEU } from './data/ponts.js?v=0.174.0';
-import { fleuveEn, VARIATION } from './eaux.js?v=0.174.0';
+import { createRng } from './lib/rng.js?v=0.175.0';
+import { SECTEURS } from './data/secteur.js?v=0.175.0';
+import { validerSecteur } from './tranchees.js?v=0.175.0';
+import { GENERATEUR as G, ID_ALEATOIRE } from './data/generateur.js?v=0.175.0';
+import { PONTS_JEU } from './data/ponts.js?v=0.175.0';
+import { fleuveEn, VARIATION } from './eaux.js?v=0.175.0';
 
 const dans = (rng, [a, b]) => a + rng() * (b - a);
 const entier = (rng, [a, b]) => Math.floor(dans(rng, [a, b + 1]));
@@ -114,11 +114,11 @@ function decrire(traits, S) {
 }
 
 /* La carte de cette graine : un secteur complet (sans `profil` calculé : voir `profilCarte`). */
-export function genererCarte(graine) {
+export function genererCarte(graine, opts = {}) {      // opts.sansEau : ni fleuve, ni lac, ni marécage (la campagne en arbre, tant que l'eau n'est pas arrivée)
   const rng = createRng(graine | 0).fork('carte'), base = SECTEURS.essai;
   let S = null, traits = [];
   for (let essai = 0; essai <= G.essais; essai++) {
-    const sansEau = essai === G.essais, r = createRng((graine | 0) + essai * 7919).fork('carte');
+    const sansEau = !!opts.sansEau || essai === G.essais, r = createRng((graine | 0) + essai * 7919).fork('carte');
     const t = tirer(r, base, sansEau);
     S = {
       ...structuredClone(base), retouches: t.retouches, objets: t.objets,
@@ -140,8 +140,8 @@ export function genererCarte(graine) {
 }
 
 /* Pose la carte de la graine sous l'id `aleatoire` de SECTEURS (les règles et le moteur lisent SECTEURS) et la rend */
-export function preparerAleatoire(graine) {
-  const S = genererCarte(graine);
+export function preparerAleatoire(graine, opts) {
+  const S = genererCarte(graine, opts);
   SECTEURS[ID_ALEATOIRE] = S;
   return S;
 }

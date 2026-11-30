@@ -340,6 +340,34 @@ dialog .reglage input { width: 20px; height: 20px; margin: 0; flex: none; accent
 .campagne .noms ul { margin: 0; padding: 0 0 0 var(--pas); list-style: none; max-height: 30dvh; overflow-y: auto; font-size: var(--texte-petit); }
 .campagne .noms li { padding: var(--e0) 0; }
 @media (max-width: 720px) { .campagne .ligne { grid-template-columns: 9ch 40px 1fr; } .campagne .ligne > span:last-child { grid-column: 1 / -1; } }
+/* La campagne en arbre (édition itch, lot 5 : hud/campagne-arbre.js) : le départ, l'arbre entre deux parties, la fin ; la forme du papier de campagne */
+.arbre { width: min(110ch, calc(100% - 2 * var(--pas))); }
+.arbre .ar-sous { margin: var(--e1) 0 0; font-size: var(--texte-petit); font-weight: normal; letter-spacing: var(--lettres-etiquette); text-transform: uppercase; color: var(--jeu-accent); }
+.arbre .ar-rangee { display: flex; flex-wrap: wrap; gap: var(--pas); }
+.arbre .ar-tuile { display: grid; gap: var(--e0); justify-items: start; text-align: left; min-width: 14ch; padding: var(--e1) var(--pas); }
+.arbre .ar-tuile[aria-pressed="true"], .arbre .ar-noeud[aria-pressed="true"] { outline: 3px solid var(--jeu-fond); outline-offset: 1px; }
+.arbre .ar-tuile .discret, .arbre .ar-noeud span { font-size: var(--texte-petit); }
+.arbre .ar-boss { display: flex; gap: var(--pas); align-items: baseline; flex-wrap: wrap; }
+.arbre .ar-icone { font-size: var(--texte-moyen); }
+.arbre .ar-bas { display: flex; justify-content: space-between; gap: var(--pas); margin-top: var(--e1); }
+.arbre .ar-bas .bouton { justify-self: auto; }
+.arbre .ar-plan { position: relative; display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: var(--e4); align-items: center; padding: var(--e1) 0; }
+.arbre .ar-etage { display: grid; gap: var(--pas); position: relative; z-index: 1; }
+.arbre .ar-etage small { font-size: var(--texte-petit); letter-spacing: var(--lettres-etiquette); text-transform: uppercase; color: var(--jeu-accent); }
+.arbre .ar-noeud { display: grid; gap: var(--e0); justify-items: start; text-align: left; padding: var(--e1) var(--pas); border: var(--trait) solid var(--jeu-fond); min-width: 0; }
+.arbre .ar-noeud b { font-weight: normal; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 100%; }
+.arbre .ar-noeud.ar-loin { border-style: dashed; opacity: 0.6; }
+.arbre .ar-noeud.ar-fait { background: var(--jeu-brume); }
+.arbre .ar-recompense { text-shadow: 0 0 1px var(--jeu-fond); }
+.arbre .ar-traits { position: absolute; inset: 0; z-index: 0; pointer-events: none; overflow: visible; }
+.arbre .ar-traits line { stroke: var(--jeu-accent); stroke-width: 1; stroke-dasharray: 3 3; }
+.arbre .ar-traits line.ouvert { stroke: var(--jeu-fond); stroke-dasharray: none; }
+.arbre .ar-traits line.pris { stroke: var(--jeu-fond); stroke-width: 3; stroke-dasharray: none; }
+.arbre .ar-regs { display: flex; flex-wrap: wrap; gap: var(--pas) var(--e4); font-size: var(--texte-petit); }
+.arbre .ar-reg { display: grid; grid-template-columns: auto 80px auto; gap: var(--e1); align-items: center; }
+.arbre .ar-cartes { display: flex; flex-wrap: wrap; gap: var(--e1); }
+.arbre .ar-carte { border: 2px solid var(--jeu-fond); padding: var(--e0) var(--e1); font-size: var(--texte-petit); }
+.ordre-revele { display: grid; gap: var(--e1); }
 /* La nuit : un papier posé sur le champ (les mêmes papiers que le jour), jamais une boîte de dialogue */
 .nuit { width: min(42ch, 34vw); max-height: calc(100dvh - 24px); display: flex; flex-direction: column; margin: 0 auto 0 0; }
 .chiffres { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--pas); margin: 0; }

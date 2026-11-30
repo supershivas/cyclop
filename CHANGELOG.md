@@ -1,5 +1,10 @@
 # Journal des versions
 
+## 0.175.0 — 2026-11-30
+- Édition itch : la campagne en arbre, 3 ou 5 parties de 1 à 5 jours, un boss annoncé, une doctrine au départ, les secteurs à choisir entre deux parties
+- Les chars, les avions, le gaz… arrivent un par un ; le général d'en face apprend ce qu'on utilise
+- Les cartes et les survivants passent d'une partie à l'autre ; finir une campagne ouvre un galon et une carte nouvelle
+
 ## 0.174.0 — 2026-11-29
 - Édition itch : le premier jour est guidé, quatre consignes d'une ligne (choisir, marcher, barrage, entrer dans un homme), qui s'effacent seules et se coupent dans les réglages
 

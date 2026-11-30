@@ -4,12 +4,12 @@
    identité à re-dériver : un homme est son numéro, son rang, son expérience et ses victimes ; son nom vient de `graineIdentite`.
    Il est écrit à la fin de chaque bataille, avant l'écran de fin (`cloturerDansLeStore`), et `cloturer` est idempotente : relire une
    partie arrêtée à la fin, ou clore deux fois, donne le même registre. Rien n'est reporté de la fatigue, de la peur ni du moral. */
-import { hash2 } from './lib/rng.js?v=0.174.0';
-import { NOUS, rangDe, numeroCampagne } from './bataille.js?v=0.174.0';
-import { SECTEURS } from './data/secteur.js?v=0.174.0';
-import { identite, chevrons } from './identite.js?v=0.174.0';
-import { lireCaracs } from './army.js?v=0.174.0';
-import { CAMPAGNE, TEXTES } from './data/campagne.js?v=0.174.0';
+import { hash2 } from './lib/rng.js?v=0.175.0';
+import { NOUS, rangDe, numeroCampagne } from './bataille.js?v=0.175.0';
+import { SECTEURS } from './data/secteur.js?v=0.175.0';
+import { identite, chevrons } from './identite.js?v=0.175.0';
+import { lireCaracs } from './army.js?v=0.175.0';
+import { CAMPAGNE, TEXTES } from './data/campagne.js?v=0.175.0';
 
 export const CLE = 'campagne';        // l'entrée de js/lib/save.js (cyclopeen:campagne)
 export const VERSION_CAMPAGNE = 1;
@@ -69,7 +69,7 @@ export function suivante(c, plan = CAMPAGNE) {
 /* Ceux de chez nous qui ont survécu à la bataille, par régiment : [[numéro, rang, expérience, victimes], …]. Les vivants (blessés compris :
    la blessure ne passe pas), les évacués qui n'ont pas encore fini de revenir et ceux d'un régiment relevé, qui ont quitté le front
    vivants. Ne comptent pas : les morts, les évacués qui ne reviendront pas (« disparus du front »). */
-function survivants(B) {
+export function survivants(B) {
   const { etat, armee: A } = B;
   const out = new Map(etat.regiments.filter(r => r.camp === NOUS).map(r => [r.id, new Map()]));
   const ajouter = (reg, id, exp, victimes, carac) => {            // id : le numéro de bataille ; le registre garde le numéro de campagne
@@ -87,7 +87,7 @@ function survivants(B) {
 
 /* Nos morts de la bataille, du premier au dernier : [numéro de campagne, jour, nom du régiment]. Le régiment se retrouve comme `quiEst` : les numéros de bataille sont
    contigus, régiment après régiment. */
-function tombes(B) {
+export function tombes(B) {
   const { etat } = B, bornes = []; let p = 0;
   for (const r of etat.regiments) { bornes.push([p += r.initial, r]); }
   return etat.corps.filter(m => m[2] === NOUS).map(m => [numeroCampagne(etat, m[4]), m[3], bornes.find(([fin]) => m[4] < fin)?.[1].nom ?? null]);

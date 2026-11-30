@@ -10,16 +10,16 @@
      { letal: le jour des balles incendiaires, bombes: celles qui restent pour le prochain vol } ;
    - le boost d'un régiment est sur le régiment (`reg.boost` : { o, fin, tir, vit, intrepide, pertes, tenace, aura }).
    Le calendrier ne tire rien du générateur : l'heure, l'endroit et l'objet viennent d'un hachage (graine, jour, numéro). */
-import { OBJET, LARGAGE as L, tirerObjet, musetteObjet, ORDRE_RARETES } from './data/largages.js?v=0.174.0';
-import { CALIBRES } from './data/calibres.js?v=0.174.0';
-import { hash2 } from './lib/rng.js?v=0.174.0';
-import { ajouterSoldat, poserCaracs, effrayer, DENSITE, GRILLE, place } from './army.js?v=0.174.0';
-import { ligneY } from './tranchees.js?v=0.174.0';
-import { departCaracs } from './identite.js?v=0.174.0';
-import { positionDe } from './avions.js?v=0.174.0';
-import { pvAvion, sortieCaserne } from './camp.js?v=0.174.0';
-import { NIDS } from './data/nids.js?v=0.174.0';
-import { CAPRICE } from './data/caprices.js?v=0.174.0';
+import { OBJET, LARGAGE as L, tirerObjet, musetteObjet, ORDRE_RARETES } from './data/largages.js?v=0.175.0';
+import { CALIBRES } from './data/calibres.js?v=0.175.0';
+import { hash2 } from './lib/rng.js?v=0.175.0';
+import { ajouterSoldat, poserCaracs, effrayer, DENSITE, GRILLE, place } from './army.js?v=0.175.0';
+import { ligneY } from './tranchees.js?v=0.175.0';
+import { departCaracs } from './identite.js?v=0.175.0';
+import { positionDe } from './avions.js?v=0.175.0';
+import { pvAvion, sortieCaserne } from './camp.js?v=0.175.0';
+import { NIDS } from './data/nids.js?v=0.175.0';
+import { CAPRICE } from './data/caprices.js?v=0.175.0';
 
 const NOUS = 0, EUX = 1;
 const PAS_LARGAGE = 1 / 30;
@@ -131,11 +131,13 @@ export function lacherCaisse(B, zone, t0, force = {}) {
   const y = force.y ?? Math.round(((cote ? versNous(B, x, cote) : milieu(B, x)) + (u(2) - 0.5) * 14) * 10) / 10;
   let O = force.o ? OBJET[force.o] : force.rarete ? tirerDe(force.rarete, u(4)) : tirerObjet(u(3), u(4));
   if (monte && !force.o) O = tirerDe(ORDRE_RARETES[Math.min(ORDRE_RARETES.length - 1, ORDRE_RARETES.indexOf(O.rarete) + monte)], u(4));
+  const K = etat.coupes, coupe = o => !!K && (K.categories?.includes(o.cat) || K.caprices?.includes(o.e?.caprice));      // la campagne en arbre : pas d'objet d'une mécanique pas encore arrivée
+  if (!force.o && coupe(O)) for (let r = ORDRE_RARETES.indexOf(O.rarete); r >= 0; r--) { const P = tirerDe(ORDRE_RARETES[r], u(4), coupe); if (P) { O = P; break; } }
   LG.caisses.push({ id: n, o: O.id, x, y, dir: u(5) < 0.5 ? 1 : -1, t0: Math.round(t0 * 30) / 30, etat: 'chute', porteur: -1, camp: -1, coureurs: [], px: x, py: y });
   B.evenements.push({ type: 'largage', caisse: n, o: O.id, x, y });
   return n;
 }
-const tirerDe = (rarete, v) => { const l = Object.values(OBJET).filter(o => o.rarete === rarete && !o.horsCaisse); return l[Math.min(l.length - 1, Math.floor(v * l.length))]; };
+const tirerDe = (rarete, v, sauf = null) => { const l = Object.values(OBJET).filter(o => o.rarete === rarete && !o.horsCaisse && !sauf?.(o)); return l.length ? l[Math.min(l.length - 1, Math.floor(v * l.length))] : null; };
 
 // Les coureurs : les `coureurs` hommes valides de chaque camp les plus proches, à moins de `rayonCourse` m (ni blessés, ni en déroute, ni à une mitrailleuse, ni pilotés)
 function choisirCoureurs(B, c, ctx) {

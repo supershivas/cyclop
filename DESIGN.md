@@ -70,9 +70,9 @@ pertes sont la monnaie » (le compteur reste, il n'est plus le cœur du jeu) et
 - **D'une campagne à l'autre** : des cartes nouvelles débloquées pour de bon, la
   vitrine qui se remplit, des niveaux de galons (difficulté).
 
-Aujourd'hui (v0.169.0) : une bataille dure 10 à 15 jours, la soirée a trois
-étapes (`hud/soiree.js`), la campagne enchaîne trois secteurs fixes
-(`data/campagne.js`).
+Dans le jeu actuel : une bataille dure 10 à 15 jours, la soirée a trois étapes
+(`hud/soiree.js`), la campagne enchaîne trois secteurs fixes (`data/campagne.js`).
+L'édition itch a la boucle cible (v0.175.0).
 
 ## Apprendre à jouer (Jérôme, 24 nov. ; pas construit)
 
@@ -88,7 +88,13 @@ Dans l'édition itch, à l'écran pendant la bataille : l'**objectif**, les
 passent au survol. Pas de jeu à deux dans cette édition (il reste dans le jeu
 actuel).
 
-## La campagne (Jérôme, 24 nov. ; pas construite)
+## La campagne (Jérôme, 24 nov. ; construite dans l'édition itch, v0.175.0)
+
+Tranché le 30 nov. (Jérôme) : une **carte à étages** visible d'emblée (chaque choix
+ferme des chemins), la **longueur choisie au départ** (courte : 3 parties, longue : 5 ;
+la première campagne est courte), **trois boss** sur ce qui existe (l'Offensive du
+printemps, le Fort, le Gaz ; la Grosse Bertha attend sa mécanique), les **galons** sont
+une difficulté qui monte (cinq). La construction : `docs/domaines/campagne.md`.
 
 À la création, la graine tire, **sans le montrer** : le **général adverse** (un
 nom, une doctrine : artilleur, sapeur, gazeur, cavalier, prudent), le **boss**,
@@ -126,7 +132,7 @@ et l'économie de Total War, les événements en texte de FTL (trop de lecture).
 **Plus tard** (Jérôme, 24 nov.) : un **défi du jour** (la même graine pour tous,
 une tentative, un classement en ligne : un service à choisir).
 
-## Les cartes du soir (Jérôme, 24 nov. ; pas construites)
+## Les cartes du soir (Jérôme, 24 nov. ; construites dans l'édition itch, v0.171.0)
 
 Le soir, on choisit un paquet parmi trois (trois familles de cartes), on le déchire,
 3 à 5 cartes en sortent, on en garde une jusqu'à la fin de la campagne (Jérôme, 26 nov.).

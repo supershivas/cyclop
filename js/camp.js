@@ -3,11 +3,12 @@
 // Lot 2 : les niveaux ouvrent les ordres (`refusOrdre`). Lot 3 (v0.88.0) : chaque niveau et chaque choix de palier change un chiffre (`modif`) ou un effectif (`effectifsDe`).
 // La soirée (Jérôme, 18 nov., ROADMAP « Le soir, le moment des améliorations ») : la dotation tombe le soir (`dotationSoir`, +2 le soir depuis le troisième jet), on ne dépense que la nuit ;
 // troisième jet (v0.150.0) : les arbres (le I donné, deux pistes de quatre rangs, data/ameliorations.js), l'achat au clic rendu jusqu'à l'aube, l'Infanterie pour tous nos régiments.
-import { BATIMENTS, DOTATION, CAMP_PLAN, PIEDS } from './data/batiments.js?v=0.174.0';
-import { ARBRES, ORDRE_ARBRES, PRIX, ROMAINS, IA_PLAN, nomRang } from './data/ameliorations.js?v=0.174.0';
-import { RENFORTS } from './data/renforts.js?v=0.174.0';
-import { MITRAILLAGE } from './data/mitraillage.js?v=0.174.0';
-import { PARC } from './data/parc.js?v=0.174.0';
+import { BATIMENTS, DOTATION, CAMP_PLAN, PIEDS } from './data/batiments.js?v=0.175.0';
+import { ARBRES, ORDRE_ARBRES, PRIX, ROMAINS, IA_PLAN, nomRang } from './data/ameliorations.js?v=0.175.0';
+import { RENFORTS } from './data/renforts.js?v=0.175.0';
+import { MITRAILLAGE } from './data/mitraillage.js?v=0.175.0';
+import { PARC } from './data/parc.js?v=0.175.0';
+import { t } from './textes.js?v=0.175.0';
 
 const NOUS = 0, EUX = 1;
 /* L'état du camp de `camp` : `etat.camp` (le nôtre), `etat.campEux` (celui d'en face : v0.92.0) */
@@ -198,6 +199,7 @@ function iaBatir(B) {
 
 /* Pourquoi le camp ne donne pas cet ordre (`cal` : '75', '155', '220', 'avion', 'char', 'genie') : une phrase, ou null. Seulement dans la partie bridée, et pour nous */
 export function refusOrdre(etat, camp, cal) {
+  if (etat.coupes?.calibres?.includes(cal)) return t('refus.coupe');      // la campagne en arbre : cet engin n'est pas encore arrivé (les deux camps)
   const K = campDe(etat, camp);
   if (!K?.bride || !OUVERTURE[cal]) return null;
   const [cle, n] = OUVERTURE[cal], B = BATIMENTS[cle], niveau = niveauDe(etat, cle, camp);

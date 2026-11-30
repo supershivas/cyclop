@@ -25,7 +25,7 @@ ressenti au plus mécanique ; chacun livrable seul, avec ce qu'il **retire** :
 | 2 | **L'écran allégé** — **fait (v0.172.0)** : `body.allege`, css/style.css « L'écran allégé » | à l'écran : l'objectif, les effectifs, la musette ; le reste au survol | les statistiques permanentes qui ne servent pas une décision |
 | 3 | **Les vues à la personne au centre** — **fait (v0.173.0)** : `hud/entrer.js`, touche V | une touche et un bouton visibles pour entrer dans n'importe quel homme ou engin | rien |
 | 4 | **Le premier jour guidé** — **fait (v0.174.0)** : `hud/guide.js` | 4 ou 5 consignes d'une ligne, au bon moment, qu'on peut couper | rien |
-| 5 | **La campagne en arbre** | parties de 1 à 5 jours, la graine de campagne (général adverse qui apprend, boss annoncé, ordre des mécaniques, particularités, branches), la doctrine de départ, les régiments gardés, les cartes débloquées pour de bon, les niveaux de galons | dans l'édition itch : les trois secteurs fixes, la durée de 10 à 15 jours |
+| 5 | **La campagne en arbre** — **fait (v0.175.0)** : `js/campagne-arbre.js`, `hud/campagne-arbre.js`, `meta.js` ; à mesurer : les nombres, deux régiments sur 400 m | parties de 1 à 5 jours, la graine de campagne (général adverse qui apprend, boss annoncé, ordre des mécaniques, particularités, branches), la doctrine de départ, les régiments gardés, les cartes débloquées pour de bon, les niveaux de galons | dans l'édition itch : les trois secteurs fixes, la durée de 10 à 15 jours |
 | 6 | **L'anglais** | `data/textes/en.js` (préparé par Claude), la langue du navigateur, le choix dans les réglages | tous les textes restés dans le code |
 | 7 | **La distribution** | `scripts/distrib.mjs` (liste blanche, sans labo, atelier, lumière, outils, tests, docs), un drapeau `DISTRIB` qui coupe la mise à jour automatique, un bouton plein écran, la musique en Opus (35 Mo de mp3), l'exécutable Electron, la page itch (prix libre, 3 € suggérés) | rien |
 | 8 | **Faire connaître** | des GIF et vidéos courtes (`outils/trailer.mjs`), l'envoi aux streamers francophones | rien |
@@ -97,8 +97,7 @@ utile ») ; d'ici là, l'exception de `CLAUDE.md` vaut pour les deux éditions.
 ## À l'étude
 
 - Le tri de la liste des cartes et le paquet de départ : `docs/chantiers/cartes-wtf.md`.
-- Les doctrines de départ et les généraux adverses (5 de chaque), les quatre
-  boss, les niveaux de galons.
+- Les nombres de la campagne en arbre (`data/campagne-arbre.js` : rangs, doctrines, boss, galons) : une mesure ; la Grosse Bertha (un canon caché à trouver), la petite carte de la partie 1.
 - La place de la vue à la personne dans une partie : un outil (jouer un homme
   pendant qu'on commande) ou une récompense (après l'assaut).
 

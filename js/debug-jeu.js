@@ -1,8 +1,8 @@
 // Le mode debug du jeu (section 18 ; sorti de main.js, lot de dette du 24 nov.) : chargé seulement avec ?debug=1. `window.__jeu` pilote la
 // bataille pour les scripts, les captures et les tests (coordonnées du SECTEUR : les marges s'ajoutent ici). `j` : ce que main.js lui prête.
 export async function installerDebugJeu(j) {
-  const { ouvrirSoir, horloge, effectifs, enJeu, loop, rendu, jouer, nouvelle, store, montrerTitre, son, leSuivi, choisirAvion, choisirChar, aube, nuit, avancer, evenements, raconter, majHud, choisirBatiment, montrerBatiment, commanderRang, lancerBarrage, ordonnerBarrage, lancerStance, ordonnerStance, lancerMarche, ordonnerMarche, empreinteEtat, montrerSoldat, majFiche, laFiche, $, majBulle, montrerFin, demarrerCampagne, laCampagne, CALIBRES } = j;
-  const { installDebug, seedFromUrl } = await import('./lib/debug.js?v=0.174.0');
+  const { ouvrirSoir, horloge, effectifs, enJeu, loop, rendu, jouer, nouvelle, store, montrerTitre, son, leSuivi, choisirAvion, choisirChar, aube, nuit, avancer, evenements, raconter, majHud, choisirBatiment, montrerBatiment, commanderRang, lancerBarrage, ordonnerBarrage, lancerStance, ordonnerStance, lancerMarche, ordonnerMarche, empreinteEtat, montrerSoldat, majFiche, laFiche, $, majBulle, montrerFin, demarrerCampagne, laCampagne, laCampagneArbre, CALIBRES } = j;
+  const { installDebug, seedFromUrl } = await import('./lib/debug.js?v=0.175.0');
   const B = () => j.B(), reseau = () => j.reseau();
   window.__seed = seedFromUrl() ?? undefined;
   installDebug({
@@ -47,6 +47,8 @@ export async function installerDebugJeu(j) {
       fin: () => montrerFin(),
       campagne: g => demarrerCampagne(g),
       papierCampagne: () => ({ ouvert: laCampagne.ouvert, texte: $('campagne').textContent }),
+      arbre: (graine, sel) => laCampagneArbre?.demarrer(graine, sel),      // la campagne en arbre (édition itch) : { longueur, galon, doctrine }
+      papierArbre: () => ({ ouvert: !!laCampagneArbre?.ouvert, texte: laCampagneArbre?.texte() ?? '' }),
       bataille: () => B(),
       rendu: () => rendu,
       CALIBRES,
