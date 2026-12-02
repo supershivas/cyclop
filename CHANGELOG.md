@@ -1,5 +1,9 @@
 # Journal des versions
 
+## 0.176.2 — 2026-12-02
+- Les paquets du soir ont une épaisseur qui suit le nombre de cartes, des dentelures et des soudures plus fines, un léger bombé
+- Leurs textes sont en relief, à l'encre mate (commun), métal (brillant) ou irisée (rose)
+
 ## 0.176.1 — 2026-12-02
 - Les cartes du soir ne sautent plus quand le curseur les quitte : elles reviennent en douceur à leur balancement
 - Toutes les cartes, quelle que soit leur rareté, ont un relief léger (environ 0,5 mm) : l'image, le nom et les losanges

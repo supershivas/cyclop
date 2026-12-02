@@ -4,9 +4,10 @@
 // s'expliquent au survol (la bulle et la place de son image : le glossaire du document).
 // Trois façons de dessiner le paquet, trois ouvertures, trois façons de dessiner la carte. Couleurs : la palette du jeu, plus celles des raretés
 // (l'exception des objets parachutés, RARETES_COULEURS) et la brillance du mythique. `prefers-reduced-motion` : tout est posé d'un coup.
-import { PALETTE as P, RARETES_COULEURS as RC, RARETES_BRILLANCE } from './palette.js?v=0.176.1';
-import { RARETES } from './data/largages.js?v=0.176.1';
-import { CARTES as CARTES_JEU, FAMILLES_CARTES, GLOSSAIRE_CARTES, ORDRE_RARETES_CARTES, RARETES_CARTES } from './data/cartes.js?v=0.176.1';
+import { PALETTE as P, RARETES_COULEURS as RC, RARETES_BRILLANCE } from './palette.js?v=0.176.2';
+import { RARETES } from './data/largages.js?v=0.176.2';
+import { IMAGES_CARTES } from './data/cartes-images.js?v=0.176.2';
+import { CARTES as CARTES_JEU, FAMILLES_CARTES, GLOSSAIRE_CARTES, ORDRE_RARETES_CARTES, RARETES_CARTES } from './data/cartes.js?v=0.176.2';
 
 const reduit = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 const el = (tag, cls = '', ...kids) => { const e = document.createElement(tag); if (cls) e.className = cls; e.append(...kids.flat().filter(k => k != null)); return e; };
@@ -88,7 +89,7 @@ const [M0, M1] = RARETES_BRILLANCE.relique;
 // Le foil du mythique : des bandes rouge et rose (la brillance du mythique, RARETES_BRILLANCE) et des paillettes d'os, qui glissent avec le curseur.
 const W_BO = 184, H_BO = 312, H_HAUT = 34, H_CARTE = 248;
 const CSS_BOOSTER = `
-.cs-incl{will-change:transform;transform-origin:50% 50%}
+.cs-incl{transform-origin:50% 50%}      /* (pas de will-change : le texte serait pixellisé à plat puis agrandi, flou une fois penché) */
 .cs-reflet{position:absolute;inset:0;pointer-events:none;z-index:4;opacity:0;transition:opacity .2s;
   background:radial-gradient(circle at var(--mx,50%) var(--my,50%),${rgba(P.o, .5)},transparent 55%);mix-blend-mode:soft-light}
 .is-survol>.cs-reflet{opacity:1}
@@ -102,26 +103,42 @@ const CSS_BOOSTER = `
 .bo:focus-visible .bo-corps{outline:2px solid ${P.n};outline-offset:6px}
 .bo .cs-nom{font-weight:600}.bo .cs-nb{color:${P.r};font-size:12px}
 .bo.is-on .cs-nom{color:${P.n}}
-.bo-corps{position:relative;width:${W_BO}px;height:${H_BO}px;filter:drop-shadow(0 8px 6px rgba(0,0,0,.5))}
+.bo-corps{position:relative;width:${W_BO}px;height:${H_BO}px;transform-style:preserve-3d}
+/* le paquet en 3D (Jérôme, 2 déc. : « l'épaisseur du tas de cartes, la finesse des parties externes, le relief des textes avec une encre spéciale ») :
+   des tranches empilées derrière la face font l'épaisseur (selon le nombre de cartes), la face est bombée, les dentelures et les soudures sont fines,
+   les textes sont en relief. Un filtre ou un mode de fusion sur le paquet l'aplatirait : l'ombre est une plaque floue posée derrière, le reflet en fondu normal. */
+.bo-3d{position:absolute;inset:0;transform-style:preserve-3d;pointer-events:none}
+.bo-tranche{position:absolute;inset:0}
+.bo-ombre{position:absolute;left:10px;right:10px;top:${H_HAUT + 12}px;bottom:-6px;background:rgba(0,0,0,.5);filter:blur(7px);border-radius:10px}
+.bo-corps>.cs-reflet{mix-blend-mode:normal;background:radial-gradient(circle at var(--mx,50%) var(--my,50%),${rgba(P.o, .2)},transparent 55%);transform:translateZ(2px)}      /* (devant la face et les textes : à plat avec elle, l'ordre 3D le cachait par endroits) */
+.bo-corps>.bo-pointilles{transform:translateZ(0.5px)}
+.bo-coussin{position:absolute;inset:0;pointer-events:none;z-index:1;
+  background:radial-gradient(ellipse 75% 50% at 50% 46%,${rgba(P.o, .1)},transparent 70%),linear-gradient(90deg,${rgba(P.t, .45)},transparent 9%,transparent 91%,${rgba(P.t, .45)})}
 .bo-metal{background:linear-gradient(160deg,var(--fam) 0%,${P.s} 38%,${P.b} 55%,var(--fam) 78%,${P.s} 100%)}
 .bo-metal::after{content:"";position:absolute;inset:0;pointer-events:none;
   background:linear-gradient(115deg,transparent 30%,${rgba(P.o, .28)} 44%,transparent 52%,${rgba(P.o, .12)} 60%,transparent 68%);
   background-size:260% 100%;background-position:var(--mx,30%) 0;animation:bo-lustre 5s ease-in-out infinite alternate}
 @keyframes bo-lustre{from{background-position:0% 0}to{background-position:100% 0}}
 .bo-haut{position:absolute;inset:0;z-index:3;transform-origin:100% ${H_HAUT}px}
-.bo-haut::before,.bo-face::before{content:"";position:absolute;left:0;right:0;height:26px;background:repeating-linear-gradient(90deg,${rgba(P.t, .28)} 0 2px,transparent 2px 5px);z-index:1}
-.bo-haut::before{top:0}.bo-face::before{bottom:0}
-.bo-face{position:absolute;inset:0;z-index:2;overflow:hidden}
-.bo-pointilles{position:absolute;left:6px;right:6px;top:${H_HAUT - 1}px;height:0;border-top:2px dashed ${rgba(P.o, .35)};z-index:4;pointer-events:none}
-.bo-jeu{position:absolute;top:${H_HAUT + 16}px;left:0;right:0;text-align:center;font-family:'Antonio','Arial Narrow',sans-serif;font-weight:300;font-size:12px;letter-spacing:.32em;color:${P.o};opacity:.75;z-index:2}
-.bo-set{position:absolute;left:10px;right:10px;top:50%;transform:translateY(-50%);text-align:center;font-family:'Antonio','Arial Narrow',sans-serif;font-weight:300;font-size:38px;line-height:1.02;letter-spacing:.1em;text-transform:uppercase;color:${P.o};
-  text-shadow:0 2px 0 ${P.t},0 0 12px ${rgba(P.t, .5)};z-index:2}
+.bo-hautf::before,.bo-face::before{content:"";position:absolute;left:0;right:0;height:15px;z-index:2;
+  background:repeating-linear-gradient(90deg,${rgba(P.t, .3)} 0 1px,transparent 1px 3px),linear-gradient(${rgba(P.o, .1)},${rgba(P.t, .15)})}
+.bo-hautf::after,.bo-face>.bo-soudure{content:"";position:absolute;left:0;right:0;height:1px;background:${rgba(P.o, .25)};box-shadow:0 1px 0 ${rgba(P.t, .5)};z-index:2}
+.bo-hautf::before{top:0}.bo-face::before{bottom:0}.bo-hautf::after{top:15px}.bo-face>.bo-soudure{bottom:15px}
+.bo-hautf{position:absolute;inset:0;overflow:hidden}
+.bo-face{position:absolute;inset:0;overflow:hidden}
+.bo-pointilles{position:absolute;left:6px;right:6px;top:${H_HAUT - 1}px;height:0;border-top:1px dashed ${rgba(P.o, .4)};z-index:4;pointer-events:none}
+.bo-jeu{position:absolute;top:${H_HAUT + 16}px;left:0;right:0;text-align:center;font-family:'Antonio','Arial Narrow',sans-serif;font-weight:300;font-size:12px;letter-spacing:.32em;color:${P.o}}
+.bo-set{position:absolute;left:10px;right:10px;top:50%;transform:translateY(-50%);text-align:center;font-family:'Antonio','Arial Narrow',sans-serif;font-weight:300;font-size:38px;line-height:1.02;letter-spacing:.1em;text-transform:uppercase;color:${P.o}}
+/* l'encre des textes : mate sur le paquet commun, métal qui glisse sur le brillant, irisée sur le rose (la face de la pile de relief) */
+.bo-commun .bo-txt>.cs-rh{color:${P.o}}
+.bo-brillant .bo-txt>.cs-rh,.bo-rose .bo-txt>.cs-rh{color:transparent;-webkit-background-clip:text;background-clip:text;background-size:300% 100%;animation:cs-encre 5s ease-in-out infinite alternate}
+.bo-brillant .bo-txt>.cs-rh{background-image:linear-gradient(100deg,${P.o} 10%,${P.r} 26%,${P.o} 40%,${P.e} 52%,${P.o} 64%,${P.r} 80%,${P.o} 92%)}
+.bo-rose .bo-txt>.cs-rh{background-image:linear-gradient(100deg,${P.o} 5%,${RC.legendaire} 20%,${P.o} 32%,${RC.peuCommun} 42%,${RC.rare} 54%,${RC.epique} 66%,${M1} 78%,${P.o} 90%)}
 .bo-mat{background:linear-gradient(170deg,var(--fam),${P.b} 70%);}
-.bo-mat .bo-set{text-shadow:0 2px 0 ${P.t}}
 .bo-rosee{background:linear-gradient(160deg,${M1} 0%,${P.s} 40%,${M0} 62%,${P.s} 82%,${M1} 100%)}
 .bo-rosee .cs-foil{opacity:.5;z-index:1}
 .bo-eclat{position:absolute;z-index:6;pointer-events:none}
-.bo-cartes{position:absolute;inset:0;z-index:1}
+.bo-cartes{position:absolute;inset:0;transform-style:preserve-3d}
 .bo-cartes .cs-carte{position:absolute;left:${(W_BO - 150) / 2}px;top:${H_HAUT + 18}px}
 .bo-dechirure{position:absolute;left:0;top:${H_HAUT - 2}px;height:3px;width:0;background:${P.t};z-index:5;pointer-events:none}
 .bo-table{position:relative;height:580px;overflow:hidden}
@@ -129,7 +146,7 @@ const CSS_BOOSTER = `
 .bo-place{position:absolute;left:0;top:0}
 .bo-place:hover{z-index:40!important}
 .cs-eclat{z-index:6}
-@media (prefers-reduced-motion: reduce){.cs-foil,.bo-metal::after{animation:none}}
+@media (prefers-reduced-motion: reduce){.cs-foil,.bo-metal::after,.bo-txt>.cs-rh{animation:none}}
 `;
 export const CSS_CARTES = `
 .cs{font:13px/1.4 ui-monospace,"DejaVu Sans Mono",Menlo,Consolas,monospace;color:${P.o};background:${P.s};padding:20px;min-height:100%;box-sizing:border-box;position:relative}
@@ -331,7 +348,9 @@ function texte(s) {
 // l'image : la capture du moteur (assets/cartes/<id>.png) ; si elle manque, la place vide et ce qu'elle montrera
 const image = (id, C) => {
   const vide = () => [el('i', '', FAMILLES[C.famille].icone), el('span', '', `image : ${C.image}`)];
-  const d = el('div', 'cs-image'), img = el('img'); img.alt = ''; img.decoding = 'async'; img.src = `assets/cartes/${id}.png`;
+  const d = el('div', 'cs-image');
+  if (!IMAGES_CARTES.includes(id)) { d.append(...vide()); return d; }      // (pas encore tournée : pas de requête qui échoue)
+  const img = el('img'); img.alt = ''; img.decoding = 'async'; img.src = `assets/cartes/${id}.png`;
   img.onerror = () => { img.remove(); d.prepend(...vide()); };
   d.append(img);
   return d;
@@ -540,6 +559,8 @@ function ligneDechirure(u) {
 const dentsHaut = (n, h) => Array.from({ length: n * 2 + 1 }, (_, i) => `${(i / (n * 2) * W_BO).toFixed(1)}px ${i % 2 ? 0 : h}px`);
 const dentsBas = (n, h) => Array.from({ length: n * 2 + 1 }, (_, i) => `${((1 - i / (n * 2)) * W_BO).toFixed(1)}px ${H_BO - (i % 2 ? 0 : h)}px`);
 
+// L'épaisseur du paquet : le papier et le bombé, et 0,6 mm par carte (avec l'air du sachet), à l'échelle des cartes (MM) ; une tranche par pixel d'épaisseur
+const EPAISSEUR = { papier: 1.6, carte: 0.6 };      // (le bombé du sachet compte : 5 cartes font ~4,6 mm)
 export function booster(p, { nb = true, graine = 7 } = {}) {
   const F = FAMILLES[p.famille], rar = p.rarete || 'brillant';
   const b = el('button', `bo bo-${rar}`); b.type = 'button';
@@ -547,15 +568,29 @@ export function booster(p, { nb = true, graine = 7 } = {}) {
   const ligne = ligneDechirure(alea(graine + p.famille.length * 977));
   const L = ligne.map(([x, y]) => `${x}px ${y}px`);
   const fini = rar === 'commun' ? 'bo-mat' : rar === 'rose' ? 'bo-metal bo-rosee' : 'bo-metal';
-  const face = el('div', `bo-face ${fini}`, el('div', 'bo-jeu', 'CYCLOPÉEN'), el('div', 'bo-set', F.nom));
-  const haut = el('div', `bo-haut ${fini}`);
-  face.style.clipPath = `polygon(${[...L, ...dentsBas(18, 5)].join(',')})`;
-  haut.style.clipPath = `polygon(${[...dentsHaut(18, 5), ...[...L].reverse()].join(',')})`;
-  if (rar === 'rose') { face.append(el('div', 'cs-foil')); haut.append(el('div', 'cs-foil')); }
-  const corps = el('div', 'bo-corps', el('div', 'bo-cartes'), face, haut, el('div', 'bo-pointilles'), rar === 'commun' ? null : el('div', 'cs-reflet'));
+  const clipBas = `polygon(${[...L, ...dentsBas(32, 3)].join(',')})`, clipHaut = `polygon(${[...dentsHaut(32, 3), ...[...L].reverse()].join(',')})`;
+  const ep = (EPAISSEUR.papier + p.cartes.length * EPAISSEUR.carte) * MM, n = Math.max(2, Math.round(ep));
+  // les tranches : de la plus sombre (le dos) à la plus claire (contre la face) ; la face est à z = 0, le dos à z = -ep
+  const tranches = clip => Array.from({ length: n }, (_, k) => {
+    const t = el('div', 'bo-tranche');
+    t.style.clipPath = clip; t.style.transform = `translateZ(${(-ep + k * ep / n).toFixed(2)}px)`;
+    t.style.background = `color-mix(in srgb, var(--fam) ${Math.round(25 + 35 * k / n)}%, ${P.t})`;
+    return t;
+  });
+  const face = el('div', `bo-face ${fini}`, el('div', 'bo-coussin'), el('div', 'bo-soudure'));
+  const hautF = el('div', `bo-hautf ${fini}`, el('div', 'bo-coussin'));
+  face.style.clipPath = clipBas; hautF.style.clipPath = clipHaut;
+  if (rar === 'rose') { face.append(el('div', 'cs-foil')); hautF.append(el('div', 'cs-foil')); }
+  // les textes en relief, posés sur la face (hors de son découpage : un découpage aplatit ce qu'il contient)
+  const jeu = relief('bo-jeu bo-txt', 'CYCLOPÉEN'), set = relief('bo-set bo-txt', F.nom);
+  const bas = el('div', 'bo-3d', ...tranches(clipBas), face, jeu, set), haut = el('div', 'bo-haut bo-3d', ...tranches(clipHaut), hautF);
+  const cartes = el('div', 'bo-cartes'); cartes.style.transform = `translateZ(${(-ep / 2).toFixed(2)}px)`;      // (dans le paquet, entre le dos et la face)
+  const ombre = el('div', 'bo-ombre'); ombre.style.transform = `translateZ(${(-ep - 2).toFixed(2)}px)`;
+  const corps = el('div', 'bo-corps', ombre, cartes, bas, haut, el('div', 'bo-pointilles'), rar === 'commun' ? null : el('div', 'cs-reflet'));
   corps.style.setProperty('--fam', rar === 'rose' ? RC.relique : COULEUR_FAMILLE[p.famille]);
+  corps.style.setProperty('--rc', `color-mix(in srgb, ${rar === 'rose' ? RC.relique : COULEUR_FAMILLE[p.famille]} 30%, ${P.t})`);      // (les flancs des textes en relief : sombres, sinon la lettre paraît floue)
   corps._ligne = ligne;
-  inclinable(corps, 22);
+  inclinable(corps, 22, { balance: rar === 'commun' ? 0 : 4 });
   b.append(...[corps, el('span', 'cs-nom', F.nom), nb ? el('span', 'cs-nb', `${RARETES_PAQUET[rar]} · 3 à 5 cartes`) : null].filter(Boolean));
   return b;
 }

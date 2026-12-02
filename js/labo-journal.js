@@ -2,6 +2,9 @@
 // Une entrée par version qui touche au labo, la plus récente en haut. `ref` : « sujet-Lettre » (la lettre est celle de la variante,
 // A étant l'actuelle). À chaque changement du labo : une entrée ici, avec `depuis` sur les variantes ajoutées ou changées (labo.js).
 export const JOURNAL = [
+  { version: '0.176.2', date: '2026-12-02', items: [
+    { genre: 'mis-a-jour', texte: 'Le paquet en 3D : une épaisseur selon le nombre de cartes, des dentelures et des soudures fines, un bombé, les textes en relief à l\'encre mate, métal ou irisée', ref: 'cartes-soir-A' },
+  ] },
   { version: '0.176.1', date: '2026-12-02', items: [
     { genre: 'mis-a-jour', texte: 'Les cartes : plus de saut quand le curseur part (une seule boucle mène la pente) ; un relief de 0,5 mm pour toutes, l\'image comprise', ref: 'cartes-soir-C' },
   ] },

@@ -1,6 +1,6 @@
 // L'édition sur l'écran titre (ROADMAP.md, lot 0) : le bouton qui passe d'une édition à l'autre (une autre adresse, d'autres sauvegardes),
 // et ce que l'édition retire de l'accueil (le jeu à deux, dans l'édition itch). Les textes passent par `t` (js/textes.js).
-import { t } from '../textes.js?v=0.176.1';
+import { t } from '../textes.js?v=0.176.2';
 
 export function brancherEdition({ $, params, id, edition }) {
   document.body.classList.toggle('allege', !!edition.allege);      // l'écran allégé (lot 2) : css/style.css, « L'écran allégé »

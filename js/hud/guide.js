@@ -2,8 +2,8 @@
    faire marcher, viser un barrage, entrer dans un homme. Elle s'efface seule après `GUIDE.duree` s ou dès qu'elle est remplie (la suivante vient), et se coupe d'un bouton
    ou dans les réglages (`prefs.guide`). Seulement le premier jour de la première partie : finie (ou le premier jour passé), `prefs.guideVu` la retire pour de bon.
    Le dessin seulement : rien n'écrit dans la bataille ; `maj()` est appelé par `majHud` (main.js). `ctx` : { $, bataille, prefs, sauver, suivi, choisis(), actif }. */
-import { GUIDE } from '../data/guide.js?v=0.176.1';
-import { t } from '../textes.js?v=0.176.1';
+import { GUIDE } from '../data/guide.js?v=0.176.2';
+import { t } from '../textes.js?v=0.176.2';
 
 const NOUS = 0;
 export function creerGuide({ $, bataille, prefs, sauver, suivi, choisis, actif }) {

@@ -136,6 +136,13 @@ for (const id of ids) {
   console.log(`✓ ${id}`, JSON.stringify(await page.evaluate(() => { const s = __jeu.state(); return [s.heure, s.minute, s.phase, s.pause, __M.B.etat.temps, __M.B.etat.barrages.length, __M.B.etat.impacts.length]; })));
 }
 
+// la liste des images qui existent (le dessin des cartes ne demande que celles-là : pas de requête qui échoue)
+{
+  const { readdir } = await import('node:fs/promises');
+  const liste = (await readdir('assets/cartes')).filter(f => f.endsWith('.png')).map(f => f.slice(0, -4)).sort();
+  await writeFile('js/data/cartes-images.js', `// Les cartes dont l'image est tournée dans le moteur (assets/cartes/<id>.png) : écrit par outils/cartes-images.mjs, ne pas retoucher à la main.\nexport const IMAGES_CARTES = [${liste.map(i => `'${i}'`).join(', ')}];\n`);
+}
+
 if (PLANCHE) {
   await page.setContent(`<body style="margin:0;background:#16130f;display:flex;flex-wrap:wrap;gap:6px;padding:6px;font:11px monospace;color:#e4dfd0">${faites.map(id => `<figure style="margin:0"><img src="${srv.base}assets/cartes/${id}.png" width="${FORMAT.l}" height="${FORMAT.h}" style="image-rendering:pixelated;display:block"><figcaption>${id}</figcaption></figure>`).join('')}</body>`);
   await page.setViewportSize({ width: 6 + 7 * (FORMAT.l + 6), height: 800 });
