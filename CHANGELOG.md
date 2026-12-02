@@ -1,5 +1,9 @@
 # Journal des versions
 
+## 0.175.1 — 2026-12-02
+- Les cartes du soir : le foil ne couvre plus toute la carte, seulement le cadre, le bandeau et une tache de l'image (à une place propre à chaque carte)
+- Épiques, légendaires et mythiques : le nom, le signe de l'image et le bandeau ont une encre en relief et irisée, qui joue avec le curseur
+
 ## 0.175.0 — 2026-11-30
 - Édition itch : la campagne en arbre, 3 ou 5 parties de 1 à 5 jours, un boss annoncé, une doctrine au départ, les secteurs à choisir entre deux parties
 - Les chars, les avions, le gaz… arrivent un par un ; le général d'en face apprend ce qu'on utilise

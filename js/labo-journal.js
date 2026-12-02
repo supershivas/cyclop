@@ -2,6 +2,9 @@
 // Une entrée par version qui touche au labo, la plus récente en haut. `ref` : « sujet-Lettre » (la lettre est celle de la variante,
 // A étant l'actuelle). À chaque changement du labo : une entrée ici, avec `depuis` sur les variantes ajoutées ou changées (labo.js).
 export const JOURNAL = [
+  { version: '0.175.1', date: '2026-12-02', items: [
+    { genre: 'mis-a-jour', texte: 'Le foil des cartes seulement sur le cadre, le bandeau et une tache de l\'image propre à chaque carte ; l\'encre en relief et irisée pour les épiques, légendaires et mythiques', ref: 'cartes-soir-C' },
+  ] },
   { version: '0.170.8', date: '2026-11-29', items: [
     { genre: 'nouveau', texte: 'Les couches des cartes (à trancher) : brûlée, sanglante, censurée, enterrée, endeuillée, sur un ruban expliqué au survol', ref: 'cartes-soir-D' },
   ] },
