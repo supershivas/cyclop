@@ -21,7 +21,7 @@ export const SCENES = {
   depot: { t: 9, avant: M => { M.lg.lacherCaisse(M.B, M.z, M.B.etat.temps, { x: 200 + M.m.x, y: 160 + M.m.y }); }, camera: M => { const c = M.B.etat.largages.caisses.at(-1), p = c && M.lg.positionCaisse(c, M.B.etat.temps); return p ? { ...M.cam(p.x - M.m.x, p.y - M.m.y, 16, 7, 0.4, 0.3), haut: p.h } : M.cam(200, 160, 16, 7); } },
   roulant: { t: 7, avant: M => { for (let k = 0; k < 9; k++) M.barrage('75', 130 + k * 17, 150 + (k % 2) * 3); }, camera: M => M.cam(200, 162, 120, 5, 0.1, 0.45) },
   quatreCents: { t: 5, avant: M => { M.barrage('220', 200, 120); }, camera: M => M.cam(200, 125, 60, 6, 0.2, 0.5) },
-  bonneEtoile: { t: 6, fondu: 120, avant: M => { M.soir(); }, camera: M => M.cam(200, 140, 90, 5, 0.05, 0.2) },
+  bonneEtoile: { t: 14, avant: M => { M.cap.forcerCaprice(M.B, 'eclipse'); }, camera: M => M.cam(200, 140, 90, 5, 0.05, 0.12) },      // (l'éclipse, un caprice : le ciel noir et ses étoiles en plein jour ; la vraie nuit ne tombe qu'avec le papier du soir)
   heros: { t: 14, avant: M => { M.cap.forcerCaprice(M.B, 'heros'); }, camera: M => M.suivre('heros', 18, 7) },
   zeppelin: { t: 25, avant: M => { M.cap.forcerCaprice(M.B, 'zeppelin'); }, camera: M => M.suivre('zeppelin', 70, 5, 0.3) },
   as: { t: 12, avant: M => { M.cap.forcerCaprice(M.B, 'as'); }, camera: M => M.suivre('as', 60, 5, 0.5) },
