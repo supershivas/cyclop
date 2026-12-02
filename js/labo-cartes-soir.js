@@ -4,9 +4,9 @@
 // s'expliquent au survol (la bulle et la place de son image : le glossaire du document).
 // Trois façons de dessiner le paquet, trois ouvertures, trois façons de dessiner la carte. Couleurs : la palette du jeu, plus celles des raretés
 // (l'exception des objets parachutés, RARETES_COULEURS) et la brillance du mythique. `prefers-reduced-motion` : tout est posé d'un coup.
-import { PALETTE as P, RARETES_COULEURS as RC, RARETES_BRILLANCE } from './palette.js?v=0.176.0';
-import { RARETES } from './data/largages.js?v=0.176.0';
-import { CARTES as CARTES_JEU, FAMILLES_CARTES, GLOSSAIRE_CARTES, ORDRE_RARETES_CARTES, RARETES_CARTES } from './data/cartes.js?v=0.176.0';
+import { PALETTE as P, RARETES_COULEURS as RC, RARETES_BRILLANCE } from './palette.js?v=0.176.1';
+import { RARETES } from './data/largages.js?v=0.176.1';
+import { CARTES as CARTES_JEU, FAMILLES_CARTES, GLOSSAIRE_CARTES, ORDRE_RARETES_CARTES, RARETES_CARTES } from './data/cartes.js?v=0.176.1';
 
 const reduit = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 const el = (tag, cls = '', ...kids) => { const e = document.createElement(tag); if (cls) e.className = cls; e.append(...kids.flat().filter(k => k != null)); return e; };
@@ -38,20 +38,44 @@ export const TIRAGE = [
 
 // ─── L'inclinaison au survol : l'objet penche vers le curseur, un reflet suit (--mx, --my) ─────────
 // Le cadre est mesuré à l'entrée du curseur (avant l'inclinaison) : sinon il bouge avec elle et l'objet tremble.
-export function inclinable(e, max = 16) {
-  let r = null;
+// Une seule boucle pour tous les objets inclinables : chacun glisse vers sa pente voulue (le curseur, sinon son balancement, sinon à plat) ;
+// rien ne saute quand le curseur part (Jérôme, 2 déc. : « au roll-out, l'animation revenait au début ; le cycle doit être naturel »).
+const inclines = new Set();
+let tic = null, tPrec = 0;
+function boucleInclinaison(t) {
+  const dt = Math.min(100, t - (tPrec || t)); tPrec = t;
+  for (const f of inclines) f(t, dt);
+  tic = inclines.size ? requestAnimationFrame(boucleInclinaison) : (tPrec = 0, null);
+}
+/* `max` : la pente au bord (degrés) ; `balance` : l'amplitude du balancement au repos (degrés ; 0 : à plat). Le cadre est mesuré à l'entrée du curseur
+   (avant l'inclinaison) : sinon il bouge avec elle et l'objet tremble. Un objet `data-fige` n'est pas touché (une animation le mène). */
+export function inclinable(e, max = 16, { balance = 0 } = {}) {
+  let r = null, vise = null, rx = 0, ry = 0, sc = 1, vu = false;
+  const phase = (inclines.size * 2371) % 7000;      // (les cartes d'un rang ne se balancent pas d'un même pas ; sans hasard)
   e.classList.add('cs-incl');
   const poser = ev => {
     if (e.dataset.fige || reduit()) return;
     r ??= e.getBoundingClientRect();
     const x = Math.min(1, Math.max(0, (ev.clientX - r.left) / r.width)), y = Math.min(1, Math.max(0, (ev.clientY - r.top) / r.height));
-    e.style.transform = `perspective(800px) rotateX(${((0.5 - y) * max).toFixed(2)}deg) rotateY(${((x - 0.5) * max).toFixed(2)}deg) scale(1.05)`;
+    vise = [(0.5 - y) * max, (x - 0.5) * max];
     e.style.setProperty('--mx', `${(x * 100).toFixed(1)}%`); e.style.setProperty('--my', `${(y * 100).toFixed(1)}%`);
     e.classList.add('is-survol');
   };
+  const pas = (t, dt) => {
+    if (!e.isConnected) { if (vu) inclines.delete(pas); return; }
+    vu = true;
+    if (e.dataset.fige || reduit()) return;
+    const u = (t + phase) / 7000 * 2 * Math.PI;
+    const [cx, cy] = vise ?? (balance ? [balance * 0.35 * Math.cos(u * 0.8), balance * Math.sin(u)] : [0, 0]), cs = vise ? 1.05 : 1;
+    const k = 1 - Math.exp(-dt / (vise ? 90 : 260));      // (le retour au balancement est plus lent que la prise du curseur)
+    rx += (cx - rx) * k; ry += (cy - ry) * k; sc += (cs - sc) * k;
+    if (!balance && !vise && Math.abs(rx) + Math.abs(ry) < 0.02 && Math.abs(sc - 1) < 0.001) { if (e.style.transform) e.style.transform = ''; rx = ry = 0; sc = 1; return; }
+    e.style.transform = `perspective(800px) rotateX(${rx.toFixed(2)}deg) rotateY(${ry.toFixed(2)}deg) scale(${sc.toFixed(4)})`;
+  };
+  inclines.add(pas); tic ??= requestAnimationFrame(boucleInclinaison);
   e.addEventListener('pointerenter', ev => { r = null; poser(ev); });
   e.addEventListener('pointermove', poser);
-  e.addEventListener('pointerleave', () => { r = null; if (e.dataset.fige) return; e.style.transform = ''; e.classList.remove('is-survol'); });
+  e.addEventListener('pointerleave', () => { r = null; vise = null; e.classList.remove('is-survol'); });
   return e;
 }
 const rgba = (hex, a) => { const n = parseInt(hex.slice(1), 16); return `rgba(${(n >> 16) & 255},${(n >> 8) & 255},${n & 255},${a})`; };
@@ -64,7 +88,7 @@ const [M0, M1] = RARETES_BRILLANCE.relique;
 // Le foil du mythique : des bandes rouge et rose (la brillance du mythique, RARETES_BRILLANCE) et des paillettes d'os, qui glissent avec le curseur.
 const W_BO = 184, H_BO = 312, H_HAUT = 34, H_CARTE = 248;
 const CSS_BOOSTER = `
-.cs-incl{transition:transform .14s ease-out;will-change:transform;transform-origin:50% 50%}
+.cs-incl{will-change:transform;transform-origin:50% 50%}
 .cs-reflet{position:absolute;inset:0;pointer-events:none;z-index:4;opacity:0;transition:opacity .2s;
   background:radial-gradient(circle at var(--mx,50%) var(--my,50%),${rgba(P.o, .5)},transparent 55%);mix-blend-mode:soft-light}
 .is-survol>.cs-reflet{opacity:1}
@@ -72,7 +96,7 @@ const CSS_BOOSTER = `
   background:repeating-linear-gradient(115deg,transparent 0 6%,${rgba(M0, .75)} 9%,${rgba(P.o, .85)} 12%,${rgba(M1, .75)} 15%,transparent 19% 26%),
     radial-gradient(circle,${rgba(P.o, .95)} 0 .8px,transparent 1.4px) 0 0/7px 7px;
   background-size:300% 300%,7px 7px;background-position:var(--mx,50%) var(--my,50%),0 0;animation:cs-foil 7s linear infinite alternate}
-.is-survol>.cs-foil{animation:none;opacity:.6}
+.is-survol>.cs-foil{opacity:.6}
 @keyframes cs-foil{from{background-position:0% 30%,0 0}to{background-position:100% 70%,0 0}}
 .bo{all:unset;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:10px}
 .bo:focus-visible .bo-corps{outline:2px solid ${P.n};outline-offset:6px}
@@ -83,7 +107,6 @@ const CSS_BOOSTER = `
 .bo-metal::after{content:"";position:absolute;inset:0;pointer-events:none;
   background:linear-gradient(115deg,transparent 30%,${rgba(P.o, .28)} 44%,transparent 52%,${rgba(P.o, .12)} 60%,transparent 68%);
   background-size:260% 100%;background-position:var(--mx,30%) 0;animation:bo-lustre 5s ease-in-out infinite alternate}
-.bo.is-survol .bo-metal::after,.bo-corps.is-survol .bo-metal::after{animation:none}
 @keyframes bo-lustre{from{background-position:0% 0}to{background-position:100% 0}}
 .bo-haut{position:absolute;inset:0;z-index:3;transform-origin:100% ${H_HAUT}px}
 .bo-haut::before,.bo-face::before{content:"";position:absolute;left:0;right:0;height:26px;background:repeating-linear-gradient(90deg,${rgba(P.t, .28)} 0 2px,transparent 2px 5px);z-index:1}
@@ -106,7 +129,7 @@ const CSS_BOOSTER = `
 .bo-place{position:absolute;left:0;top:0}
 .bo-place:hover{z-index:40!important}
 .cs-eclat{z-index:6}
-@media (prefers-reduced-motion: reduce){.cs-foil,.bo-metal::after{animation:none}.cs-incl{transition:none}}
+@media (prefers-reduced-motion: reduce){.cs-foil,.bo-metal::after{animation:none}}
 `;
 export const CSS_CARTES = `
 .cs{font:13px/1.4 ui-monospace,"DejaVu Sans Mono",Menlo,Consolas,monospace;color:${P.o};background:${P.s};padding:20px;min-height:100%;box-sizing:border-box;position:relative}
@@ -207,11 +230,11 @@ export const CSS_CARTES = `
 .cs-losanges{position:absolute;top:3px;right:5px;z-index:3;font-size:12px;line-height:1;letter-spacing:1px;color:var(--rc);font-variant-emoji:text;
   text-shadow:0 0 2px ${P.t},0 1px 0 ${P.t},0 0 1px ${P.t}}
 .t-relique .cs-losanges{color:${M1}}
-/* le relief en 3D des hautes raretés (Jérôme, 2 déc. : « un vrai relief 3D ») : le nom et les losanges sont une pile de couches, de l'encre sombre
-   au fond à l'encre irisée devant, chacune un peu plus près de l'œil (translateZ) ; la carte est en 3D (preserve-3d), ses penchants les font voir
-   de biais : au survol (le curseur) et au repos (elle se balance). */
+/* le relief en 3D de toutes les cartes (Jérôme, 2 déc. : « un relief léger, 0,5 mm environ, en 3D, quelle que soit la rareté ») : le nom, les losanges et
+   l'image sont des piles de couches, chacune un peu plus près de l'œil (translateZ) ; la carte est en 3D (preserve-3d) et ses penchants les font voir de biais. */
 .cs-carte.cs-3d,.cs-3d .cs-corps,.cs-3d .cs-image{transform-style:preserve-3d}
-.cs-3d .cs-image{overflow:visible}
+.cs-3d .cs-image{overflow:visible;transform:translateZ(var(--relief))}
+.cs-image>.cs-socle{position:absolute;inset:0;border-radius:inherit;background:${P.t};transform:translateZ(calc(-1 * var(--relief)));pointer-events:none}
 /* un calque en mode de fusion aplatit la 3D (Chromium, mesuré le 2 déc. : le relief disparaît) : sur ces cartes, le foil et le reflet se posent en fondu normal */
 .cs-3d .cs-zf,.cs-3d>.cs-reflet{mix-blend-mode:normal}
 .cs-3d .cs-zf{opacity:.5}
@@ -221,20 +244,14 @@ export const CSS_CARTES = `
 .cs-relief>b{position:absolute;inset:0;font:inherit;pointer-events:none;text-shadow:none}
 .cs-relief>.cs-r0{position:relative;inset:auto;display:block}
 .cs-losanges.cs-relief{position:absolute}
-.cs-relief>.cs-rh{color:transparent;-webkit-background-clip:text;background-clip:text;background-size:300% 100%;background-position:var(--mx,0%) 0;animation:cs-encre 6s ease-in-out infinite alternate}
-.is-survol .cs-relief>.cs-rh{animation:none}
+.cs-relief>.cs-rh{color:inherit}
+/* les hautes raretés : la face irisée (les couleurs des raretés, qui glissent sans fin) */
+.t-epique .cs-rh,.t-legendaire .cs-rh,.t-relique .cs-rh{color:transparent;-webkit-background-clip:text;background-clip:text;background-size:300% 100%;animation:cs-encre 6s ease-in-out infinite alternate}
 @keyframes cs-encre{from{background-position:0% 0}to{background-position:100% 0}}
 .t-epique .cs-rh{background-image:linear-gradient(100deg,${P.o} 15%,${P.r} 30%,${P.o} 42%,${RC.rare} 50%,${RC.epique} 56%,${P.o} 68%,${P.r} 85%)}
 .t-legendaire .cs-rh{background-image:linear-gradient(100deg,${P.o} 8%,${RC.legendaire} 26%,${P.o} 40%,${RC.relique} 48%,${RC.rare} 54%,${RC.peuCommun} 60%,${RC.legendaire} 72%,${P.o} 88%)}
 .t-relique .cs-rh{background-image:linear-gradient(100deg,${P.o} 5%,${RC.legendaire} 20%,${P.o} 32%,${RC.peuCommun} 42%,${RC.rare} 54%,${RC.epique} 66%,${M1} 78%,${P.o} 90%)}
 .cs-losanges.cs-relief>.cs-rh{background-size:200% 100%}
-@keyframes cs-balance{0%,100%{transform:perspective(700px) rotateY(-11deg) rotateX(4deg)}50%{transform:perspective(700px) rotateY(11deg) rotateX(-3deg)}}
-.t-epique.cs-3d{animation:cs-halo-argent 3s ease-in-out infinite,cs-flotte-leger 3.8s ease-in-out infinite,cs-balance 7s ease-in-out infinite}
-.t-legendaire.cs-3d{animation:cs-halo-or 2.6s ease-in-out infinite,cs-flotte 3.2s ease-in-out infinite,cs-balance 6.5s ease-in-out infinite}
-.cs-carte.t-relique.cs-3d{animation:cs-halo-rose 2.2s ease-in-out infinite,cs-flotte 3s ease-in-out infinite,cs-balance 6s ease-in-out infinite}
-.t-epique.cs-3d.is-survol{animation:cs-halo-argent 3s ease-in-out infinite,cs-flotte-leger 3.8s ease-in-out infinite}
-.t-legendaire.cs-3d.is-survol{animation:cs-halo-or 2.6s ease-in-out infinite,cs-flotte 3.2s ease-in-out infinite}
-.cs-carte.t-relique.cs-3d.is-survol{animation:cs-halo-rose 2.2s ease-in-out infinite,cs-flotte 3s ease-in-out infinite}
 /* l'image de la carte : une capture du moteur (outils/cartes-images.mjs), sinon la place vide et ce qu'elle montrera */
 .cs-image>img{z-index:0;position:absolute;inset:0;width:100%;height:100%;object-fit:cover;image-rendering:pixelated;border-radius:inherit}
 .cs-c .cs-image{height:112px;border-radius:5px 5px 0 0}
@@ -320,8 +337,10 @@ const image = (id, C) => {
   return d;
 };
 // le relief : `n` couches du même texte, de l'encre sombre (au fond) à l'encre irisée (devant, à `prof` px de la carte)
-const RELIEF = { n: 10, prof: 14 };
-function relief(cls, texte, { n = RELIEF.n, prof = RELIEF.prof } = {}) {
+// le relief : 0,5 mm sur une carte de 63 mm de large (une carte à jouer), soit ~1,2 px pour nos 150 px ; quatre couches suffisent à cette épaisseur
+const MM = 150 / 63, RELIEF = { mm: 0.5, n: 4 };
+const PROF = RELIEF.mm * MM;
+function relief(cls, texte, { n = RELIEF.n, prof = PROF } = {}) {
   const r = el('div', `${cls} cs-relief`);
   for (let k = 0; k < n; k++) {
     const c = el('b', k === 0 ? 'cs-r0' : k === n - 1 ? 'cs-rh' : 'cs-rc', texte);
@@ -346,7 +365,8 @@ const FOIL = new Set(['rare', 'epique', 'legendaire', 'relique']), HAUTES = new 
 const tache = id => { let h = 7; for (const ch of id) h = (h * 31 + ch.charCodeAt(0)) >>> 0; return [20 + h % 61, 25 + (h >>> 8) % 51]; };
 export function carte(id, tier, style = 'a') {
   const C = CARTES[id], effet = C.r[tier] ?? C.r.commun, foil = FOIL.has(tier), haute = HAUTES.has(tier);
-  const c = el('div', `cs-carte cs-${style} t-${tier}${tier === 'relique' ? ' is-myth' : ''}${haute ? ' cs-3d' : ''}`);
+  const c = el('div', `cs-carte cs-${style} t-${tier}${tier === 'relique' ? ' is-myth' : ''} cs-3d`);
+  c.style.setProperty('--relief', `${PROF.toFixed(2)}px`);
   c.style.setProperty('--rc', RC[tier]);
   c.style.setProperty('--ep', `${Math.min(4, CRANS[tier] + 1)}px`);
   const [fx, fy] = tache(id); c.style.setProperty('--fx', `${fx}%`); c.style.setProperty('--fy', `${fy}%`);
@@ -354,8 +374,9 @@ export function carte(id, tier, style = 'a') {
   c.title = NOM_TIER(tier);
   if (tier !== 'commun') c.append(el('div', 'cs-tex'));
   const img = image(id, C), losanges = '◆'.repeat(CRANS[tier]);
-  const titre = haute ? relief('cs-titre', C.nom) : el('div', 'cs-titre', C.nom);
-  img.append(haute ? relief('cs-losanges', losanges, { n: 6, prof: 8 }) : el('div', 'cs-losanges', losanges));
+  const titre = relief('cs-titre', C.nom);
+  img.prepend(el('div', 'cs-socle'));
+  img.append(relief('cs-losanges', losanges));
   if (HAUTES.has(tier)) img.append(el('div', 'cs-zf'));
   if (style === 'a') {
     c.append(titre, img, el('div', 'cs-effet', texte(effet)));
@@ -368,7 +389,7 @@ export function carte(id, tier, style = 'a') {
   if (tier === 'legendaire' || tier === 'relique') c.append(el('div', 'cs-lustre'));
   c.append(el('div', 'cs-reflet'));
   if (tier === 'relique') c.append(etincelles());
-  return inclinable(c, haute ? 26 : 16);      // (le relief se voit d'autant mieux qu'elle penche)
+  return inclinable(c, 22, { balance: haute ? 9 : 0 });      // (les hautes raretés se balancent au repos ; le relief se voit quand elle penche)
 }
 
 // ─── Le paquet, en trois dessins ────────────────────────────────────────────────────────────────────
