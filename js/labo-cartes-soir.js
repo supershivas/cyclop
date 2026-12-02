@@ -218,7 +218,7 @@ export const CSS_CARTES = `
 .cs-3d .cs-image>.cs-zf{opacity:.3}
 .cs-3d>.cs-reflet{background:radial-gradient(circle at var(--mx,50%) var(--my,50%),${rgba(P.o, .16)},transparent 55%)}
 .cs-relief{position:relative;transform-style:preserve-3d;text-shadow:none!important}
-.cs-relief>b{position:absolute;inset:0;font:inherit;pointer-events:none;text-shadow:none;white-space:nowrap}
+.cs-relief>b{position:absolute;inset:0;font:inherit;pointer-events:none;text-shadow:none}
 .cs-relief>.cs-r0{position:relative;inset:auto;display:block}
 .cs-losanges.cs-relief{position:absolute}
 .cs-relief>.cs-rh{color:transparent;-webkit-background-clip:text;background-clip:text;background-size:300% 100%;background-position:var(--mx,0%) 0;animation:cs-encre 6s ease-in-out infinite alternate}
