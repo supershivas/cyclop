@@ -16,16 +16,16 @@ export const FORMAT = { l: 292, h: 224 };      // l'image d'une carte : 146 × 1
 
 // Coordonnées du SECTEUR (0..400 × 0..300) : notre première ligne vers y = 215, la leur vers y = 85. `zoom` : l'indice de ZOOMS (rendu3d.js ; 6 = 8 px/m,
 // 8 = 24 px/m). `avant(M)` et `camera(M)` sont envoyées au navigateur : M = { B, m (les marges), z (la zone), cap, lg, ch, av, nous (index de nos
-// soldats vivants), pres(x, y, camp) (le soldat le plus proche) }. `t` : les secondes de jeu qu'on laisse passer (à quatre fois la vitesse).
+// soldats vivants), pres(x, y, camp) (le soldat le plus proche) }. Un caprice s'annonce 12 s avant de tomber : compter 13 s de plus. `t` : les secondes de jeu qu'on laisse passer (à quatre fois la vitesse).
 export const SCENES = {
   depot: { t: 9, avant: M => { M.lg.lacherCaisse(M.B, M.z, M.B.etat.temps, { x: 200 + M.m.x, y: 160 + M.m.y }); }, camera: M => { const c = M.B.etat.largages.caisses.at(-1), p = c && M.lg.positionCaisse(c, M.B.etat.temps); return p ? { ...M.cam(p.x - M.m.x, p.y - M.m.y, 16, 7, 0.4, 0.3), haut: p.h } : M.cam(200, 160, 16, 7); } },
   roulant: { t: 7, avant: M => { for (let k = 0; k < 9; k++) M.barrage('75', 130 + k * 17, 150 + (k % 2) * 3); }, camera: M => M.cam(200, 162, 120, 5, 0.1, 0.45) },
   quatreCents: { t: 5, avant: M => { M.barrage('220', 200, 120); }, camera: M => M.cam(200, 125, 60, 6, 0.2, 0.5) },
-  bonneEtoile: { t: 14, avant: M => { M.cap.forcerCaprice(M.B, 'eclipse'); }, camera: M => M.cam(200, 140, 90, 5, 0.05, 0.12) },      // (l'éclipse, un caprice : le ciel noir et ses étoiles en plein jour ; la vraie nuit ne tombe qu'avec le papier du soir)
-  heros: { t: 14, avant: M => { M.cap.forcerCaprice(M.B, 'heros'); }, camera: M => M.suivre('heros', 18, 7) },
+  bonneEtoile: { t: 30, avant: M => { M.cap.forcerCaprice(M.B, 'eclipse'); }, camera: M => M.cam(200, 140, 90, 5, 0.05, 0.12) },      // (l'éclipse, un caprice : le ciel noir et ses étoiles en plein jour ; la vraie nuit ne tombe qu'avec le papier du soir)
+  heros: { t: 28, avant: M => { M.cap.forcerCaprice(M.B, 'heros'); }, camera: M => M.suivre('heros', 18, 7) },
   zeppelin: { t: 25, avant: M => { M.cap.forcerCaprice(M.B, 'zeppelin'); }, camera: M => M.suivre('zeppelin', 70, 5, 0.3) },
-  as: { t: 12, avant: M => { M.cap.forcerCaprice(M.B, 'as'); }, camera: M => M.suivre('as', 60, 5, 0.5) },
-  mine: { t: 6, avant: M => { M.cap.forcerCaprice(M.B, 'mine'); }, camera: M => M.suivre('mine', 70, 5, 0.6) },
+  as: { t: 26, avant: M => { M.cap.forcerCaprice(M.B, 'as'); }, camera: M => M.suivre('as', 60, 5, 0.5) },
+  mine: { t: 20, avant: M => { M.cap.forcerCaprice(M.B, 'mine'); }, camera: M => M.suivre('mine', 70, 5, 0.6) },
   renforts: { t: 30, avant: M => { M.marcher(0, 200, 230); }, camera: M => M.cam(200, 240, 26, 8, 0.6, 0.6) },
   clairon: { t: 25, avant: M => { M.marcher(0, 200, 120); }, camera: M => M.surRegiment(0, 18, 8, 0.4, 0.55) },
   flammes: { t: 30, avant: M => { M.marcher(1, 230, 95); M.barrage('75', 232, 86); }, camera: M => M.surRegiment(1, 22, 7, 0.3, 0.55) },
@@ -45,7 +45,7 @@ export const SCENES = {
   lunette: { t: 2, avant: () => {}, camera: M => M.surSoldat(150, 214, 4, 9, 0.2, 0.7) },
   canonnier: { t: 5, avant: M => { M.barrage('75', 268, 210); }, camera: M => M.surSoldat(262, 214, 7, 8, 1.0, 0.45) },
   obusDeTous: { t: 6, avant: M => { [[170, 90, 1], [230, 95, 1], [200, 215, 0], [150, 205, 0], [250, 150, 1]].forEach(([x, y]) => M.barrage('155', x, y)); }, camera: M => M.cam(200, 155, 150, 4, -0.2, 0.6) },
-  foireCaisses: { t: 14, avant: M => { M.cap.forcerCaprice(M.B, 'pluieCaisses'); }, camera: M => M.cam(200, 150, 90, 5, 0.1, 0.3) },
+  foireCaisses: { t: 28, avant: M => { M.cap.forcerCaprice(M.B, 'pluieCaisses'); }, camera: M => M.cam(200, 150, 90, 5, 0.1, 0.3) },
 };
 
 const ids = o.carte ? o.carte.split(',') : Object.keys(SCENES);
