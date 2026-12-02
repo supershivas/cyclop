@@ -136,7 +136,7 @@ une tentative, un classement en ligne : un service à choisir).
 
 Le soir, on choisit un paquet parmi trois (trois familles de cartes), on le déchire,
 3 à 5 cartes en sortent, on en garde une jusqu'à la fin de la campagne (Jérôme, 26 nov.).
-Une carte a l'une des six raretés des largages ; tirée de nouveau, elle prend la rareté
+Une carte a l'une des cinq raretés des largages, sans le peu commun (Jérôme, 2 déc.) ; tirée de nouveau, elle prend la rareté
 au-dessus (la rareté remplace les niveaux). Un paquet est mat, brillant ou rose (le rose
 contient toujours une carte mythique). Une carte **change ce qu'on voit**, jamais un
 pourcentage, et **ne s'appuie que sur ce qui existe en jeu** (Jérôme, 24 nov.) :

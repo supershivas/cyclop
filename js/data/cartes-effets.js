@@ -25,7 +25,7 @@
 // Les durées sont en secondes de jeu (une journée de 12 h fait 360 s : une heure, `H`).
 
 const H = 30;
-const R6 = (commun, peuCommun, rare, epique, legendaire, relique) => ({ commun, peuCommun, rare, epique, legendaire, relique });
+const R6 = (commun, peuCommun, rare, epique, legendaire, relique) => ({ commun, rare, epique, legendaire, relique });      // le peu commun n'est plus lu (RARETES_CARTES)
 const TOUT = 99;      // « à chaque assaut »
 
 export const CARTES_JEU = {

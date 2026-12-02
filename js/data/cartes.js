@@ -1,6 +1,6 @@
 // Les cartes du soir (Jérôme, 24-26 nov. ; ROADMAP, lot 1 ; docs/chantiers/cartes-wtf.md ; la maquette : sujet « Les cartes du soir » du labo).
 // Le soir, trois familles tirées parmi six ; un paquet par famille, mat, brillant ou rose ; 3 à 5 cartes par paquet ; on en garde une, jusqu'à la fin.
-// Une carte a l'une des six raretés des largages (RARETES de data/largages.js) ; tirée de nouveau, elle prend la rareté au-dessus (la rareté remplace
+// Une carte a l'une des cinq raretés de RARETES_CARTES (celles des largages sans le peu commun) ; tirée de nouveau, elle prend la rareté au-dessus (la rareté remplace
 // les niveaux, Jérôme, 26 nov.). Une carte ne s'appuie que sur ce qui existe en jeu : un objet parachuté qui revient, un caprice qu'on déclenche
 // (Jérôme, 24 nov.). La règle est dans js/cartes.js ; le dessin (l'étiquette, retenue le 26 nov.) au labo, pas encore en jeu.
 //   r     : la description à chaque rareté ; `[[terme]]` s'explique au survol (GLOSSAIRE_CARTES), `[[terme|texte]]` montre le texte
@@ -34,7 +34,12 @@ export const SOIR_CARTES = {
   cartes: [3, 5],        // cartes par paquet (au hasard, bornes comprises)
 };
 
-const R6 = (commun, peuCommun, rare, epique, legendaire, relique) => ({ commun, peuCommun, rare, epique, legendaire, relique });
+// Les raretés des cartes : celles des largages, sans le peu commun (Jérôme, 2 déc., v0.176.0 : « enlever un niveau de rareté » ; les caisses gardent les six).
+// Les chances sur 100 d'une carte d'un paquet mat : celles des caisses, le peu commun versé au commun.
+export const RARETES_CARTES = { commun: 75, rare: 13, epique: 7, legendaire: 4, relique: 1 };
+export const ORDRE_RARETES_CARTES = Object.keys(RARETES_CARTES);
+// R6 garde les six valeurs écrites avant (la deuxième, celle du peu commun, n'est plus lue : une réserve si le niveau revient)
+const R6 = (commun, peuCommun, rare, epique, legendaire, relique) => ({ commun, rare, epique, legendaire, relique });
 
 export const CARTES = {
   // ─── La musette ───

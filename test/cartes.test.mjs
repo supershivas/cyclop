@@ -1,6 +1,6 @@
 // Les cartes du soir (lot 1) : le tirage à graine, les règles des paquets et des raretés, la carte gardée qui monte, les refus, la sauvegarde.
 import { CARTES, FAMILLES_CARTES, ORDRE_FAMILLES, PAQUETS, GLOSSAIRE_CARTES } from '../js/data/cartes.js';
-import { ORDRE_RARETES } from '../js/data/largages.js';
+import { ORDRE_RARETES_CARTES as ORDRE_RARETES } from '../js/data/cartes.js';
 import { tirerOffre, offrirCartes, ouvrirPaquet, garderCarte, cartesDeDepart, cartesProposables } from '../js/cartes.js';
 import { nouvelleBataille as nb, photo, restaurer } from '../js/bataille.js';
 import { REGLAGES as R } from '../js/data/reglages.js';
@@ -8,7 +8,7 @@ import { REGLAGES as R } from '../js/data/reglages.js';
 group('cartes du soir');
 const RANG = Object.fromEntries(ORDRE_RARETES.map((r, k) => [r, k]));
 
-test('les données : chaque carte a une famille connue, un nom, une image et ses six raretés ; chaque famille a des cartes ; les termes ont leur bulle', () => {
+test('les données : chaque carte a une famille connue, un nom, une image et ses cinq raretés ; chaque famille a des cartes ; les termes ont leur bulle', () => {
   for (const C of Object.values(CARTES)) {
     assert.ok(FAMILLES_CARTES[C.famille], C.id);
     assert.ok(C.nom && C.image, C.id);
@@ -39,7 +39,7 @@ test('le tirage est pur (même graine, même soir : même offre) et suit les rè
   }
   // 6 000 paquets : environ 70 / 25 / 5 sur 100
   assert.ok(n.commun > 3900 && n.commun < 4500 && n.rose > 200 && n.rose < 420, JSON.stringify(n));
-  assert.ok(rar.commun > rar.peuCommun && rar.peuCommun > rar.rare && rar.rare > rar.epique);
+  assert.ok(!rar.peuCommun && rar.commun > rar.rare && rar.rare > rar.epique);
 });
 
 test('une carte en stock n\'est jamais tirée (Jérôme, 27 nov.)', () => {
@@ -77,10 +77,10 @@ test('une carte tenue revient à la rareté au-dessus ; tenue mythique, elle ne 
   const famille = Object.fromEntries(Object.values(CARTES).filter(C => C.famille === 'musette').map(C => [C.id, 'relique']));
   for (let s = 1; s <= 200; s++) assert.ok(!tirerOffre(3, s, famille).paquets.some(p => p.famille === 'musette'));
   // gardée de nouveau, elle prend la rareté proposée (au-dessus)
-  const etat = { graine: 3, jour: 1, cartes: { tenues: { depot: 'commun' }, histo: [], offre: { soir: 1, ouvert: 0, paquets: [{ famille: 'musette', rarete: 'commun', cartes: [['depot', 'peuCommun']] }] } } };
+  const etat = { graine: 3, jour: 1, cartes: { tenues: { depot: 'commun' }, histo: [], offre: { soir: 1, ouvert: 0, paquets: [{ famille: 'musette', rarete: 'commun', cartes: [['depot', 'rare']] }] } } };
   const g = garderCarte(etat, 0);
   assert.ok(g.monte);
-  assert.equal(etat.cartes.tenues.depot, 'peuCommun');
+  assert.equal(etat.cartes.tenues.depot, 'rare');
 });
 
 test('la bataille : sans l\'option, pas de cartes ; avec, l\'état des cartes se sauvegarde et se relit', () => {

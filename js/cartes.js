@@ -2,7 +2,7 @@
    d'un hachage de la graine et du soir : aucun tirage du générateur de la bataille).
 
    Le soir : trois familles tirées parmi six (data/cartes.js) ; un paquet par famille, mat, brillant ou rose (70 / 25 / 5 sur 100) ; 3 à 5 cartes par paquet.
-   Les raretés : un paquet mat suit les chances des caisses (50 / 25 / 13 / 7 / 4 / 1) ; un brillant a au moins une carte rare ; un rose a toujours une carte
+   Les raretés : cinq (sans le peu commun, Jérôme, 2 déc.) ; un paquet mat suit les chances des caisses, le peu commun versé au commun (75 / 13 / 7 / 4 / 1) ; un brillant a au moins une carte rare ; un rose a toujours une carte
    mythique. Une carte déjà tenue revient à la rareté au-dessus de la sienne (la rareté remplace les niveaux, Jérôme, 26 nov.) ; une carte tenue mythique n'est
    plus proposée : une autre carte de la famille prend sa place. On ouvre un paquet, on garde une de ses cartes ; les autres paquets sont perdus.
 
@@ -10,8 +10,7 @@
    - `tenues` : id → rareté (la plus haute) ; `histo` : [soir, id, rareté] de chaque carte gardée ;
    - `offre` : le tirage du soir en cours { soir, paquets: [{ famille, rarete, cartes: [[id, rareté]] }], ouvert: indice | -1 }, ou null.
    - `jeu` : ce que les effets des cartes tenues retiennent d'un pas à l'autre (cartes-effets.js, qui les joue chaque jour). */
-import { CARTES, FAMILLES_CARTES, ORDRE_FAMILLES, PAQUETS, SOIR_CARTES } from './data/cartes.js?v=0.175.1';
-import { RARETES, ORDRE_RARETES } from './data/largages.js?v=0.175.1';
+import { CARTES, FAMILLES_CARTES, ORDRE_FAMILLES, PAQUETS, SOIR_CARTES, RARETES_CARTES, ORDRE_RARETES_CARTES as ORDRE_RARETES } from './data/cartes.js?v=0.175.1';
 import { hash2 } from './lib/rng.js?v=0.175.1';
 import { jeuDeDepart } from './cartes-effets.js?v=0.175.1';
 
@@ -27,7 +26,7 @@ function pondere(u, poids) {
   for (const [k, p] of poids) { if (x < p) return k; x -= p; }
   return poids[poids.length - 1][0];
 }
-const rareteCaisse = u => pondere(u, ORDRE_RARETES.map(r => [r, RARETES[r].poids]));
+const rareteCaisse = u => pondere(u, ORDRE_RARETES.map(r => [r, RARETES_CARTES[r]]));
 const monter = (r, n = 1) => ORDRE_RARETES[Math.min(ORDRE_RARETES.length - 1, RANG[r] + n)];
 const auMoins = (r, min) => (RANG[r] >= RANG[min] ? r : min);
 

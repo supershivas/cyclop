@@ -9,15 +9,14 @@ import { reconstituer, survivants, tombes } from './campagne.js?v=0.175.1';
 import { NOUS, numeroCampagne } from './bataille.js?v=0.175.1';
 import { ID_ALEATOIRE, genererCarte } from './generateur.js?v=0.175.1';
 import { cartesProposables } from './cartes.js?v=0.175.1';
-import { CARTES, ORDRE_FAMILLES } from './data/cartes.js?v=0.175.1';
-import { ORDRE_RARETES } from './data/largages.js?v=0.175.1';
+import { CARTES, ORDRE_FAMILLES, ORDRE_RARETES_CARTES as ORDRE_RARETES } from './data/cartes.js?v=0.175.1';
 import {
   LONGUEURS, RANGS, HOMMES_PAR_REGIMENT, MISSIONS_ARBRE, MECANIQUES, MECANIQUES_TIREES, MECANIQUES_TOUJOURS, PARTICULARITES, ELITES, ETRANGES,
   BOSS, ORDRE_BOSS, GENERAUX, DOCTRINES_ADVERSES, CONTRES, APPRENDRE, DOCTRINES, DOCTRINES_OFFERTES, RECOMPENSES, GALONS, CARTES_A_DEBLOQUER,
 } from './data/campagne-arbre.js?v=0.175.1';
 
 export const CLE_ARBRE = 'arbre';        // l'entrée de js/lib/save.js (cyclopeen-itch:arbre)
-export const VERSION_ARBRE = 1;
+export const VERSION_ARBRE = 2;      // 2 : les cartes à cinq raretés (plus de peu commun dans `cartes`, Jérôme, 2 déc.)
 const HOMMES_MIN = 20;                   // un régiment est « debout » à vingt survivants (comme la campagne fixe)
 
 const h = (graine, a, b) => hash2(graine | 0, a, b);

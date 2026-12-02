@@ -1,5 +1,10 @@
 # Journal des versions
 
+## 0.176.0 — 2026-12-02
+- Les cartes du soir n'ont plus que cinq raretés (le peu commun disparaît) ; la rareté ne s'écrit plus, elle se lit en losanges dans le coin de l'image
+- L'image de chaque carte est une scène du jeu (un barrage, un zeppelin, des poilus dans la tranchée…)
+- Épiques, légendaires et mythiques : le nom et les losanges sortent de la carte en vrai relief, qui se voit quand elle penche
+
 ## 0.175.1 — 2026-12-02
 - Les cartes du soir : le foil ne couvre plus toute la carte, seulement le cadre, le bandeau et une tache de l'image (à une place propre à chaque carte)
 - Épiques, légendaires et mythiques : le nom, le signe de l'image et le bandeau ont une encre en relief et irisée, qui joue avec le curseur

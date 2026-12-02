@@ -104,7 +104,7 @@ export const DOCTRINES = {
 export const DOCTRINES_OFFERTES = 3;
 
 // La récompense d'un secteur (visible avant de le choisir) : une carte à cette rareté, si la mission est remplie
-export const RECOMPENSES = { tenir: 'peuCommun', prendre: 'rare', boss: 'legendaire' };
+export const RECOMPENSES = { tenir: 'commun', prendre: 'rare', boss: 'legendaire' };
 
 // Les galons (Jérôme, 30 nov. : une difficulté qui monte) : finir une campagne au galon n ouvre le galon n+1 ; chacun ajoute sa contrainte aux précédentes
 export const GALONS = [

@@ -3,7 +3,8 @@
 import { nouvelleBataille as nb, avancer, aube, photo, restaurer, zone, ordonnerMarche, ticksParJour, NOUS, EUX } from '../js/bataille.js';
 import { CARTES } from '../js/data/cartes.js';
 import { EFFETS_CARTES, CARTES_JEU } from '../js/data/cartes-effets.js';
-import { OBJET, LARGAGE, ORDRE_RARETES } from '../js/data/largages.js';
+import { OBJET, LARGAGE } from '../js/data/largages.js';
+import { ORDRE_RARETES_CARTES as ORDRE_RARETES } from '../js/data/cartes.js';
 import { utiliserObjet, peutUtiliserObjet } from '../js/largages.js';
 import { premiere } from '../js/caprices.js';
 import { ligneY } from '../js/tranchees.js';
@@ -21,7 +22,7 @@ const jusquA = (B, tk) => pas(B, Math.max(0, tk - B.etat.tickJour - 1));
 const QUAND = new Set(['matin', 'midi', 'soir', 'jour', 'partie', 'ordre', 'assaut', 'personne', 'continu']);
 const QUOI = ['musette', 'heros', 'caisses', 'reglage', 'hommes', 'clairon', 'regs', 'flammes', 'grenades', 'moteur', 'chars', 'avions', 'flotte', 'personne', 'absurde', 'tirCourt', 'perdus'];
 
-test('les données : chaque carte tirée a ses effets aux six raretés ; chaque acte a un moment connu et un seul effet ; les objets existent', () => {
+test('les données : chaque carte tirée a ses effets aux cinq raretés ; chaque acte a un moment connu et un seul effet ; les objets existent', () => {
   for (const C of Object.values(CARTES)) {
     if (C.stock) continue;
     const E = EFFETS_CARTES[C.id];
@@ -48,7 +49,7 @@ test('sans carte tenue, la bataille est la même partie qu\'une bataille sans ca
   assert.equal(empreinteEtat(B), empreinteEtat(A));
 });
 
-test('chaque carte, à chacune de ses six raretés, joue un jour entier sans erreur', () => {
+test('chaque carte, à chacune de ses cinq raretés, joue un jour entier sans erreur', () => {
   for (const r of ORDRE_RARETES) {
     const B = nouvelle(21);
     tenir(B, Object.fromEntries(Object.keys(EFFETS_CARTES).map(id => [id, r])));
@@ -65,7 +66,8 @@ test('chaque carte, à chacune de ses six raretés, joue un jour entier sans err
 
 test('le dépôt : un objet chaque matin dans la musette ; au-delà de trois, la pile attend une place, rien n\'est perdu', () => {
   const B = nouvelle(3);
-  tenir(B, { depot: 'peuCommun', artilleursIvres: 'commun' });      // 2 salves + 2 barrages de 155
+  tenir(B, { depot: 'rare', artilleursIvres: 'commun' });      // 1 fusée + 2 barrages de 155
+  B.etat.largages.musette[NOUS].push('fuseeRouge');      // une place déjà prise (le peu commun, qui en donnait deux, n'existe plus pour les cartes)
   const ev = pas(B, 2);
   const M = B.etat.largages.musette[NOUS];
   assert.equal(M.length, LARGAGE.musette);
@@ -158,13 +160,13 @@ test('le clairon au premier ordre du jour ; un ordre au-delà de notre ligne est
 
 test('le FT du matin sort sous nos ordres, blindé à la rareté rare ; les chars fous foncent sur leur ligne', () => {
   const B = nouvelle(14);
-  tenir(B, { ftMatin: 'rare', charsFous: 'peuCommun' });
+  tenir(B, { ftMatin: 'rare', charsFous: 'rare' });
   const ev = pas(B, 2);
   const nos = B.etat.chars.filter(c => c.camp === NOUS);
   const refus = ev.filter(e => e.type === 'carte-refus');
   assert.equal(nos.length + refus.length, 2, JSON.stringify(refus));
   const fou = nos.find(c => c.fou), sage = nos.find(c => !c.fou);
-  if (sage && fou) assert.equal(sage.pvMax, 2 * fou.pvMax, 'blindé');
+  if (sage && fou) assert.equal(sage.pvMax, fou.pvMax, 'blindés tous deux');      // (le peu commun, sans blindage, n'existe plus pour les cartes)
   if (fou) { const x = fou.tx; assert.ok(Math.abs(fou.ty - premiere(B, EUX, x)) <= CARTES_JEU.versLeur + 0.1); }
 });
 
