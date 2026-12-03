@@ -1,7 +1,10 @@
 # Journal des versions
 
-## 0.176.6 — 2026-12-03
+## 0.176.7 — 2026-12-03
 - Le labo se regarde sur un téléphone : la note de chaque variante se replie et défile avec le sujet, les sujets trop larges se réduisent pour tenir dans l'écran
+
+## 0.176.6 — 2026-12-03
+- Édition itch : les batteries, la musette et le camp ne se replient plus, tous les ordres restent sous la main ; seule la frise du jour se replie
 
 ## 0.176.5 — 2026-12-03
 - L'ouverture d'un paquet en lumière : selon la carte la plus rare, le sachet tremble plus ou moins, crache des étincelles, puis une lumière à sa couleur sort par l'ouverture

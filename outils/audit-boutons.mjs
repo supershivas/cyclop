@@ -2,6 +2,7 @@
 //
 //   node outils/audit-boutons.mjs            → échoue (code 1) à la moindre entorse, une ligne par entorse
 //   node outils/audit-boutons.mjs --detail   → ajoute le tableau des familles mesurées
+//   node outils/audit-boutons.mjs --edition itch → le même audit sur l'édition itch (une partie de campagne en arbre, le soir des cartes ; ROADMAP, garde-fou n°3)
 //
 // Mesuré sur le rendu réel (1280 × 800, partie lancée en mode debug, puis la nuit, le camp, les réglages), jamais déduit du CSS. Cinq règles :
 //   1. HAUTEUR : tout bouton visible fait `--jeu-cible` (44 px) au moins, sauf les exceptions DECLAREES (cellules de la carte, « ? », flèches, liens du texte) ;
@@ -53,9 +54,19 @@ const MESURE = ([exceptions, nous]) => {
   return { ent, fam, n: boutons.length };
 };
 
-await page.goto(`${srv.base}index.html?debug=1&seed=7`);
-await page.waitForTimeout(600);
-await page.click('#nouvelle'); await page.waitForTimeout(1200);
+const itch = o.edition === 'itch';
+if (itch) {
+  await page.goto(`${srv.base}index.html?edition=itch&debug=1&seed=5`);
+  await page.waitForTimeout(800);
+  await page.click('#nouvelle-campagne'); await page.waitForTimeout(400);
+  await page.click('[data-groupe="doctrine"]:nth-child(2)'); await page.click('#arbre-partir');
+  await page.waitForFunction(() => window.__jeu?.bataille?.()?.etat?.phase === 'jour', null, { timeout: 20000 }); await page.waitForTimeout(800);
+  await page.evaluate(() => document.querySelectorAll('dialog[open]').forEach(d => d.close()));
+} else {
+  await page.goto(`${srv.base}index.html?debug=1&seed=7`);
+  await page.waitForTimeout(600);
+  await page.click('#nouvelle'); await page.waitForTimeout(1200);
+}
 await page.keyboard.press('F9');
 await page.evaluate(() => document.getElementById('temps-pause').click());
 const nous = await page.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue('--jeu-nous').trim());
@@ -65,7 +76,7 @@ const releves = [];
 const releve = async nom => { await page.waitForTimeout(1000);       // (la fenêtre d'ordres s'ouvre en grandissant : mesurée trop tôt, un bouton fait 1 px)
    releves.push([nom, await page.evaluate(MESURE, [EXCEPTIONS_HAUTEUR, nousRgb])]); };
 await releve('bataille');
-await page.evaluate(() => document.querySelectorAll('.reg-carte')[2].click()); await releve('régiment choisi, ses ordres');
+await page.evaluate(() => { const c = document.querySelectorAll('.reg-carte'); c[Math.min(2, c.length - 1)].click(); }); await releve('régiment choisi, ses ordres');
 await page.evaluate(async v => {      // un char à nous (ses étiquettes : char et postes de mitrailleuse)
   const B = __jeu.bataille(), m = await import(`/js/chars.js?v=${v}`), n = B.etat.nids.find(k => k.camp === 0);
   m.lancerChar(B, 0, { x: n.x + 6, y: n.y + 20, ar: n.y + 30 }, n.x + 6, n.y - 60);
@@ -79,13 +90,14 @@ await page.evaluate(() => { __jeu.bataille().etat.camp.dotation = 5; document.qu
 await page.keyboard.press('Escape');
 await page.evaluate(() => document.getElementById('hud-reglages').click()); await releve('réglages');
 await page.evaluate(() => document.querySelector('dialog[open] form button, dialog[open] .bouton:last-child')?.click());
-await page.evaluate(() => __jeu.nuit()); await releve('la nuit');
+await page.evaluate(() => __jeu.nuit()); await releve(itch ? 'le soir des cartes' : 'la nuit');
+if (itch) { await page.evaluate(() => { __jeu.avancer(1e6, true); __jeu.fin(); }); await releve('l\'arbre de la campagne'); }
 
 let entorses = 0;
 const vus = new Set();
 for (const [etape, m] of releves) for (const e of m.ent) { const cle = e; if (vus.has(cle)) continue; vus.add(cle); entorses++; console.log(`✗ [${etape}] ${e}`); }
 if (o.detail) for (const [etape, m] of releves) console.log(`  ${etape} : ${m.n} boutons, familles (contour haut/bas, ombre) ${JSON.stringify(m.fam)}`);
 for (const e of erreurs) { entorses++; console.log(`✗ ${e}`); }
-console.log(entorses ? `${entorses} entorse(s) au design system` : `✓ boutons et unités conformes (${releves.length} états mesurés)`);
+console.log(entorses ? `${entorses} entorse(s) au design system${itch ? ' (édition itch)' : ''}` : `✓ boutons et unités conformes (${releves.length} états mesurés${itch ? ', édition itch' : ''})`);
 await nav.close(); await srv.close();
 process.exit(entorses ? 1 : 0);

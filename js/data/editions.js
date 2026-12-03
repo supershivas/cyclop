@@ -4,7 +4,7 @@
 //   cartes   : les cartes du soir sont dans la bataille (`etat.cartes` ; leurs effets en jeu : cartes-effets.js, lot 1, S1 ; leur écran : hud/cartes-soir.js, S2)
 //   soir     : ce qui s'ouvre le soir ('soiree' : les trois étapes de hud/soiree.js ; 'cartes' : le tirage de trois cartes, hud/cartes-soir.js, lot 1 S2)
 //   campagne : 'fixe' (data/campagne.js : trois secteurs) ; 'arbre' (lot 5 : la campagne en arbre, hud/campagne-arbre.js ; ni partie libre ni secteurs fixes)
-//   allege   : l'écran allégé (lot 2, v0.172.0) : la frise du jour, les batteries et le camp se replient, le survol les rouvre (hud/edition.js pose `body.allege`, css/style.css, « L'écran allégé »)
+//   allege   : l'écran allégé (lot 2, v0.172.0) : la frise du jour se replie, le survol du billet la rouvre ; les ordres jamais (v0.176.6) (hud/edition.js pose `body.allege`, css/style.css, « L'écran allégé »)
 //   personne : le bouton et la touche V qui entrent dans un homme ou un engin (lot 3, v0.173.0 ; hud/entrer.js)
 //   guide    : le premier jour guidé : quatre consignes d'une ligne (lot 4, v0.174.0 ; hud/guide.js, data/guide.js)
 //   deux     : le jeu à deux est offert sur l'écran titre

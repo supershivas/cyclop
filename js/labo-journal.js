@@ -2,7 +2,7 @@
 // Une entrée par version qui touche au labo, la plus récente en haut. `ref` : « sujet-Lettre » (la lettre est celle de la variante,
 // A étant l'actuelle). À chaque changement du labo : une entrée ici, avec `depuis` sur les variantes ajoutées ou changées (labo.js).
 export const JOURNAL = [
-  { version: '0.176.6', date: '2026-12-03', items: [
+  { version: '0.176.7', date: '2026-12-03', items: [
     { genre: 'mis-a-jour', texte: 'Le labo sur un téléphone : la note se replie (un toucher la déplie) et défile avec le sujet ; un sujet trop large se réduit ; les cartes du soir passent à deux par rangée, l\'éventail se resserre', ref: 'cartes-soir-B' },
   ] },
   { version: '0.176.5', date: '2026-12-03', items: [
