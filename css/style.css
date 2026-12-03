@@ -1671,9 +1671,9 @@ body.vue-soldat .annonce { top: 72px; }
 body:has(#annonce:not([hidden])) .objet-bandeau { top: 300px; }
 
 /* ─── L'écran allégé (ROADMAP, lot 2 ; Jérôme, 29 nov. : « l'objectif, les effectifs, la musette ; la carte reste ; le reste au survol » ; édition itch : `body.allege`) ───
-   Reste en permanence : l'objectif (le bouton de mission), les effectifs (le duel des pertes), la musette, la carte du secteur, la rangée des régiments. Se replient : la frise du
-   jour (l'heure et le temps restent, en une ligne ; la frise revient au survol du billet), les batteries et le camp (une languette ; elles reviennent au survol de leur coin, au
-   focus clavier, ou tant qu'un barrage est visé : jamais cachées quand on s'en sert). Les touches 1 à 6 marchent repliées. */
+   Seule la frise du jour se replie (l'heure et le temps restent, en une ligne ; la frise revient au survol du billet) : c'est de l'information, pas un ordre.
+   Les ordres ne se replient jamais (Jérôme, 3 déc. : « tous les ordres doivent rester accessibles ») : les batteries, la musette et le camp restent entiers.
+   Retiré (v0.176.6) : les batteries et le camp repliés en languettes de 10 px : on ne les voyait plus, et la musette, vide, semblait cachée avec eux. */
 .allege .frise { padding-top: 0; }
 .allege .frise-drapeau { position: static; left: auto !important; transform: none !important; }
 .allege .frise-meteo, .allege .frise-nuit, .allege .frise-chg, .allege .frise-repere { display: none; }
@@ -1682,10 +1682,6 @@ body:has(#annonce:not([hidden])) .objet-bandeau { top: 300px; }
 .allege .billet:hover .frise-meteo, .allege .billet:hover .frise-nuit { display: flex; }
 .allege .billet:hover .frise-chg { display: flex; }
 .allege .billet:hover .frise-repere { display: block; }
-.allege .droite:not(:hover):not(:focus-within) .batteries:not(:has(.vise)),
-.allege .droite:not(:hover):not(:focus-within) .camp-btn:not(.est-survol) { height: 10px; min-height: 0; overflow: hidden; padding: 0; opacity: .75; }
-.allege .droite:not(:hover):not(:focus-within) .batteries:not(:has(.vise)) > .batterie > *, .allege .droite:not(:hover):not(:focus-within) .camp-btn:not(.est-survol) { visibility: hidden; }
-.allege .droite:not(:hover):not(:focus-within) .camp-btn:not(.est-survol) { visibility: visible; font-size: 0; }
 
 /* ─── Entrer dans un homme ou un engin (lot 3 ; hud/entrer.js) : un bouton de papier en bas à gauche, toujours là le jour ─── */
 .entrer { align-self: flex-end; display: flex; align-items: center; gap: var(--pas); min-height: var(--jeu-cible); padding: 0 var(--pas) 0 var(--e2); margin-right: var(--pas); font: inherit; font-size: var(--texte); color: var(--jeu-fond); background: var(--jeu-encre); border: 0; box-shadow: var(--ombre-papier); cursor: pointer; pointer-events: auto; white-space: nowrap; }

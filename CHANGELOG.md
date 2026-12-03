@@ -1,5 +1,8 @@
 # Journal des versions
 
+## 0.176.6 — 2026-12-03
+- Édition itch : les batteries, la musette et le camp ne se replient plus, tous les ordres restent sous la main ; seule la frise du jour se replie
+
 ## 0.176.5 — 2026-12-03
 - L'ouverture d'un paquet en lumière : selon la carte la plus rare, le sachet tremble plus ou moins, crache des étincelles, puis une lumière à sa couleur sort par l'ouverture
 - Dès le légendaire, des rayons tournent dans la lumière ; le mythique ajoute un éclair
