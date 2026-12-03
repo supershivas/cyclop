@@ -133,7 +133,7 @@ Autres : `DESIGN.md` (l'intention), `ROADMAP.md` (`docs/archives/pistes-avancees
 | `campagne.js`, `data/campagne.js` | `... test/campagne.test.mjs` (~46 s) |
 | `campagne-arbre.js`, `meta.js`, `data/campagne-arbre.js` | `... test/campagne-arbre.test.mjs` (~12 s) puis `node outils/campagne-arbre.mjs` (~1 min, édition itch) |
 | `js/reseau/` | `... test/lockstep.test.mjs` (~9 s) puis `node outils/deux.mjs` |
-| le dessin | `node outils/rendu-empreinte.mjs` ; le HUD : `node outils/fumee.mjs` |
+| le dessin | `node outils/rendu-empreinte.mjs` ; le HUD : `fumee.mjs` et `fumee-itch.mjs` |
 | `js/lumiere/`, `labo-lumiere.html` | `... test/lumiere.test.mjs` (~1 s) puis `node outils/lumiere.mjs` (~1 min ; `--banc` : le coût GPU de chaque étape) |
 | avant de pousser une règle | `node outils/test-run.mjs --court` (tous) |
 
@@ -146,7 +146,7 @@ node outils/fumee.mjs                    # le jeu dans le navigateur : un scéna
 node outils/captures.mjs --page index.html --page labo.html --page atelier.html
 node outils/audit-ecran.mjs --page index.html --page labo.html --page atelier.html
 node outils/lisibilite.mjs               # contraste, tuiles en gris
-node outils/audit-boutons.mjs            # le design system des boutons et des unités : 44 px, ombre, casse, liseré, ordre des barres (~40 s)
+node outils/audit-boutons.mjs            # le design system des boutons et unités : 44 px, ombre, casse, liseré, ordre des barres (~40 s, --edition itch)
 node outils/deux.mjs                     # le jeu à deux : deux pages s'appairent, jouent, aucune désynchronisation (~30 s)
 node scripts/mesure.mjs                  # 8 000 soldats : simulation et rendu
 node scripts/trois-jours.mjs             # trois jours de bataille, captures chaque soir

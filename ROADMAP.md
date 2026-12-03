@@ -57,10 +57,11 @@ les vues à la personne six versions) avant d'être joués. Règles validées :
    l'édition choisie ; ce qu'on y touche, on le sort dans un module.
 3. **Le moteur marche pour les deux éditions.** Tout changement du terrain, de la
    foule, du rendu, des vues, des largages ou des caprices se vérifie dans les deux
-   (`fumee` et `rendu-empreinte` pour chacune). **Pas encore outillé** : `fumee`,
-   `rendu-empreinte` et `audit-boutons` ne jouent que le jeu actuel (seul
-   `outils/campagne-arbre.mjs` joue l'édition itch). Coût : les ordres repliés de
-   l'écran allégé (v0.172.0) sont passés sans alerte jusqu'au 3 déc.
+   (`fumee` et `rendu-empreinte` pour chacune). **Outillé le 3 déc.** :
+   `outils/fumee-itch.mjs` (l'empreinte du HUD de l'édition itch, et aucun ordre
+   caché le jour) et `audit-boutons.mjs --edition itch` ; coût de leur absence : les
+   ordres repliés de l'écran allégé (v0.172.0) sont passés sans alerte. Le dessin
+   ne dépend pas de l'édition : `rendu-empreinte` reste unique.
 4. **Le labo seulement pour le visuel.** Une règle se décide dans la roadmap et se
    construit directement en jeu ; le labo sert aux variantes à regarder.
 5. **Les textes nouveaux en données** dès le lot 0 (le mécanisme d'abord, les
