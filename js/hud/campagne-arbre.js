@@ -4,15 +4,15 @@
    qui était caché (`#ordre-revele`). La règle est dans campagne-arbre.js et meta.js ; ce module ne fait que montrer et brancher.
    ctx : { $, store, R, edition, lancer, nouvelleBataille, confirmer, montrerTitre, toast, DEBUG }. main.js l'appelle à deux endroits :
    `titre()` (l'écran titre) et `fin(B)` (la fin d'une bataille : vrai si c'est une partie de campagne en arbre). */
-import { el, bouton, info } from './papier-nuit.js?v=0.176.3';
-import { t } from '../textes.js?v=0.176.3';
+import { el, bouton, info } from './papier-nuit.js?v=0.176.4';
+import { t } from '../textes.js?v=0.176.4';
 import {
   CLE_ARBRE, tirage, nouvelleCampagneArbre, arbre, noeudDe, terrainDe, partieDe, choix, choisir, cloturerPartieDansLeStore,
-} from '../campagne-arbre.js?v=0.176.3';
-import { CLE_META, metaDeDepart, galonOuvert, longueursOuvertes, apresCampagne } from '../meta.js?v=0.176.3';
-import { LONGUEURS, GALONS, DOCTRINES } from '../data/campagne-arbre.js?v=0.176.3';
-import { CARTES } from '../data/cartes.js?v=0.176.3';
-import { RARETES } from '../data/largages.js?v=0.176.3';
+} from '../campagne-arbre.js?v=0.176.4';
+import { CLE_META, metaDeDepart, galonOuvert, longueursOuvertes, apresCampagne } from '../meta.js?v=0.176.4';
+import { LONGUEURS, GALONS, DOCTRINES } from '../data/campagne-arbre.js?v=0.176.4';
+import { CARTES } from '../data/cartes.js?v=0.176.4';
+import { RARETES } from '../data/largages.js?v=0.176.4';
 
 const rareteNom = r => RARETES[r]?.nom.toLowerCase() ?? r;
 const carteNom = id => CARTES[id]?.nom ?? id;

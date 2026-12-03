@@ -4,10 +4,10 @@
 // s'expliquent au survol (la bulle et la place de son image : le glossaire du document).
 // Trois façons de dessiner le paquet, trois ouvertures, trois façons de dessiner la carte. Couleurs : la palette du jeu, plus celles des raretés
 // (l'exception des objets parachutés, RARETES_COULEURS) et la brillance du mythique. `prefers-reduced-motion` : tout est posé d'un coup.
-import { PALETTE as P, RARETES_COULEURS as RC, RARETES_BRILLANCE } from './palette.js?v=0.176.3';
-import { RARETES } from './data/largages.js?v=0.176.3';
-import { IMAGES_CARTES } from './data/cartes-images.js?v=0.176.3';
-import { CARTES as CARTES_JEU, FAMILLES_CARTES, GLOSSAIRE_CARTES, ORDRE_RARETES_CARTES, RARETES_CARTES } from './data/cartes.js?v=0.176.3';
+import { PALETTE as P, RARETES_COULEURS as RC, RARETES_BRILLANCE } from './palette.js?v=0.176.4';
+import { RARETES } from './data/largages.js?v=0.176.4';
+import { IMAGES_CARTES } from './data/cartes-images.js?v=0.176.4';
+import { CARTES as CARTES_JEU, FAMILLES_CARTES, GLOSSAIRE_CARTES, ORDRE_RARETES_CARTES, RARETES_CARTES } from './data/cartes.js?v=0.176.4';
 
 const reduit = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 const el = (tag, cls = '', ...kids) => { const e = document.createElement(tag); if (cls) e.className = cls; e.append(...kids.flat().filter(k => k != null)); return e; };
@@ -637,28 +637,30 @@ function eclats(parent, x, y, couleurs, u, n = 3) {
 
 /* L'ouverture d'un paquet sur `table` : le paquet se déchire au clic, les cartes sortent de la moins rare à la plus rare, puis `surChoix(faces, cartes)` (les cartes
    sont posées de face, à choisir : `cartes[i].i` est la place de la carte dans le paquet). Le labo et le soir du jeu (hud/cartes-soir.js) s'en servent. Rend le paquet. */
+const PERSP = 'perspective(800px)';
+const ECLAT = { rare: 7, epique: 10, legendaire: 13, relique: 16 };      // l'éclat d'une carte qui se pose : jusqu'où il s'élargit
 export function deroulerOuverture(table, p, { u, graine, vivant = () => true, surChoix }) {
   const cartes = p.cartes.map(([id, t], i) => ({ id, t, i })).sort((a, b) => CRANS[a.t] - CRANS[b.t] || a.i - b.i);
   const b = booster({ ...p, cartes: cartes.map(c => [c.id, c.t]) }, { nb: false, graine });
-  const corps = b.querySelector('.bo-corps'), haut = b.querySelector('.bo-haut'), ligne = corps._ligne;
+  const corps = b.querySelector('.bo-corps'), haut = b.querySelector('.bo-haut'), ombre = b.querySelector('.bo-ombre'), ligne = corps._ligne;
   table.append(b);
   const couleurs = [P.o, P.r, getComputedStyle(corps).getPropertyValue('--fam').trim() || P.g];
   let ouvert = false;
   b.onclick = async () => {
     if (ouvert) return; ouvert = true;
-    corps.dataset.fige = '1'; corps.style.transform = ''; corps.classList.remove('is-survol'); b.style.cursor = 'default';
+    corps.dataset.fige = '1'; corps.style.transform = PERSP; corps.classList.remove('is-survol'); b.style.cursor = 'default';      // (la perspective reste : la bande se recourbe en 3D, les cartes se cabrent)
     b.querySelector('.bo-pointilles').remove();
-    // 1. la déchirure court de gauche à droite : la bande se soulève à mesure, des éclats sautent là où le papier cède
+    // 1. la déchirure court de gauche à droite : la bande se soulève et se recourbe vers nous à mesure (charnière au bout droit), des éclats sautent là où le papier cède
     const pas = reduit() ? 1 : 9;
     for (let k = 1; k <= pas; k++) {
       if (!vivant()) return;
       const q = k / pas, j = Math.min(ligne.length - 1, Math.round(q * (ligne.length - 1)));
-      haut.style.transform = `translateY(${(-q * 4).toFixed(1)}px) rotate(${(q * 7 + (u() - 0.5) * 1.5).toFixed(1)}deg)`;
+      haut.style.transform = `translateY(${(-q * 4).toFixed(1)}px) rotate(${(q * 7 + (u() - 0.5) * 1.5).toFixed(1)}deg) rotateX(${(q * 38).toFixed(1)}deg) rotateY(${(-q * 14).toFixed(1)}deg)`;
       if (!reduit()) eclats(corps, ligne[j][0], ligne[j][1], couleurs, u, 3);
       await attendre(40 + u() * 30);
     }
     if (!reduit()) eclats(corps, W_BO - 4, ligne[ligne.length - 1][1], couleurs, u, 7);
-    await anim(haut, [{ transform: haut.style.transform, opacity: 1 }, { transform: `translate(${120 + u() * 50}px,-${100 + u() * 40}px) rotate(${40 + u() * 25}deg)`, opacity: 0 }], { duration: 520, easing: 'ease-in' }).finished;
+    await anim(haut, [{ transform: haut.style.transform, opacity: 1 }, { transform: `translate(${120 + u() * 50}px,-${100 + u() * 40}px) rotate(${40 + u() * 25}deg) rotateX(${110 + u() * 60}deg) rotateY(${-40 - u() * 30}deg)`, opacity: 0 }], { duration: 620, easing: 'ease-in' }).finished;      // (elle s'envole en tournoyant)
     await attendre(120);
     b.style.zIndex = 60;     // la carte qui sort passe au-dessus de celles déjà posées
     // 2. les cartes montent hors du sachet, une à une, de face, puis se posent dans le rang
@@ -670,12 +672,18 @@ export function deroulerOuverture(table, p, { u, graine, vivant = () => true, su
       const myth = c.t === 'relique', carteEl = carte(c.id, c.t, 'c');   // l'étiquette, le dessin retenu (Jérôme, 26 nov.)
       carteEl.dataset.fige = '1';
       corps.querySelector('.bo-cartes').append(carteEl);
-      if (myth) await attendre(260);
-      anim(corps, [{ transform: 'translateY(0)' }, { transform: 'translateY(4px)' }, { transform: 'translateY(0)' }], { duration: 260 });
+      // avant la plus rare (rare et au-dessus, la dernière sortie) : le sachet luit de sa couleur, par-derrière
+      if (k === n - 1 && CRANS[c.t] >= CRANS.rare) {
+        const z = ombre.style.transform;
+        anim(ombre, [{ background: 'rgba(0,0,0,.5)', opacity: 1, transform: `${z} scale(1)` }, { background: RC[c.t], opacity: 0.95, transform: `${z} scale(1.18)`, offset: .6 }, { background: RC[c.t], opacity: 0.6, transform: `${z} scale(1.1)` }], { duration: myth ? 900 : 600, easing: 'ease-out' });
+        await attendre(myth ? 520 : 300);
+      }
+      anim(corps, [{ transform: `${PERSP} translateY(0)` }, { transform: `${PERSP} translateY(4px)` }, { transform: `${PERSP} translateY(0)` }], { duration: 260 });
+      // elle monte droite (penchée dans le sachet, elle passerait à travers sa face : la 3D les trie)
       await anim(carteEl, [
         { transform: 'translateY(0) rotate(0)' },
         { transform: `translateY(-60px) rotate(${myth ? 0 : (k % 2 ? 1.5 : -1.5)}deg)`, offset: .35 },
-        { transform: `translateY(-${H_HAUT + 18 + H_CARTE + 16}px) rotate(0)` }], { duration: myth ? 760 : 360, easing: 'cubic-bezier(.3,.1,.3,1)' }).finished;
+        { transform: `translateY(-${H_HAUT + 18 + H_CARTE + 16}px) rotate(0)` }], { duration: myth ? 760 : 380, easing: 'cubic-bezier(.3,.1,.3,1)' }).finished;
       if (!vivant()) return;
       const rc = carteEl.getBoundingClientRect(), place = el('div', 'bo-place');
       place.style.left = `${rc.left - boite.left}px`; place.style.top = `${rc.top - boite.top}px`;
@@ -683,10 +691,16 @@ export function deroulerOuverture(table, p, { u, graine, vivant = () => true, su
       carteEl.style.position = 'static';
       place.append(carteEl); place.style.zIndex = 10 + k; table.append(place);
       const f = eventail(k), cx = boite.width / 2 + f.x - 75 - (rc.left - boite.left), cy = 30 + f.y - (rc.top - boite.top);
-      anim(place, [{ transform: 'translate(0,0) rotate(0)' }, { transform: `translate(${cx.toFixed(1)}px,${cy.toFixed(1)}px) rotate(${f.a}deg)` }], { duration: 320 });
-      if (myth) {
-        const e = el('div', 'cs-eclat'); place.append(e);
-        anim(e, [{ transform: 'scale(1)', opacity: 1 }, { transform: 'scale(16)', opacity: 0 }], { duration: 800, easing: 'ease-out' });
+      anim(place, [{ transform: 'translate(0,0) rotate(0)' }, { transform: `translate(${cx.toFixed(1)}px,${cy.toFixed(1)}px) rotate(${f.a}deg)` }], { duration: 420 });
+      // en se posant, elle se cabre puis retombe à plat : son relief et ses reflets jouent
+      const cabre = myth ? 24 : 14 + CRANS[c.t] * 2, cote = k % 2 ? 1 : -1;
+      anim(carteEl, [{ transform: `${PERSP} rotateX(0) rotateY(0)` }, { transform: `${PERSP} rotateX(${cabre}deg) rotateY(${cote * cabre * 0.6}deg)`, offset: .45 },
+        { transform: `${PERSP} rotateX(${-cabre * 0.15}deg) rotateY(${-cote * cabre * 0.1}deg)`, offset: .8 }, { transform: `${PERSP} rotateX(0) rotateY(0)` }], { duration: myth ? 900 : 620, easing: 'ease-out' })
+        .finished.then(() => carteEl.getAnimations().forEach(a => a.cancel()));
+      // l'éclat de sa rareté, d'autant plus large qu'elle est rare (rien pour le commun)
+      if (ECLAT[c.t]) {
+        const e = el('div', 'cs-eclat'); e.style.borderColor = c.t === 'relique' ? M1 : RC[c.t]; place.append(e);
+        anim(e, [{ transform: 'scale(1)', opacity: 1 }, { transform: `scale(${ECLAT[c.t]})`, opacity: 0 }], { duration: 400 + ECLAT[c.t] * 25, easing: 'ease-out' });
       }
       await attendre(myth ? 260 : 110);
     }

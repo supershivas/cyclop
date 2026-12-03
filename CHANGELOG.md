@@ -1,5 +1,9 @@
 # Journal des versions
 
+## 0.176.4 — 2026-12-03
+- L'ouverture d'un paquet : la bande déchirée se recourbe et s'envole en tournoyant ; chaque carte se cabre en se posant
+- Chaque carte rare ou plus lâche un éclat à sa couleur, et le sachet luit de la couleur de la plus rare juste avant qu'elle sorte
+
 ## 0.176.3 — 2026-12-03
 - Les textes des paquets du soir ont une vraie épaisseur, qui se voit de biais quand le paquet penche ou se balance, sans flou
 - Le paquet brillant passe d'un bleu terne à un bleu acier, avec des reflets vifs
