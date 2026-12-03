@@ -21,11 +21,11 @@ ressenti au plus mécanique ; chacun livrable seul, avec ce qu'il **retire** :
 | # | Lot | Ce qu'il construit | Ce qu'il retire (archivé avec sa raison) |
 |---|---|---|---|
 | 0 | **Les deux éditions et les textes** — **fait (v0.170.0)** | `data/editions.js` (quels systèmes chaque édition branche), le choix sur l'écran d'accueil et `/itch/`, une clé de sauvegarde par édition ; le **mécanisme** des textes (un fichier par langue, `data/textes/fr.js`, une fonction `t()`), par lequel passe tout texte **nouveau** (Jérôme : les anciens textes migrent au lot 6) | rien |
-| 1 | **Les cartes du soir** — **en cours** (le tirage et la carte gardée : `js/cartes.js`, 28 cartes en cinq raretés, 7 en stock ; les effets en jeu : `js/cartes-effets.js`, S1, 29 nov. ; l'écran du soir : `js/hud/cartes-soir.js`, S2, v0.171.0) | ~20 cartes en données (`data/cartes.js`, tirées de `docs/chantiers/cartes-wtf.md` : des objets parachutés qui reviennent, des caprices en poche), un seul écran (trois paquets, on en déchire un, on garde une carte : Jérôme, 26 nov.), les six raretés (elles remplacent le niveau II), les maudites | dans l'édition itch seulement : la soirée en trois étapes, les arbres du camp, les paquets de 10, la dotation, le résumé et les moments du soir (ils restent au jeu actuel) |
-| 2 | **L'écran allégé** — **fait (v0.172.0 ; ordres jamais repliés, v0.176.6)** : `body.allege`, css/style.css « L'écran allégé » | à l'écran : l'objectif, les effectifs, tous les ordres (batteries, musette, camp) ; la frise au survol | les statistiques permanentes qui ne servent pas une décision |
-| 3 | **Les vues à la personne au centre** — **fait (v0.173.0)** : `hud/entrer.js`, touche V | une touche et un bouton visibles pour entrer dans n'importe quel homme ou engin | rien |
-| 4 | **Le premier jour guidé** — **fait (v0.174.0)** : `hud/guide.js` | 4 ou 5 consignes d'une ligne, au bon moment, qu'on peut couper | rien |
-| 5 | **La campagne en arbre** — **fait (v0.175.0)** : `js/campagne-arbre.js`, `hud/campagne-arbre.js`, `meta.js` ; à mesurer : les nombres, deux régiments sur 400 m | parties de 1 à 5 jours, la graine de campagne (général adverse qui apprend, boss annoncé, ordre des mécaniques, particularités, branches), la doctrine de départ, les régiments gardés, les cartes débloquées pour de bon, les niveaux de galons | dans l'édition itch : les trois secteurs fixes, la durée de 10 à 15 jours |
+| 1 | **Les cartes du soir** — **en cours** (le tirage et la carte gardée : `js/cartes.js`, 28 cartes en cinq raretés, 7 en stock ; les effets en jeu : `js/cartes-effets.js`, S1, 29 nov. ; l'écran du soir : `js/hud/cartes-soir.js`, S2, v0.171.0) | 28 cartes en données en cinq raretés (`data/cartes.js` ; Jérôme, 2 déc.), un seul écran (trois paquets, on en déchire un, on garde une carte : Jérôme, 26 nov.), les maudites ; fait aussi : les paquets en relief et leur ouverture (v0.176.2 → v0.176.5), les images tournées dans le moteur (`outils/cartes-images.mjs`, 6 d'essai sur 28). **Reste** : le tri de la liste et le paquet de départ, le bouton qui déclenche un caprice en poche (`docs/chantiers/cartes-wtf.md`, « Ce qui reste à décider »), les 22 images manquantes | dans l'édition itch seulement : la soirée en trois étapes, les arbres du camp, les paquets de 10, la dotation, le résumé et les moments du soir (ils restent au jeu actuel) |
+| 2 | **L'écran allégé** — **fait (v0.172.0 ; ordres jamais repliés, v0.176.6)** : `body.allege`, css/style.css « L'écran allégé » | à l'écran : l'objectif, les effectifs, tous les ordres (batteries, musette, camp) ; la frise au survol. **Règle** (Jérôme, 3 déc.) : un ordre ne se replie jamais. **Reste** : le duel des pertes et le carnet n'ont pas été revus | les statistiques permanentes qui ne servent pas une décision |
+| 3 | **Les vues à la personne au centre** — **fait (v0.173.0)** : `hud/entrer.js`, touche V | une touche et un bouton visibles pour entrer dans n'importe quel homme ou engin. **Reste** : entrer dans un char ou un avion encore au parc | rien |
+| 4 | **Le premier jour guidé** — **fait (v0.174.0)** : `hud/guide.js` | 4 ou 5 consignes d'une ligne, au bon moment, qu'on peut couper. **Reste** : le guide ne sait pas ce qu'est la « première partie » d'une campagne (`prefs` est par édition) | rien |
+| 5 | **La campagne en arbre** — **fait (v0.175.0)** : `js/campagne-arbre.js`, `hud/campagne-arbre.js`, `meta.js` ; à mesurer : les nombres, deux régiments sur 400 m | parties de 1 à 5 jours, la graine de campagne (général adverse qui apprend, boss annoncé, ordre des mécaniques, particularités, branches), la doctrine de départ, les régiments gardés, les cartes débloquées pour de bon, les niveaux de galons. Les ordres d'une mécanique pas encore arrivée restent à l'écran, grisés, et se refusent à voix haute (Jérôme, 3 déc.) | dans l'édition itch : les trois secteurs fixes, la durée de 10 à 15 jours |
 | 6 | **L'anglais** | `data/textes/en.js` (préparé par Claude), la langue du navigateur, le choix dans les réglages | tous les textes restés dans le code |
 | 7 | **La distribution** | `scripts/distrib.mjs` (liste blanche, sans labo, atelier, lumière, outils, tests, docs), un drapeau `DISTRIB` qui coupe la mise à jour automatique, un bouton plein écran, la musique en Opus (35 Mo de mp3), l'exécutable Electron, la page itch (prix libre, 3 € suggérés) | rien |
 | 8 | **Faire connaître** | des GIF et vidéos courtes (`outils/trailer.mjs`), l'envoi aux streamers francophones | rien |
@@ -33,6 +33,12 @@ ressenti au plus mécanique ; chacun livrable seul, avec ce qu'il **retire** :
 **Avant la sortie, à mesurer** : la fluidité sur une petite carte graphique (les
 chiffres de `?perf=1` sur les deux Macs ; un réglage de qualité si besoin) ; la
 perte d'un contexte WebGL (un message clair).
+
+**Avant la sortie, à faire** (relevé le 3 déc.) :
+- **Les sauvegardes de l'édition itch** : décider avant le lot 7 si une mise à jour relit une campagne en cours (plus bas, « on verra en temps utile » : ce temps est avant la distribution).
+- **Un playtest par quelqu'un d'autre** : les chantiers « à mesurer » (vues à la personne, largages et caprices, nombres de la campagne) n'ont pas d'autre moyen d'être tranchés ; une ou deux personnes, une campagne courte, ce qu'elles ne comprennent pas.
+- **La difficulté pour le public itch**, plus large : le niveau par défaut et le premier secteur de la campagne.
+- **Les crédits et les licences** : un écran (ou une page) qui cite three.js, les bruitages CC0, la musique ; la distribution (lot 7) doit les emporter.
 
 **Plus tard** : le défi du jour (classement en ligne, un service à choisir).
 
@@ -51,7 +57,10 @@ les vues à la personne six versions) avant d'être joués. Règles validées :
    l'édition choisie ; ce qu'on y touche, on le sort dans un module.
 3. **Le moteur marche pour les deux éditions.** Tout changement du terrain, de la
    foule, du rendu, des vues, des largages ou des caprices se vérifie dans les deux
-   (`fumee` et `rendu-empreinte` pour chacune).
+   (`fumee` et `rendu-empreinte` pour chacune). **Pas encore outillé** : `fumee`,
+   `rendu-empreinte` et `audit-boutons` ne jouent que le jeu actuel (seul
+   `outils/campagne-arbre.mjs` joue l'édition itch). Coût : les ordres repliés de
+   l'écran allégé (v0.172.0) sont passés sans alerte jusqu'au 3 déc.
 4. **Le labo seulement pour le visuel.** Une règle se décide dans la roadmap et se
    construit directement en jeu ; le labo sert aux variantes à regarder.
 5. **Les textes nouveaux en données** dès le lot 0 (le mécanisme d'abord, les
