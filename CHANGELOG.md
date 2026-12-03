@@ -1,5 +1,9 @@
 # Journal des versions
 
+## 0.176.3 — 2026-12-03
+- Les textes des paquets du soir ont une vraie épaisseur, qui se voit de biais quand le paquet penche ou se balance, sans flou
+- Le paquet brillant passe d'un bleu terne à un bleu acier, avec des reflets vifs
+
 ## 0.176.2 — 2026-12-02
 - Les paquets du soir ont une épaisseur qui suit le nombre de cartes, des dentelures et des soudures plus fines, un léger bombé
 - Leurs textes sont en relief, à l'encre mate (commun), métal (brillant) ou irisée (rose)

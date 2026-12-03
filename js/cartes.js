@@ -10,9 +10,9 @@
    - `tenues` : id → rareté (la plus haute) ; `histo` : [soir, id, rareté] de chaque carte gardée ;
    - `offre` : le tirage du soir en cours { soir, paquets: [{ famille, rarete, cartes: [[id, rareté]] }], ouvert: indice | -1 }, ou null.
    - `jeu` : ce que les effets des cartes tenues retiennent d'un pas à l'autre (cartes-effets.js, qui les joue chaque jour). */
-import { CARTES, FAMILLES_CARTES, ORDRE_FAMILLES, PAQUETS, SOIR_CARTES, RARETES_CARTES, ORDRE_RARETES_CARTES as ORDRE_RARETES } from './data/cartes.js?v=0.176.2';
-import { hash2 } from './lib/rng.js?v=0.176.2';
-import { jeuDeDepart } from './cartes-effets.js?v=0.176.2';
+import { CARTES, FAMILLES_CARTES, ORDRE_FAMILLES, PAQUETS, SOIR_CARTES, RARETES_CARTES, ORDRE_RARETES_CARTES as ORDRE_RARETES } from './data/cartes.js?v=0.176.3';
+import { hash2 } from './lib/rng.js?v=0.176.3';
+import { jeuDeDepart } from './cartes-effets.js?v=0.176.3';
 
 const MYTHIQUE = 'relique', RANG = Object.fromEntries(ORDRE_RARETES.map((r, k) => [r, k]));
 const SEL = 1700;      // le sel du hachage des cartes (les largages et les caprices ont le leur)
