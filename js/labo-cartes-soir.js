@@ -4,10 +4,10 @@
 // s'expliquent au survol (la bulle et la place de son image : le glossaire du document).
 // Trois façons de dessiner le paquet, trois ouvertures, trois façons de dessiner la carte. Couleurs : la palette du jeu, plus celles des raretés
 // (l'exception des objets parachutés, RARETES_COULEURS) et la brillance du mythique. `prefers-reduced-motion` : tout est posé d'un coup.
-import { PALETTE as P, RARETES_COULEURS as RC, RARETES_BRILLANCE } from './palette.js?v=0.176.5';
-import { RARETES } from './data/largages.js?v=0.176.5';
-import { IMAGES_CARTES } from './data/cartes-images.js?v=0.176.5';
-import { CARTES as CARTES_JEU, FAMILLES_CARTES, GLOSSAIRE_CARTES, ORDRE_RARETES_CARTES, RARETES_CARTES } from './data/cartes.js?v=0.176.5';
+import { PALETTE as P, RARETES_COULEURS as RC, RARETES_BRILLANCE } from './palette.js?v=0.176.6';
+import { RARETES } from './data/largages.js?v=0.176.6';
+import { IMAGES_CARTES } from './data/cartes-images.js?v=0.176.6';
+import { CARTES as CARTES_JEU, FAMILLES_CARTES, GLOSSAIRE_CARTES, ORDRE_RARETES_CARTES, RARETES_CARTES } from './data/cartes.js?v=0.176.6';
 
 const reduit = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 const el = (tag, cls = '', ...kids) => { const e = document.createElement(tag); if (cls) e.className = cls; e.append(...kids.flat().filter(k => k != null)); return e; };
@@ -181,7 +181,8 @@ export const CSS_CARTES = `
 .cs-rang{display:flex;flex-wrap:wrap;gap:22px;align-items:flex-end;justify-content:center;margin:10px 0 18px}
 .cs .labo-x,.cs button.essai{color:${P.t}}
 .cs button.essai[aria-pressed=true]{background:${P.n};border-color:${P.n}}
-.cs-six{display:grid;grid-template-columns:repeat(3,150px);gap:64px 70px;justify-content:center;padding:34px 0 24px}
+.cs-six{display:grid;grid-template-columns:repeat(auto-fit,150px);gap:64px 70px;justify-content:center;padding:34px 0 24px}
+@media (max-width:520px){.cs-six{gap:48px 24px}.cs{padding:12px}}
 .cs-pied{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:6px}
 .cs-legende{text-align:center;color:${P.r};margin-top:8px;font-size:12px}
 .cs-terme{text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:2px;cursor:help}
@@ -720,7 +721,8 @@ export function deroulerOuverture(table, p, { u, graine, vivant = () => true, su
     // 2. les cartes montent hors du sachet, une à une, de face, puis se posent dans le rang
     const n = cartes.length, boite = table.getBoundingClientRect();
     // le léger éventail : les cartes se chevauchent, penchent du centre vers les bords et descendent un peu sur les côtés ; la dernière sortie est dessus
-    const eventail = k => { const d = k - (n - 1) / 2; return { x: d * 104, y: d * d * 7, a: d * 5 }; };
+    const ecart = n > 1 ? Math.min(104, (boite.width - 160) / (n - 1)) : 0;      // (sur un écran étroit, l'éventail se resserre)
+    const eventail = k => { const d = k - (n - 1) / 2; return { x: d * ecart, y: d * d * 7, a: d * 5 }; };
     for (const [k, c] of cartes.entries()) {
       if (!vivant()) return;
       const myth = c.t === 'relique', carteEl = carte(c.id, c.t, 'c');   // l'étiquette, le dessin retenu (Jérôme, 26 nov.)

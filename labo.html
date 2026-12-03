@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Labo — Cyclopéen</title>
 <link rel="icon" href="favicon-labo.svg" type="image/svg+xml">
-<link rel="stylesheet" href="js/lib/labo-shell.css?v=0.176.5">
+<link rel="stylesheet" href="js/lib/labo-shell.css?v=0.176.6">
 <style>
   .planche { display: flex; gap: 24px; align-items: flex-end; flex-wrap: wrap; }
   .planche figure { margin: 0; display: grid; justify-items: center; gap: 6px; font-size: 13px; }
@@ -16,10 +16,22 @@
   .releve { font: 13px ui-monospace, monospace; margin: 8px 0; }
   table.contraste { border-collapse: collapse; font: 13px ui-monospace, monospace; }
   table.contraste td, table.contraste th { border: 1px solid rgba(0,0,0,.12); padding: 6px 8px; text-align: center; }
+  /* Sur un téléphone (Jérôme, 3 déc. : « rends la visualisation du labo possible sur mobile ») : la note de la variante défile avec le sujet au lieu de
+     rester fixe en haut (elle mangeait l'écran), repliée à quatre lignes (un toucher la déplie) ; ce qui est plus large que l'écran s'y réduit.
+     (labo-shell.css vient de game-system : ces règles sont propres au jeu.) */
+  @media (max-width: 768px) {
+    .labo-main { display: block; overflow-y: auto; min-height: 0; -webkit-overflow-scrolling: touch; }
+    .labo-stage { overflow: visible; }
+    .labo-info p { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 4; overflow: hidden; cursor: pointer; }
+    .labo-info p.is-deplie { display: block; }
+    .labo-info h1 { flex-wrap: wrap; }
+    .labo-stage canvas, .labo-stage img, .labo-stage svg, .labo-stage video { max-width: 100%; height: auto; }
+    .planche { gap: 12px; }
+  }
 </style>
 </head>
 <body>
 <div id="labo"></div>
-<script type="module" src="js/labo.js?v=0.176.5"></script>
+<script type="module" src="js/labo.js?v=0.176.6"></script>
 </body>
 </html>

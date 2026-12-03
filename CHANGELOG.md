@@ -1,5 +1,8 @@
 # Journal des versions
 
+## 0.176.6 — 2026-12-03
+- Le labo se regarde sur un téléphone : la note de chaque variante se replie et défile avec le sujet, les sujets trop larges se réduisent pour tenir dans l'écran
+
 ## 0.176.5 — 2026-12-03
 - L'ouverture d'un paquet en lumière : selon la carte la plus rare, le sachet tremble plus ou moins, crache des étincelles, puis une lumière à sa couleur sort par l'ouverture
 - Dès le légendaire, des rayons tournent dans la lumière ; le mythique ajoute un éclair
