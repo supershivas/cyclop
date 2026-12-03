@@ -22,13 +22,13 @@ export const SCENES = {
   roulant: { t: 7, avant: M => { for (let k = 0; k < 9; k++) M.barrage('75', 130 + k * 17, 150 + (k % 2) * 3); }, camera: M => M.cam(200, 162, 120, 5, 0.1, 0.45) },
   quatreCents: { t: 5, avant: M => { M.barrage('220', 200, 120); }, camera: M => M.cam(200, 125, 60, 6, 0.2, 0.5) },
   bonneEtoile: { t: 30, avant: M => { M.cap.forcerCaprice(M.B, 'eclipse'); }, camera: M => M.cam(200, 140, 90, 5, 0.05, 0.12) },      // (l'éclipse, un caprice : le ciel noir et ses étoiles en plein jour ; la vraie nuit ne tombe qu'avec le papier du soir)
-  heros: { t: 28, avant: M => { M.cap.forcerCaprice(M.B, 'heros'); }, camera: M => M.suivre('heros', 18, 7) },
+  heros: { t: 28, avant: M => { M.cap.forcerCaprice(M.B, 'heros'); }, camera: M => M.suivre('heros', 7, 9, 0.55) },
   zeppelin: { t: 25, avant: M => { M.cap.forcerCaprice(M.B, 'zeppelin'); }, camera: M => M.suivre('zeppelin', 70, 5, 0.3) },
-  as: { t: 26, avant: M => { M.cap.forcerCaprice(M.B, 'as'); }, camera: M => M.suivre('as', 60, 5, 0.5) },
-  mine: { t: 20, avant: M => { M.cap.forcerCaprice(M.B, 'mine'); }, camera: M => M.suivre('mine', 70, 5, 0.6) },
+  as: { t: 20, avant: M => { M.cap.forcerCaprice(M.B, 'as'); }, camera: M => M.suivre('as', 26, 7, 0.45) },
+  mine: { t: 3, avant: M => { M.cap.forcerCaprice(M.B, 'mine', 1); }, camera: M => M.suivre('mine', 45, 6, 0.55) },      // (camp 1 : la mine saute sous LEUR tranchée, comme la carte la fait sauter pour nous ; un caprice forcé part tout de suite, et la mine dure 6 s)
   renforts: { t: 30, avant: M => { M.marcher(0, 200, 230); }, camera: M => M.cam(200, 240, 26, 8, 0.6, 0.6) },
   clairon: { t: 25, avant: M => { M.marcher(0, 200, 120); }, camera: M => M.surRegiment(0, 18, 8, 0.4, 0.55) },
-  flammes: { t: 30, avant: M => { M.marcher(1, 230, 95); M.barrage('75', 232, 86); }, camera: M => M.surRegiment(1, 22, 7, 0.3, 0.55) },
+  flammes: { t: 4, avant: M => M.auContact(230, 'lanceflammes'), camera: M => M.cam(M.contact.x, M.contact.y + 2, 14, 8, 0.35, 0.6) },      // (quatre des nôtres portés à 10 m de leur tranchée, le lance-flammes en main)
   grenadiers: { t: 6, avant: M => { M.barrage('75', 196, 86); }, camera: M => M.cam(200, 92, 34, 7, 0.25, 0.6) },
   artilleursIvres: { t: 6, avant: M => { [[150, 210], [230, 160], [180, 100], [260, 230], [120, 140]].forEach(([x, y]) => M.barrage('155', x, y)); }, camera: M => M.cam(195, 165, 150, 4, 0.0, 0.7) },
   ventQuiTourne: { t: 30, avant: M => { M.cap.forcerCaprice(M.B, 'gaz'); }, camera: M => M.suivre('gaz', 80, 5, 0.6) },
@@ -36,16 +36,16 @@ export const SCENES = {
   charsFous: { t: 30, avant: M => { M.char(200, 120); M.barrage('75', 200, 205); M.barrage('75', 190, 200); }, camera: M => M.surChar(16, 7, 0.5) },
   ftMatin: { t: 25, avant: M => { M.char(200, 200); }, camera: M => M.surChar(12, 8, 0.7, 0.6) },
   moteur: { t: 30, avant: M => { M.char(220, 190); }, pendant: M => M.fumeeSurChar(), camera: M => M.surChar(9, 8, 0.9, 0.5) },
-  crapouillot: { t: 6, avant: M => { M.barrage('155', 190, 86); M.barrage('155', 212, 84); }, camera: M => M.cam(200, 150, 110, 5, 0.1, 0.35) },
+  crapouillot: { t: 6, avant: M => { M.barrage('155', 190, 86); M.barrage('155', 212, 84); }, camera: M => M.cam(200, 94, 40, 6, 0.2, 0.6) },
   nidMatin: { t: 3, avant: M => { M.lg.poserNid(M.B, 0, 200 + M.m.x, 213 + M.m.y); }, camera: M => M.cam(200, 214, 10, 9, 0.5, 0.6) },
-  escadrille: { t: 12, avant: M => { for (const x of [170, 200, 230]) M.avion(x); }, camera: M => M.surAvion(55, 5, 0.3) },
+  escadrille: { t: 8, avant: M => { for (const x of [170, 200, 230]) M.avion(x); }, camera: M => M.surAvion(45, 6, 0.45) },
   revenant: { t: 6, avant: M => { M.barrage('75', 212, 222); }, camera: M => M.surSoldat(200, 216, 5, 9, 0.2, 0.35) },
   chauchat: { t: 2, avant: () => {}, camera: M => M.surSoldat(180, 214, 4, 9, 0.8, 0.5) },
   tromblon: { t: 6, avant: M => { M.barrage('75', 220, 120); }, camera: M => M.surSoldat(240, 214, 6, 9, -0.5, 0.4) },
   lunette: { t: 2, avant: () => {}, camera: M => M.surSoldat(150, 214, 4, 9, 0.2, 0.7) },
-  canonnier: { t: 5, avant: M => { M.barrage('75', 268, 210); }, camera: M => M.surSoldat(262, 214, 7, 8, 1.0, 0.45) },
+  canonnier: { t: 5, avant: M => { M.barrage('75', 268, 210); }, camera: M => M.surSoldat(240, 214, 6, 8, -0.4, 0.5) },
   obusDeTous: { t: 6, avant: M => { [[170, 90, 1], [230, 95, 1], [200, 215, 0], [150, 205, 0], [250, 150, 1]].forEach(([x, y]) => M.barrage('155', x, y)); }, camera: M => M.cam(200, 155, 150, 4, -0.2, 0.6) },
-  foireCaisses: { t: 28, avant: M => { M.cap.forcerCaprice(M.B, 'pluieCaisses'); }, camera: M => M.cam(200, 150, 90, 5, 0.1, 0.3) },
+  foireCaisses: { t: 17, avant: M => { M.cap.forcerCaprice(M.B, 'pluieCaisses'); }, camera: M => M.surCaisses(18, 7, 0.3) },
 };
 
 const ids = o.carte ? o.carte.split(',') : Object.keys(SCENES);
@@ -92,10 +92,12 @@ async function preparer() {
       avion(x) { return M.barrage(AVION, x, 130, 0, x, 70); },
       fumeeSurChar() { const c = M.dernierChar; if (c && !(M.tic = (M.tic ?? 0) + 1) % 40) __jeu.barrage('75', c.x - m.x + 6, c.y - m.y + 4); },
       cam: (x, y, dist, zoom, yaw = 0.15, tangage = 0.95) => ({ x, y, dist, zoom, yaw, tangage }),
-      suivre(id, dist, zoom, tangage = 0.6) { const a = cap.capriceActif(B.etat), p = a ? cap.lieuCaprice(B, M.z) : null, haut = a?.id === 'zeppelin' ? cap.positionZeppelin(a, B.etat.temps).h : 0; return p ? { ...M.cam(p.x - m.x, p.y - m.y, dist, zoom, 0.2, tangage), haut } : M.cam(200, 150, dist, zoom, 0.2, tangage); },      // (le zeppelin : la caméra vise son altitude)
+      suivre(id, dist, zoom, tangage = 0.6) { const a = cap.capriceActif(B.etat), p = a ? cap.lieuCaprice(B, M.z) : null, va = a?.id === 'as' ? B.etat.mitraillages.filter(q => q.as === a.t0).at(-1) : null, haut = a?.id === 'zeppelin' ? cap.positionZeppelin(a, B.etat.temps).h : va ? av.positionDe(va, B.etat.temps).h : 0; return p ? { ...M.cam(p.x - m.x, p.y - m.y, dist, zoom, 0.2, tangage), haut } : M.cam(200, 150, dist, zoom, 0.2, tangage); },      // (le zeppelin : la caméra vise son altitude)
       surRegiment(r, dist, zoom, yaw, tangage) { const reg = B.etat.regiments.filter(q => q.camp === 0)[r]; let sx = 0, sy = 0, n = 0; for (let i = 0; i < A.n; i++) if (reg && A.reg[i] === reg.id && A.camp[i] === 0 && !A.mort[i]) { sx += A.x[i]; sy += A.y[i]; n++; } const k = n ? M.pres(sx / n - m.x, sy / n - m.y) : -1; return k >= 0 ? M.cam(A.x[k] - m.x, A.y[k] - m.y, dist, zoom, yaw, tangage) : M.cam(200, 200, dist, zoom, yaw, tangage); },
       surChar(dist, zoom, yaw = 0.4, tangage = 0.55) { const c = M.dernierChar ?? B.etat.chars.find(q => q.camp === 0); return c ? M.cam(c.x - m.x, c.y - m.y, dist, zoom, yaw, tangage) : M.cam(200, 200, dist, zoom, yaw, tangage); },
-      surAvion(dist, zoom, tangage) { const v = B.etat.mitraillages.at(-1), p = v ? av.positionDe(v, B.etat.temps) : null; return p ? M.cam(p.x - m.x, p.y - m.y, dist, zoom, 0.2, tangage) : M.cam(200, 150, dist, zoom, 0.2, tangage); },
+      surAvion(dist, zoom, tangage) { const v = B.etat.mitraillages.filter(q => q.etat === 'vol' || !q.etat).at(-1) ?? B.etat.mitraillages.at(-1), p = v ? av.positionDe(v, B.etat.temps) : null; return p ? { ...M.cam(p.x - m.x, p.y - m.y, dist, zoom, 0.2, tangage), haut: p.h } : M.cam(200, 150, dist, zoom, 0.2, tangage); },      // (la caméra vise l'avion à son altitude : sinon il sort du cadre, on ne voit que son ombre)
+      surCaisses(dist, zoom, tangage) { const t = B.etat.temps, p = (B.etat.largages?.caisses ?? []).map(c => lg.positionCaisse(c, t)).filter(q => q && q.phase === 'corolle').sort((a, b) => a.h - b.h)[0]; return p ? { ...M.cam(p.x - m.x, p.y - m.y, dist, zoom, 0.1, tangage), haut: p.h } : M.cam(200, 150, dist, zoom, 0.1, tangage); },      // (la plus basse des caisses sous leur parachute : elles tombent loin les unes des autres, leur milieu ne montre rien)
+      auContact(x, objet) { const k = M.pres(x, 85, 1); if (k < 0) return; const cx = A.x[k], cy = A.y[k] + 7; M.contact = { x: cx - m.x, y: cy - m.y }; const LG = B.etat.largages; let n = 0; for (let i = 0; i < A.n && n < 4; i++) { if (A.camp[i] !== 0 || A.mort[i]) continue; A.x[i] = cx - 4.5 + n * 3; A.y[i] = cy + (n % 2); A.vx && (A.vx[i] = 0); A.vy && (A.vy[i] = 0); if (LG) LG.soldats.push({ id: A.id[i], o: objet, fin: B.etat.temps + 120, coups: null }); n++; } },      // (une mise en scène : des hommes posés au contact, l'objet en main)
       surSoldat(x, y, dist, zoom, yaw, tangage) { const k = M.pres(x, y); return k >= 0 ? M.cam(A.x[k] - m.x, A.y[k] - m.y, dist, zoom, yaw, tangage) : M.cam(x, y, dist, zoom, yaw, tangage); },
     };
   }, V);

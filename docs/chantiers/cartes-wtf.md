@@ -295,3 +295,11 @@ Les obus rebondissants, l'entonnoir, le dépôt qui saute, la mine de Messines e
 
 - Le tri de la liste et le paquet de départ (proposé : ~20 cartes ; les autres se débloquent par les campagnes finies).
 - Le bouton qui déclenche un caprice en poche (la musette, touches 7-8-9, est l'endroit naturel).
+
+## Les images des 28 cartes (3 déc.)
+
+Toutes tournées dans le moteur (`node outils/cartes-images.mjs`, graine 3, une scène par carte dans `SCENES` ; `assets/cartes/`, 1,3 Mo ; la liste : `js/data/cartes-images.js`). Pièges de la mise en scène, et leur coût :
+- **Un caprice forcé (`forcerCaprice`) part tout de suite**, sans les 12 s d'annonce : la mine (6 s) avait déjà sauté à 13 s, l'image ne montrait que le sol ; tournée à 3 s.
+- **Un avion vole à 55 m** : une caméra qui vise le sol ne montre que son ombre (l'as, l'escadrille) ; `suivre` et `surAvion` donnent la hauteur (`haut`).
+- **Les caisses d'une pluie tombent loin les unes des autres** : leur milieu ne montre rien ; `surCaisses` cadre la plus basse sous son parachute, serrée comme le dépôt.
+- **Le lance-flammes** : quatre hommes posés à 7 m de leur tranchée, l'objet en main (`auContact`) ; le jet de feu ne se voit pas encore (l'image montre les hommes et leurs anneaux d'objet) : à reprendre.

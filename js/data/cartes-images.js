@@ -1,2 +1,2 @@
 // Les cartes dont l'image est tournée dans le moteur (assets/cartes/<id>.png) : écrit par outils/cartes-images.mjs, ne pas retoucher à la main.
-export const IMAGES_CARTES = ['bonneEtoile', 'chauchat', 'depot', 'quatreCents', 'roulant', 'zeppelin'];
+export const IMAGES_CARTES = ['artilleursIvres', 'as', 'bonneEtoile', 'canonnier', 'chargeFolle', 'charsFous', 'chauchat', 'clairon', 'crapouillot', 'depot', 'escadrille', 'flammes', 'foireCaisses', 'ftMatin', 'grenadiers', 'heros', 'lunette', 'mine', 'moteur', 'nidMatin', 'obusDeTous', 'quatreCents', 'renforts', 'revenant', 'roulant', 'tromblon', 'ventQuiTourne', 'zeppelin'];

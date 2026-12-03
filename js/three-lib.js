@@ -5,7 +5,7 @@
 let promise = null;
 export function loadThree() {
   if (!promise) {
-    promise = import('../vendor/three.module.min.js?v=0.176.7').then(THREE => {
+    promise = import('../vendor/three.module.min.js?v=0.176.8').then(THREE => {
       THREE.ColorManagement.enabled = false;
       return THREE;
     });

@@ -1,5 +1,8 @@
 # Journal des versions
 
+## 0.176.8 — 2026-12-03
+- Édition itch : les 28 cartes du soir ont leur image, une scène tournée dans le moteur du jeu
+
 ## 0.176.7 — 2026-12-03
 - Le labo se regarde sur un téléphone : la note de chaque variante se replie et défile avec le sujet, les sujets trop larges se réduisent pour tenir dans l'écran
 

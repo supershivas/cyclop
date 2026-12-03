@@ -1,7 +1,7 @@
 {
-  "version": "0.176.7",
+  "version": "0.176.8",
   "date": "2026-12-03",
   "changes": [
-    "Le labo se regarde sur un téléphone : la note de chaque variante se replie et défile avec le sujet, les sujets trop larges se réduisent pour tenir dans l'écran"
+    "Édition itch : les 28 cartes du soir ont leur image, une scène tournée dans le moteur du jeu"
   ]
 }
