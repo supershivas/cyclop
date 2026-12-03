@@ -1,5 +1,10 @@
 # Journal des versions
 
+## 0.176.5 — 2026-12-03
+- L'ouverture d'un paquet en lumière : selon la carte la plus rare, le sachet tremble plus ou moins, crache des étincelles, puis une lumière à sa couleur sort par l'ouverture
+- Dès le légendaire, des rayons tournent dans la lumière ; le mythique ajoute un éclair
+- Le paquet brillant a des reflets holographiques colorés
+
 ## 0.176.4 — 2026-12-03
 - L'ouverture d'un paquet : la bande déchirée se recourbe et s'envole en tournoyant ; chaque carte se cabre en se posant
 - Chaque carte rare ou plus lâche un éclat à sa couleur, et le sachet luit de la couleur de la plus rare juste avant qu'elle sorte
