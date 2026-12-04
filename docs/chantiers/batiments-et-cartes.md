@@ -8,6 +8,11 @@ Trois parties : (A) les bâtiments, (B) d'autres moyens de différencier les car
 indestructibles) restent ce qu'ils sont. Ici, ce sont les **bâtiments du champ** : un nouveau système, donc un module
 à lui (garde-fou de `ROADMAP.md`).
 
+**Décisions (Jérôme, 4 déc. 2026)** : (1) **la palette n'est plus limitée hors de l'interface de base** : les
+bâtiments prennent leurs vraies couleurs (brique, tuile, ardoise, crépi) ; chaque couleur nouvelle passe encore par
+`outils/lisibilite.mjs` ; (2) on commence par **le labo des bâtiments (B0)** ; (3) **pas de corvée de plus** : le génie
+ne fortifie ni ne déblaie les maisons, les bâtiments servent de couvert, d'abri et d'observatoire tels quels.
+
 ---
 
 ## A. Les bâtiments du champ
@@ -92,8 +97,6 @@ plongeante du jeu qui en fait un spectacle.
   (la « ferme fortifiée » des particularités de la campagne, `DESIGN.md`).
 - **Marche** : les murs bloquent (`champs.js`), les portes et les brèches passent ; un village intact canalise, un
   village en ruines se traverse lentement partout.
-- **La nuit** : le génie peut **fortifier** une maison (sacs aux fenêtres : un pan troué devient meurtrière) ou
-  **déblayer** une rue ; c'est une corvée de plus à peser contre le « il y en a trop » (v0.38.3) : à décider.
 - **Le pillage des largages** : une cave ou une église peut cacher un objet (une variante des largages), pour
   donner une raison d'y aller.
 
@@ -109,15 +112,12 @@ Chaque lot se livre seul ; le labo pour le visuel, le moteur vérifié dans les 
 | **B3. Les hommes** | couvert, marche (murs, portes, brèches), caves-abris, gravats | `army.js`, `champs.js` | `armee.test`, `bataille.test` ; mesure : pertes d'une attaque sur un village contre en plaine |
 | **B4. Le sens** | observatoires, ferme fortifiée (mission), clocher au carnet et au papier de la nuit, bulle de survol (nom, solidité, comme les ponts) | `bataille.js`, `hud/` | `fumee`, `fumee-itch` |
 | **B5. Le générateur** | villages tirés dans `generateur.js` (un bourg sur une route, des fermes isolées, une église sur la hauteur) ; « ville en ruines » du carrefour de la campagne | `generateur.js`, `data/generateur.js` | 3 000 graines : jamais de bâtiment sur une tranchée, ni à moins de 20 m de l'eau |
-| **B6. Le feu, le génie la nuit** | incendies, fortifier / déblayer | `nuit.js` | à décider avec Jérôme |
+| **B6. Le feu** | incendies (pas de corvée de génie : décision du 4 déc.) | `bati.js`, `rendu/flammes.js` | rejeu du feu, `rendu-empreinte` |
 
 `VERSION` de bataille.js monte en B1 (les sauvegardes d'avant peuvent casser : exception du `CLAUDE.md`).
 
-**Point à trancher avant B0 : la palette.** La brique rouge, la tuile rouge, l'ardoise bleue n'y sont pas. Deux voies :
-(1) rester dans la palette : pierre et crépi en os `o` et brume `r`, brique et tuile en glaise `g` (une tuile se lit par
-sa forme et ses rangs, pas par son rouge), ardoise en terre `t` et boue `s`, bois en boue `b` ; (2) une exception datée
-« matériaux des bâtiments » (deux tons : brique, tuile), mesurée avec `outils/lisibilite.mjs`. La première tient
-l'identité « Boue et ciel bas » ; la seconde rend les villages plus lisibles de loin.
+**La palette** (décision du 4 déc.) : brique, tuile, ardoise et crépi dans leurs couleurs, déclarées dans `palette.js`
+(une table à part des matériaux), chacune mesurée avec `outils/lisibilite.mjs` contre la boue et les deux camps.
 
 ### A6. Que chaque bâtiment soit différent : une grammaire tirée de la graine
 
@@ -260,8 +260,8 @@ au labo (sujet « Le bord de la carte », qui existe), puis en jeu.
 
 ## Ordre proposé
 
-1. **C1–C2** au labo puis en jeu (petit, très visible, sans risque pour les règles).
-2. **B0** (le labo des bâtiments) et le choix de la palette.
+1. **B0** : le labo des bâtiments (choisi par Jérôme le 4 déc.).
+2. **C1–C2** au labo puis en jeu (petit, très visible, sans risque pour les règles).
 3. **B1 → B3** (la règle, le jeu sans effet, puis les hommes), avec **B.6** (le passé du secteur) qui réutilise les
    impacts de décor pour l'usure des bâtiments.
 4. **B4–B5**, puis les routes, les régions, le front qui continue (C5).
