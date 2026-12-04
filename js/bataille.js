@@ -139,7 +139,7 @@ export function nouvelleBataille(graine, R, opts = {}) {
     histo: [],                  // un instantané par soir : { jour, regs: [[vivants, blessés vivants, morts cumulés, moral %] par id, null s'il n'existe pas encore], blesses: [cumul nous, eux], pertes: [cumul nous, eux], tronconsNous } ; lecture seule (les courbes des fiches et du bilan, `donnees-jour.js`)
     corps: [],                  // les morts restent où ils sont tombés : [x×10, y×10, camp, jour, id]
     defunts: {},                // la fiche de chaque mort, gardée pour toujours (v0.148.0) : id → [jour, cause, indice de régiment, expérience, victimes, 4 caractéristiques, 4 de départ, peur, jambes, bras, blessure, x, y]
-    sol: Object.fromEntries(['relief', 'arbres', 'bois', 'haies', 'buissons', 'retouches', 'objets', 'tranchees', 'saison', 'batis', 'routes'].map(k => [k, k === 'saison' ? saison : S[k]]).filter(([, v]) => v !== undefined).map(([k, v]) => [k, structuredClone(v)])),   // ce qui fait le sol du secteur, copié : les retouches de l'atelier (lots 1 et 2) ne changent pas une partie en cours
+    sol: Object.fromEntries(['relief', 'arbres', 'bois', 'haies', 'buissons', 'retouches', 'objets', 'tranchees', 'saison', 'batis', 'routes', 'passe'].map(k => [k, k === 'saison' ? saison : S[k]]).filter(([, v]) => v !== undefined).map(([k, v]) => [k, structuredClone(v)])),   // ce qui fait le sol du secteur, copié : les retouches de l'atelier (lots 1 et 2) ne changent pas une partie en cours
     tranchees: !!S.tranchees,   // (les batailles d'avant la v0.4.0 n'en ont pas)
     troncons: [],               // qui tient chaque tronçon (0 nous, 1 en face)
     prises: [[0, 0]],           // tronçons pris par chaque camp, jour par jour
@@ -1210,6 +1210,7 @@ export function terrainSous(B, x, y, meta = null) {   // `meta.iSol` : l'indice 
     lignes.push(etat.troncons[t] === L.camp ? (L.camp === NOUS ? 'Tenue par nous' : 'Tenue en face') : (L.camp === NOUS ? 'Prise par en face' : 'Prise par nous'));
     if (d > -2) lignes.push('Comblée par les obus');
   } else if (t === -2) lignes.push(d > -2 ? 'Boyau comblé' : 'Boyau');
+  else if (T.vieux?.[c] && T.herbe[c] && d < 0) lignes.push(T.creux?.[c] ? 'Une tranchée abandonnée' : 'Un vieux cratère, repris par l\'herbe');      // le passé du secteur (v0.183.0)
   else if (d <= -2) lignes.push(`Cratère, ${metres(d)} de creux`);
   else if (d < 0) lignes.push('Un creux');
   else if (d > 0) lignes.push('Terre jetée');

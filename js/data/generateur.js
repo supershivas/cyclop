@@ -32,6 +32,7 @@ export const GENERATEUR = {
   // les routes des cartes tirées (v0.182.0, js/routes.js) : souvent une route pavée du nord au sud, d'un bord du terrain à l'autre ; elle passe
   // à côté des bâtiments (à `bati` m au moins de leur centre), loin des lacs (`lac` m au-delà de la rive) ; un chemin de terre la relie au bâtiment
   // le plus éloigné (s'il est à `cheminDes` m au moins), et s'arrête à `devant` m de lui
+  passe: { ancien: 0.5, resume: 'On s\'y est déjà battu : de vieux cratères, des tranchées abandonnées.' },      // le passé du secteur (v0.183.0, data/passe.js) : la part des cartes tirées qui ont déjà vu la guerre
   routes: { chance: 0.7, x: [50, 350], bati: 16, lac: 12, essais: 12, ondule: 12, cheminDes: 30, devant: 10, creux: 0.5 },      // creux : la part des chemins en contrebas (v0.182.1)
   arriere: 20,           // m : l'eau reste à 20 m au moins de la bande des tranchées (les blessés qui marchent et la relève s'arrêtent à 12 m derrière)
   essais: 24,            // tirages d'une carte avant de renoncer aux eaux et de rendre une plaine

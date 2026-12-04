@@ -204,7 +204,7 @@ Classés du moins cher (données dans `data/secteur.js` et `generateur.js`) au p
    derrière nos lignes) : une ligne droite qui coupe la carte, un remblai qui couvre.
 5. **Un canal** avec écluse et chemin de halage (droit, à berges hautes : l'inverse d'un fleuve), et **l'inondation
    tendue** (l'Yser : une plaine noyée qu'on ne traverse que sur des digues).
-6. **Le passé du secteur** : un secteur « ancien » commence déjà labouré (champ de cratères de décor tiré de la
+6. **Le passé du secteur** (fait, v0.183.0 : cratères d'avant herbus, tranchées abandonnées, arbres fauchés ; restent les barbelés rouillés et les tombes) : un secteur « ancien » commence déjà labouré (champ de cratères de décor tiré de la
    graine), avec d'anciennes tranchées abandonnées, des réseaux de barbelés rouillés, des tombes ; un secteur « neuf »
    commence vert et intact. **Le même terrain, deux histoires** : c'est la différenciation la plus forte et la moins
    chère (les impacts de décor existent déjà pour l'écran titre).

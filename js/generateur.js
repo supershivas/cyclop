@@ -110,7 +110,7 @@ function decrire(traits, S) {
   if (saison) eau.push(saison);
   const sol = S.relief.nappe < -0.6 ? 'la nappe affleure : la boue vient vite' : S.relief.bosses > 1.2 ? 'le sol est très accidenté' : 'un sol assez doux';
   const phrase = [...eau, sol].join(' ; ');
-  return phrase.charAt(0).toUpperCase() + phrase.slice(1) + '. Tirée de la graine : elle change à chaque fois.';
+  return phrase.charAt(0).toUpperCase() + phrase.slice(1) + '.' + (S.passe ? ` ${G.passe.resume}` : '') + ' Tirée de la graine : elle change à chaque fois.';
 }
 
 /* Les bâtiments d'une carte tirée (v0.180.0) : un hameau, une ferme isolée ou une église et quelques maisons, ou rien ; jamais dans l'eau ni
@@ -180,7 +180,7 @@ export function genererCarte(graine, opts = {}) {      // opts.sansEau : ni fleu
     S = {
       ...structuredClone(base), retouches: t.retouches, objets: t.objets,
     };
-    delete S.perso; delete S.batis; delete S.routes;      // (les bâtiments, les routes : seulement sur les cartes qui les placent)
+    delete S.perso; delete S.batis; delete S.routes; delete S.passe;      // (les bâtiments, les routes : seulement sur les cartes qui les placent)
     if (!validerSecteur(S).length) { traits = t.traits; break; }
   }
   const v = G.vegetation, reg = G.relief;
@@ -190,6 +190,7 @@ export function genererCarte(graine, opts = {}) {      // opts.sansEau : ni fleu
   { const u = rng(); let a = 0; for (const [id, p] of Object.entries(G.saisons)) { a += p; if (u < a) { S.saison = id; break; } } S.saison ??= 'automne'; }      // la saison, tirée en dernier : les autres tirages sont ceux d'avant
   const n = G.noms, dominant = traits.includes('cote') ? 'cote' : traits.includes('fleuve') ? 'fleuve' : traits.includes('marecage') ? 'marecage' : traits.includes('montagne') ? 'montagne' : traits.includes('lac') ? 'lac' : 'plaine';
   S.nom = `${n[dominant][Math.floor(rng() * n[dominant].length)]} ${n.lieux[Math.floor(rng() * n.lieux.length)]}`;
+  if (createRng(graine | 0).fork('passe')() < G.passe.ancien) S.passe = 'ancien';      // le passé du secteur (v0.183.0) : un tirage à part, les autres ne bougent pas
   S.resume = decrire(traits, S);
   S.profil = SECTEURS.essai.profil;
   const batis = tirerBatis(graine, S);

@@ -64,6 +64,7 @@ export const SECTEURS = {
   crete: {
     ...ESSAI,
     nom: 'La crête',
+    passe: 'ancien',      // le passé du secteur (v0.183.0, data/passe.js) : on s'y bat depuis longtemps
     resume: 'Une crête haute de 16 m court devant leurs lignes : ils la tiennent, il faut la monter. Des bosses fortes, des haies, peu de bois, un sol qui boit.',
     profil: [0.50, 0.78, 0.98, 0.84, 0.52, 0.34, 0.30, 0.26, 0.30, 0.24, 0.26, 0.22],
     relief: { bosses: 1.6, ondulation: 1.2, crete: { y: 62, hauteur: 16, largeur: 64 }, nappe: 0.8 },
@@ -113,6 +114,7 @@ export const SECTEURS = {
   saillant: {
     ...ESSAI,
     nom: 'Le saillant',
+    passe: 'ancien',
     resume: 'Notre ligne fait un saillant ; l\'ennemi vient de le prendre. Une journée pour reprendre les tranchées perdues, avant que leurs renforts n\'arrivent. Les lignes avancent en bosse vers l\'ennemi : le no man\'s land n\'y fait plus que 95 m.',
     profil: [0.50, 0.50, 0.50, 0.50, 0.52, 0.55, 0.55, 0.52, 0.50, 0.50, 0.50, 0.50],
     relief: { bosses: 0.6, ondulation: 0.7, nappe: 0 },

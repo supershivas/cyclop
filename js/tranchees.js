@@ -96,7 +96,7 @@ export function creuserTranchees(T, S, ox, oy, graine) {
       }
       // le parapet : la terre jetée du côté de l'ennemi
       const jp = L.face < 0 ? j0 - 1 : j1;
-      if (jp >= 0 && jp < H && T.diff[jp * W + i] >= 0) T.diff[jp * W + i] = parapet;
+      if (jp >= 0 && jp < H && T.diff[jp * W + i] >= 0) { T.diff[jp * W + i] = parapet; if (T.vieux) T.vieux[jp * W + i] = 0; }      // (la terre fraîche d'un parapet, même sur un vieux trou : v0.183.0)
     }
   });
   // les boyaux : de la première ligne à la dernière de chaque camp, en zigzag

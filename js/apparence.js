@@ -66,6 +66,9 @@ export function couleurCase(T, i, j, R, gel = false) {
     const n = lisse(i, j, 14, 5) * 0.75 + lisse(i, j, 5, 7) * 0.25 + (bruit(i, j, 9) - 0.5) * 0.08, seuil = VERDURE === 3 ? 0.58 : 0.4;
     if (n < seuil) return e === ETAT.SEC ? (n < seuil * 0.4 ? I.w : I.v) : I.w;
   }
+  // un trou d'avant que l'herbe a repris (le passé du secteur, v0.183.0, `T.vieux` : un obus du jour souffle l'herbe, le trou redevient de la terre) : la lèvre d'un vert mousse, le creux d'un vert sombre, le fond (un mètre et plus) de terre
+  const vieux = hb && T.vieux?.[c] && d !== 0 && e <= ETAT.HUMIDE;
+  if (vieux) return d <= -4 ? I.b : VERDURE ? (d > 0 ? I.v : I.w) : d > 0 ? I.h : I.g;      // (sans les parois sombres d'un trou frais : une cuvette douce, pas un puits ; v0.183.0)
   if (d >= 0) return TONS[e][d > 0 ? 0 : 1];
   // un trou : le creux un ton plus sombre ; plus profond, plus sombre encore (un mètre, puis deux et demi) ; et un ton
   // de plus au pied des parois (une case entourée de plus haut d'un mètre, sur trois côtés) : sans cela, un cratère

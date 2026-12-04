@@ -5,6 +5,7 @@ import { creerTerrain, hauteurQ } from './terrain.js?v=0.182.1';
 import { creuserTranchees } from './tranchees.js?v=0.182.1';
 import { terrainsDeBase } from './camp.js?v=0.182.1';
 import { poserRoutes } from './routes.js?v=0.182.1';
+import { poserPasse } from './passe.js?v=0.182.1';
 
 // → { terrain, lignes, troncons } ; `tranchees: false` : le sol seul (une bataille d'avant la v0.4.0 se relit sans tranchées)
 export function terrainDuSecteur(S, marges, graine, R, { tranchees = true } = {}) {
@@ -19,6 +20,7 @@ export function terrainDuSecteur(S, marges, graine, R, { tranchees = true } = {}
   const bases = terrainsDeBase({ largeur: S.largeur, hauteur: S.hauteur }, m), A = terrain.arbres;
   for (let k = A.length - 1; k >= 0; k--) { const x = A[k].i + 0.5, y = A[k].j + 0.5; if (bases.some(b => x >= b.x0 && x <= b.x1 && y >= b.y0 && y <= b.y1)) A.splice(k, 1); }
   poserRoutes(terrain, S.routes, m, graine);      // les routes et les chemins (v0.182.0) : avant les tranchées, qui les coupent
+  if (tranchees) poserPasse(terrain, S, m, graine, R);      // le passé du secteur (v0.183.0) : les cratères d'avant, les tranchées abandonnées ; les tranchées du jour les recoupent
   const { lignes, troncons } = tranchees ? creuserTranchees(terrain, S, m.x, m.y, graine) : { lignes: [], troncons: [] };
   return { terrain, lignes, troncons };
 }
