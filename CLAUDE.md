@@ -38,11 +38,11 @@ immersion ; ton : la danse macabre. L'intention est dans `DESIGN.md`.
 - **Steam** : pas prévu, sauf grosse surprise (Jérôme, 24 nov.) ; la section 22 reste une porte ouverte. Manette : seulement le menu (`gamepad.js`).
 - **Interface** (Jérôme, v0.127.1) : on visualise (barres, tuiles, icônes), pas de bloc de texte ; aucun bouton nu ; un id est unique ; détail dans `docs/design-system.md`.
 - **Langue** : français seulement ; l'anglais est prévu (`ROADMAP.md`, lots 0 et 6). **Son** (v0.75.0) : synthétisé en Web Audio (repli) et bruitages CC0 en mp3 (`assets/sons/`, v0.99.6), `js/audio.js`, détail dans `docs/domaines/interface.md`.
-- Jeu : pas de sous-titre (section 3 des conventions).
+- Pas de sous-titre (conventions, section 3).
 
 ### Palette « Boue et ciel bas » (js/palette.js, variables --jeu-*)
 
-Choisie par Jérôme (v0.1.0). Lettres : `t s b g h e r o` (terre, boue, glaise, herbe morte, eau, brume, os), `n` bleu horizon (nous), `x` vert kaki clair (en face), `v w` (herbe qui reprend). **Aucune autre couleur dans le jeu**, hors les exceptions listées (alertes de l'interface, feuilles d'automne et de printemps, verts d'été par essence d'arbre (v0.138.0), le feu (v0.139.0), le sang (v0.140.2), raretés des objets parachutés (v0.161.0 ; en jeu en v0.162.0), ciels (v0.135.1), fuselage sombre des avions, fondus continus, fond des dialogues, voile de nuit). Valeurs, rôles, exceptions datées et mesures de lisibilité : `docs/domaines/rendu.md`, « Palette ». Toute couleur nouvelle se vérifie avec `outils/lisibilite.mjs`.
+Choisie par Jérôme (v0.1.0). Lettres : `t s b g h e r o` (terre, boue, glaise, herbe morte, eau, brume, os), `n` bleu horizon (nous), `x` vert kaki clair (en face), `v w` (herbe qui reprend). **Aucune autre couleur dans le jeu**, hors les exceptions listées (alertes de l'interface, feuilles d'automne et de printemps, verts d'été par essence d'arbre (v0.138.0), le feu (v0.139.0), le sang (v0.140.2), raretés des objets parachutés (v0.161.0), reflets du brillant (v0.176.14), ciels (v0.135.1), fuselage sombre des avions, fondus continus, fond des dialogues, voile de nuit). Valeurs, rôles, exceptions datées et mesures de lisibilité : `docs/domaines/rendu.md`, « Palette ». Toute couleur nouvelle se vérifie avec `outils/lisibilite.mjs`.
 
 ### Échelle
 

@@ -1,5 +1,9 @@
 # Journal des versions
 
+## 0.176.14 — 2026-12-04
+- Plus aucun marron sur les cartes du soir et leurs paquets : les cartes et le paquet commun sont en os
+- Le paquet brillant est bleu, avec des reflets turquoise et bleu ciel ; les titres irisés se lisent sur l'os
+
 ## 0.176.13 — 2026-12-04
 - La lumière d'un paquet qu'on ouvre prend la couleur du sachet : blanche pour le mat, bleue pour le brillant, rose et rouge mythique pour le rose
 

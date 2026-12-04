@@ -44,6 +44,8 @@ export const RARETES_COULEURS = {
 };
 // La brillance du mythique : la flèche, l'anneau et le liseré vont du rouge au rose et reviennent, et un éclat d'os les traverse (labo-largages.js, `briller`)
 export const RARETES_BRILLANCE = { relique: ['#f25a4a', '#f070b0'] };
+// Les reflets du paquet brillant (Jérôme, 4 déc. : « les reflets du booster bleu sont turquoises et sky blue ») : une exception de la palette, sur ce paquet seulement
+export const REFLETS_BRILLANT = { turquoise: '#40d0c8', ciel: '#87ceeb' };
 
 // L'ordre des couleurs dans les textures d'indices (le shader lit la palette
 // dans une texture de 12 × 1) : ne jamais le changer sans refaire les textures.

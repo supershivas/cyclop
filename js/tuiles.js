@@ -3,9 +3,9 @@
    apparence.js). Lues par l'outil de lisibilité (lisibilite.config.mjs) et
    par le labo : ce qu'on y mesure est ce que le jeu affiche. Une tuile est une
    matrice de lettres de la palette (modules/sprites.js). */
-import { ORDRE } from './palette.js?v=0.176.13';
-import { creerTerrain, impact, ETAT } from './terrain.js?v=0.176.13';
-import { couleurCase } from './apparence.js?v=0.176.13';
+import { ORDRE } from './palette.js?v=0.176.14';
+import { creerTerrain, impact, ETAT } from './terrain.js?v=0.176.14';
+import { couleurCase } from './apparence.js?v=0.176.14';
 
 export { ETAT };
 export const COTE = 9;

@@ -4,10 +4,10 @@
 // s'expliquent au survol (la bulle et la place de son image : le glossaire du document).
 // Trois façons de dessiner le paquet, trois ouvertures, trois façons de dessiner la carte. Couleurs : la palette du jeu, plus celles des raretés
 // (l'exception des objets parachutés, RARETES_COULEURS) et la brillance du mythique. `prefers-reduced-motion` : tout est posé d'un coup.
-import { PALETTE as P, RARETES_COULEURS as RC, RARETES_BRILLANCE } from './palette.js?v=0.176.13';
-import { RARETES } from './data/largages.js?v=0.176.13';
-import { IMAGES_CARTES } from './data/cartes-images.js?v=0.176.13';
-import { CARTES as CARTES_JEU, FAMILLES_CARTES, GLOSSAIRE_CARTES, ORDRE_RARETES_CARTES, RARETES_CARTES } from './data/cartes.js?v=0.176.13';
+import { PALETTE as P, RARETES_COULEURS as RC, RARETES_BRILLANCE, REFLETS_BRILLANT as RB } from './palette.js?v=0.176.14';
+import { RARETES } from './data/largages.js?v=0.176.14';
+import { IMAGES_CARTES } from './data/cartes-images.js?v=0.176.14';
+import { CARTES as CARTES_JEU, FAMILLES_CARTES, GLOSSAIRE_CARTES, ORDRE_RARETES_CARTES, RARETES_CARTES } from './data/cartes.js?v=0.176.14';
 
 const reduit = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 const el = (tag, cls = '', ...kids) => { const e = document.createElement(tag); if (cls) e.className = cls; e.append(...kids.flat().filter(k => k != null)); return e; };
@@ -83,12 +83,13 @@ export function inclinable(e, max = 16, { balance = 0 } = {}) {
 }
 const rgba = (hex, a) => { const n = parseInt(hex.slice(1), 16); return `rgba(${(n >> 16) & 255},${(n >> 8) & 255},${n & 255},${a})`; };
 // L'irisation : les couleurs des raretés (l'exception des objets parachutés) en bandes obliques, qui glissent avec le curseur
+const FONCE = c => `color-mix(in srgb,${c} 62%,black)`;      // une couleur de rareté foncée, lisible sur l'os
 const IRIS = a => `linear-gradient(125deg,${['rare', 'epique', 'relique', 'legendaire', 'peuCommun', 'rare', 'epique'].map(k => rgba(RC[k], a)).join(',')}) var(--mx,20%) var(--my,20%)/400% 400%`;
 
 // ─── Le style (une feuille pour tout le sujet) ─────────────────────────────────────────────────────
 const [M0, M1] = RARETES_BRILLANCE.relique;
 // la lumière d'un sachet qu'on ouvre : ses tons (le premier fait la source, les rais tirent parmi tous)
-const LUMIERE_PAQUET = { commun: [P.o], brillant: [RC.rare, RC.rare, P.o], rose: [M1, M0, M1, P.o] };
+const LUMIERE_PAQUET = { commun: [P.o], brillant: [RC.rare, RB.ciel, RB.turquoise, P.o], rose: [M1, M0, M1, P.o] };
 // Le booster : brillant (des bandes de reflet aux tons de la palette, un éclat d'os qui suit le curseur), dentelé en haut et en bas, la bande du haut se déchire.
 // Le foil du mythique : des bandes rouge et rose (la brillance du mythique, RARETES_BRILLANCE) et des paillettes d'os, qui glissent avec le curseur.
 const W_BO = 184, H_BO = 312, H_HAUT = 34, H_CARTE = 248;
@@ -117,24 +118,24 @@ const CSS_BOOSTER = `
 .bo-corps>.cs-reflet{mix-blend-mode:normal;background:radial-gradient(circle at var(--mx,50%) var(--my,50%),${rgba(P.o, .2)},transparent 55%);transform:translateZ(2px)}      /* (devant la face et les textes : à plat avec elle, l'ordre 3D le cachait par endroits) */
 .bo-corps>.bo-pointilles{transform:translateZ(0.5px)}
 .bo-coussin{position:absolute;inset:0;pointer-events:none;z-index:1;
-  background:radial-gradient(ellipse 75% 50% at 50% 46%,${rgba(P.o, .1)},transparent 70%),linear-gradient(90deg,${rgba(P.t, .45)},transparent 9%,transparent 91%,${rgba(P.t, .45)})}
+  background:radial-gradient(ellipse 75% 50% at 50% 46%,${rgba(P.o, .1)},transparent 70%),linear-gradient(90deg,rgba(0,0,0,.3),transparent 9%,transparent 91%,rgba(0,0,0,.3))}
 .bo-metal{background:repeating-linear-gradient(90deg,${rgba(P.o, .05)} 0 1px,transparent 1px 3px),
-  linear-gradient(160deg,color-mix(in srgb,var(--fam) 32%,${P.t}) 0%,color-mix(in srgb,var(--fam) 58%,${P.t}) 18%,var(--fam) 29%,color-mix(in srgb,var(--fam) 70%,${P.o}) 32%,
-  color-mix(in srgb,var(--fam) 55%,${P.t}) 40%,color-mix(in srgb,var(--fam) 30%,${P.t}) 58%,color-mix(in srgb,var(--fam) 65%,${P.t}) 76%,var(--fam) 86%,color-mix(in srgb,var(--fam) 35%,${P.t}) 100%)}      /* (Jérôme, 3 déc. : « le bleu est terne » ; le dégradé passait par la boue : la couleur de la famille, éclaircie d'os et foncée de terre, rien d'autre) */
+  linear-gradient(160deg,color-mix(in srgb,var(--fam) 45%,black) 0%,color-mix(in srgb,var(--fam) 70%,black) 18%,var(--fam) 29%,color-mix(in srgb,var(--fam) 70%,${P.o}) 32%,
+  color-mix(in srgb,var(--fam) 66%,black) 40%,color-mix(in srgb,var(--fam) 42%,black) 58%,color-mix(in srgb,var(--fam) 76%,black) 76%,var(--fam) 86%,color-mix(in srgb,var(--fam) 48%,black) 100%)}      /* (Jérôme, 4 déc. : plus aucun marron : la couleur du paquet foncée de noir, plus de terre) */      /* (Jérôme, 3 déc. : « le bleu est terne » ; le dégradé passait par la boue : la couleur de la famille, éclaircie d'os et foncée de terre, rien d'autre) */
 .bo-metal::after{content:"";position:absolute;inset:0;pointer-events:none;
   background:linear-gradient(115deg,transparent 30%,${rgba(P.o, .4)} 44%,transparent 52%,${rgba(P.o, .16)} 60%,transparent 68%);
   background-size:260% 100%;background-position:var(--mx,30%) 0;animation:bo-lustre 5s ease-in-out infinite alternate}
 /* le brillant : des reflets holographiques (Jérôme, 3 déc. : « des reflets plus colorés ») ; deux bandes irisées qui glissent à des vitesses différentes, aux couleurs des raretés */
 .bo-brillant .bo-metal::after{background:
-  linear-gradient(115deg,transparent 22%,${rgba(RC.epique, .45)} 32%,${rgba(P.o, .5)} 40%,${rgba(RC.rare, .45)} 46%,${rgba(RC.peuCommun, .4)} 53%,${rgba(RC.relique, .35)} 60%,transparent 70%) 0 0/260% 100%,
-  linear-gradient(70deg,transparent 35%,${rgba(RC.peuCommun, .28)} 45%,${rgba(RC.epique, .3)} 52%,${rgba(RC.legendaire, .22)} 58%,transparent 66%) 0 0/320% 100%;
+  linear-gradient(115deg,transparent 22%,${rgba(RB.turquoise, .5)} 32%,${rgba(P.o, .5)} 40%,${rgba(RB.ciel, .55)} 47%,${rgba(RB.turquoise, .4)} 56%,transparent 68%) 0 0/260% 100%,
+  linear-gradient(70deg,transparent 35%,${rgba(RB.ciel, .32)} 45%,${rgba(RB.turquoise, .3)} 53%,transparent 64%) 0 0/320% 100%;      /* (Jérôme, 4 déc. : turquoise et bleu ciel) */
   animation:bo-holo 5s ease-in-out infinite alternate}
 @keyframes bo-holo{from{background-position:0% 0,100% 0}to{background-position:100% 0,0% 0}}
 @keyframes bo-lustre{from{background-position:0% 0}to{background-position:100% 0}}
 .bo-haut{position:absolute;inset:0;z-index:3;transform-origin:100% ${H_HAUT}px}
 .bo-hautf::before,.bo-face::before{content:"";position:absolute;left:0;right:0;height:15px;z-index:2;
-  background:repeating-linear-gradient(90deg,${rgba(P.t, .3)} 0 1px,transparent 1px 3px),linear-gradient(${rgba(P.o, .1)},${rgba(P.t, .15)})}
-.bo-hautf::after,.bo-face>.bo-soudure{content:"";position:absolute;left:0;right:0;height:1px;background:${rgba(P.o, .25)};box-shadow:0 1px 0 ${rgba(P.t, .5)};z-index:2}
+  background:repeating-linear-gradient(90deg,rgba(0,0,0,.22) 0 1px,transparent 1px 3px),linear-gradient(${rgba(P.o, .1)},rgba(0,0,0,.1))}
+.bo-hautf::after,.bo-face>.bo-soudure{content:"";position:absolute;left:0;right:0;height:1px;background:${rgba(P.o, .25)};box-shadow:0 1px 0 rgba(0,0,0,.35);z-index:2}
 .bo-hautf::before{top:0}.bo-face::before{bottom:0}.bo-hautf::after{top:15px}.bo-face>.bo-soudure{bottom:15px}
 .bo-hautf{position:absolute;inset:0;overflow:hidden}
 .bo-face{position:absolute;inset:0;overflow:hidden}
@@ -147,20 +148,21 @@ const CSS_BOOSTER = `
 .bo-txt{pointer-events:none}
 .bo-txt>.bo-ext{position:relative;color:var(--flanc)}
 .bo-txt>.bo-encre{position:absolute;inset:0}
-.bo-set>.bo-ext{text-shadow:calc(var(--sx,0) * 0.25px) calc(var(--sy,0) * 0.25px) 0 color-mix(in srgb,var(--flanc) 98%,${P.t}),calc(var(--sx,0) * 0.5px) calc(var(--sy,0) * 0.5px) 0 color-mix(in srgb,var(--flanc) 97%,${P.t}),calc(var(--sx,0) * 0.75px) calc(var(--sy,0) * 0.75px) 0 color-mix(in srgb,var(--flanc) 95%,${P.t}),calc(var(--sx,0) * 1px) calc(var(--sy,0) * 1px) 0 color-mix(in srgb,var(--flanc) 94%,${P.t}),calc(var(--sx,0) * 1.25px) calc(var(--sy,0) * 1.25px) 0 color-mix(in srgb,var(--flanc) 92%,${P.t}),calc(var(--sx,0) * 1.5px) calc(var(--sy,0) * 1.5px) 0 color-mix(in srgb,var(--flanc) 91%,${P.t}),calc(var(--sx,0) * 1.75px) calc(var(--sy,0) * 1.75px) 0 color-mix(in srgb,var(--flanc) 89%,${P.t}),calc(var(--sx,0) * 2px) calc(var(--sy,0) * 2px) 0 color-mix(in srgb,var(--flanc) 88%,${P.t}),calc(var(--sx,0) * 2.25px) calc(var(--sy,0) * 2.25px) 0 color-mix(in srgb,var(--flanc) 86%,${P.t}),calc(var(--sx,0) * 2.5px) calc(var(--sy,0) * 2.5px) 0 color-mix(in srgb,var(--flanc) 85%,${P.t}),calc(var(--sx,0) * 2.75px) calc(var(--sy,0) * 2.75px) 0 color-mix(in srgb,var(--flanc) 83%,${P.t}),calc(var(--sx,0) * 3px) calc(var(--sy,0) * 3px) 0 color-mix(in srgb,var(--flanc) 82%,${P.t}),calc(var(--sx,0) * 3.25px) calc(var(--sy,0) * 3.25px) 0 color-mix(in srgb,var(--flanc) 80%,${P.t}),calc(var(--sx,0) * 3.5px) calc(var(--sy,0) * 3.5px) 0 color-mix(in srgb,var(--flanc) 79%,${P.t}),calc(var(--sx,0) * 3.75px) calc(var(--sy,0) * 3.75px) 0 color-mix(in srgb,var(--flanc) 77%,${P.t}),calc(var(--sx,0) * 4px) calc(var(--sy,0) * 4px) 0 color-mix(in srgb,var(--flanc) 76%,${P.t}),calc(var(--sx,0) * 4.25px) calc(var(--sy,0) * 4.25px) 0 color-mix(in srgb,var(--flanc) 74%,${P.t}),calc(var(--sx,0) * 4.5px) calc(var(--sy,0) * 4.5px) 0 color-mix(in srgb,var(--flanc) 72%,${P.t}),calc(var(--sx,0) * 4.75px) calc(var(--sy,0) * 4.75px) 0 color-mix(in srgb,var(--flanc) 71%,${P.t}),calc(var(--sx,0) * 5px) calc(var(--sy,0) * 5px) 0 color-mix(in srgb,var(--flanc) 69%,${P.t}),calc(var(--sx,0) * 5.25px) calc(var(--sy,0) * 5.25px) 0 color-mix(in srgb,var(--flanc) 68%,${P.t}),calc(var(--sx,0) * 5.5px) calc(var(--sy,0) * 5.5px) 0 color-mix(in srgb,var(--flanc) 66%,${P.t}),calc(var(--sx,0) * 5.75px) calc(var(--sy,0) * 5.75px) 0 color-mix(in srgb,var(--flanc) 65%,${P.t}),calc(var(--sx,0) * 6px) calc(var(--sy,0) * 6px) 0 color-mix(in srgb,var(--flanc) 63%,${P.t}),calc(var(--sx,0) * 6.25px) calc(var(--sy,0) * 6.25px) 0 color-mix(in srgb,var(--flanc) 62%,${P.t}),calc(var(--sx,0) * 6.5px) calc(var(--sy,0) * 6.5px) 0 color-mix(in srgb,var(--flanc) 60%,${P.t}),calc(var(--sx,0) * 6.75px) calc(var(--sy,0) * 6.75px) 0 color-mix(in srgb,var(--flanc) 59%,${P.t}),calc(var(--sx,0) * 7px) calc(var(--sy,0) * 7px) 0 color-mix(in srgb,var(--flanc) 57%,${P.t}),calc(var(--sx,0) * 7.25px) calc(var(--sy,0) * 7.25px) 0 color-mix(in srgb,var(--flanc) 56%,${P.t}),calc(var(--sx,0) * 7.5px) calc(var(--sy,0) * 7.5px) 0 color-mix(in srgb,var(--flanc) 54%,${P.t}),calc(var(--sx,0) * 7.75px) calc(var(--sy,0) * 7.75px) 0 color-mix(in srgb,var(--flanc) 53%,${P.t}),calc(var(--sx,0) * 8px) calc(var(--sy,0) * 8px) 0 color-mix(in srgb,var(--flanc) 51%,${P.t}),calc(var(--sx,0) * 8.25px) calc(var(--sy,0) * 8.25px) 0 color-mix(in srgb,var(--flanc) 50%,${P.t}),calc(var(--sx,0) * 8.5px) calc(var(--sy,0) * 8.5px) 0 color-mix(in srgb,var(--flanc) 48%,${P.t}),calc(var(--sx,0) * 8.75px) calc(var(--sy,0) * 8.75px) 0 color-mix(in srgb,var(--flanc) 47%,${P.t}),calc(var(--sx,0) * 9px) calc(var(--sy,0) * 9px) 0 color-mix(in srgb,var(--flanc) 45%,${P.t}),calc(var(--sx,0) * 10px + 1px) calc(var(--sy,0) * 10px + 2px) 3px ${rgba(P.t, .55)}}
-.bo-jeu>.bo-ext{text-shadow:calc(var(--sx,0) * 0.25px) calc(var(--sy,0) * 0.25px) 0 color-mix(in srgb,var(--flanc) 95%,${P.t}),calc(var(--sx,0) * 0.5px) calc(var(--sy,0) * 0.5px) 0 color-mix(in srgb,var(--flanc) 91%,${P.t}),calc(var(--sx,0) * 0.75px) calc(var(--sy,0) * 0.75px) 0 color-mix(in srgb,var(--flanc) 86%,${P.t}),calc(var(--sx,0) * 1px) calc(var(--sy,0) * 1px) 0 color-mix(in srgb,var(--flanc) 82%,${P.t}),calc(var(--sx,0) * 1.25px) calc(var(--sy,0) * 1.25px) 0 color-mix(in srgb,var(--flanc) 77%,${P.t}),calc(var(--sx,0) * 1.5px) calc(var(--sy,0) * 1.5px) 0 color-mix(in srgb,var(--flanc) 72%,${P.t}),calc(var(--sx,0) * 1.75px) calc(var(--sy,0) * 1.75px) 0 color-mix(in srgb,var(--flanc) 68%,${P.t}),calc(var(--sx,0) * 2px) calc(var(--sy,0) * 2px) 0 color-mix(in srgb,var(--flanc) 63%,${P.t}),calc(var(--sx,0) * 2.25px) calc(var(--sy,0) * 2.25px) 0 color-mix(in srgb,var(--flanc) 59%,${P.t}),calc(var(--sx,0) * 2.5px) calc(var(--sy,0) * 2.5px) 0 color-mix(in srgb,var(--flanc) 54%,${P.t}),calc(var(--sx,0) * 2.75px) calc(var(--sy,0) * 2.75px) 0 color-mix(in srgb,var(--flanc) 50%,${P.t}),calc(var(--sx,0) * 3px) calc(var(--sy,0) * 3px) 0 color-mix(in srgb,var(--flanc) 45%,${P.t}),calc(var(--sx,0) * 4px + 1px) calc(var(--sy,0) * 4px + 2px) 3px ${rgba(P.t, .55)}}
+.bo-set>.bo-ext{text-shadow:calc(var(--sx,0) * 0.25px) calc(var(--sy,0) * 0.25px) 0 color-mix(in srgb,var(--flanc) 98%,black),calc(var(--sx,0) * 0.5px) calc(var(--sy,0) * 0.5px) 0 color-mix(in srgb,var(--flanc) 97%,black),calc(var(--sx,0) * 0.75px) calc(var(--sy,0) * 0.75px) 0 color-mix(in srgb,var(--flanc) 95%,black),calc(var(--sx,0) * 1px) calc(var(--sy,0) * 1px) 0 color-mix(in srgb,var(--flanc) 94%,black),calc(var(--sx,0) * 1.25px) calc(var(--sy,0) * 1.25px) 0 color-mix(in srgb,var(--flanc) 92%,black),calc(var(--sx,0) * 1.5px) calc(var(--sy,0) * 1.5px) 0 color-mix(in srgb,var(--flanc) 91%,black),calc(var(--sx,0) * 1.75px) calc(var(--sy,0) * 1.75px) 0 color-mix(in srgb,var(--flanc) 89%,black),calc(var(--sx,0) * 2px) calc(var(--sy,0) * 2px) 0 color-mix(in srgb,var(--flanc) 88%,black),calc(var(--sx,0) * 2.25px) calc(var(--sy,0) * 2.25px) 0 color-mix(in srgb,var(--flanc) 86%,black),calc(var(--sx,0) * 2.5px) calc(var(--sy,0) * 2.5px) 0 color-mix(in srgb,var(--flanc) 85%,black),calc(var(--sx,0) * 2.75px) calc(var(--sy,0) * 2.75px) 0 color-mix(in srgb,var(--flanc) 83%,black),calc(var(--sx,0) * 3px) calc(var(--sy,0) * 3px) 0 color-mix(in srgb,var(--flanc) 82%,black),calc(var(--sx,0) * 3.25px) calc(var(--sy,0) * 3.25px) 0 color-mix(in srgb,var(--flanc) 80%,black),calc(var(--sx,0) * 3.5px) calc(var(--sy,0) * 3.5px) 0 color-mix(in srgb,var(--flanc) 79%,black),calc(var(--sx,0) * 3.75px) calc(var(--sy,0) * 3.75px) 0 color-mix(in srgb,var(--flanc) 77%,black),calc(var(--sx,0) * 4px) calc(var(--sy,0) * 4px) 0 color-mix(in srgb,var(--flanc) 76%,black),calc(var(--sx,0) * 4.25px) calc(var(--sy,0) * 4.25px) 0 color-mix(in srgb,var(--flanc) 74%,black),calc(var(--sx,0) * 4.5px) calc(var(--sy,0) * 4.5px) 0 color-mix(in srgb,var(--flanc) 72%,black),calc(var(--sx,0) * 4.75px) calc(var(--sy,0) * 4.75px) 0 color-mix(in srgb,var(--flanc) 71%,black),calc(var(--sx,0) * 5px) calc(var(--sy,0) * 5px) 0 color-mix(in srgb,var(--flanc) 69%,black),calc(var(--sx,0) * 5.25px) calc(var(--sy,0) * 5.25px) 0 color-mix(in srgb,var(--flanc) 68%,black),calc(var(--sx,0) * 5.5px) calc(var(--sy,0) * 5.5px) 0 color-mix(in srgb,var(--flanc) 66%,black),calc(var(--sx,0) * 5.75px) calc(var(--sy,0) * 5.75px) 0 color-mix(in srgb,var(--flanc) 65%,black),calc(var(--sx,0) * 6px) calc(var(--sy,0) * 6px) 0 color-mix(in srgb,var(--flanc) 63%,black),calc(var(--sx,0) * 6.25px) calc(var(--sy,0) * 6.25px) 0 color-mix(in srgb,var(--flanc) 62%,black),calc(var(--sx,0) * 6.5px) calc(var(--sy,0) * 6.5px) 0 color-mix(in srgb,var(--flanc) 60%,black),calc(var(--sx,0) * 6.75px) calc(var(--sy,0) * 6.75px) 0 color-mix(in srgb,var(--flanc) 59%,black),calc(var(--sx,0) * 7px) calc(var(--sy,0) * 7px) 0 color-mix(in srgb,var(--flanc) 57%,black),calc(var(--sx,0) * 7.25px) calc(var(--sy,0) * 7.25px) 0 color-mix(in srgb,var(--flanc) 56%,black),calc(var(--sx,0) * 7.5px) calc(var(--sy,0) * 7.5px) 0 color-mix(in srgb,var(--flanc) 54%,black),calc(var(--sx,0) * 7.75px) calc(var(--sy,0) * 7.75px) 0 color-mix(in srgb,var(--flanc) 53%,black),calc(var(--sx,0) * 8px) calc(var(--sy,0) * 8px) 0 color-mix(in srgb,var(--flanc) 51%,black),calc(var(--sx,0) * 8.25px) calc(var(--sy,0) * 8.25px) 0 color-mix(in srgb,var(--flanc) 50%,black),calc(var(--sx,0) * 8.5px) calc(var(--sy,0) * 8.5px) 0 color-mix(in srgb,var(--flanc) 48%,black),calc(var(--sx,0) * 8.75px) calc(var(--sy,0) * 8.75px) 0 color-mix(in srgb,var(--flanc) 47%,black),calc(var(--sx,0) * 9px) calc(var(--sy,0) * 9px) 0 color-mix(in srgb,var(--flanc) 45%,black),calc(var(--sx,0) * 10px + 1px) calc(var(--sy,0) * 10px + 2px) 3px ${rgba(P.t, .55)}}
+.bo-jeu>.bo-ext{text-shadow:calc(var(--sx,0) * 0.25px) calc(var(--sy,0) * 0.25px) 0 color-mix(in srgb,var(--flanc) 95%,black),calc(var(--sx,0) * 0.5px) calc(var(--sy,0) * 0.5px) 0 color-mix(in srgb,var(--flanc) 91%,black),calc(var(--sx,0) * 0.75px) calc(var(--sy,0) * 0.75px) 0 color-mix(in srgb,var(--flanc) 86%,black),calc(var(--sx,0) * 1px) calc(var(--sy,0) * 1px) 0 color-mix(in srgb,var(--flanc) 82%,black),calc(var(--sx,0) * 1.25px) calc(var(--sy,0) * 1.25px) 0 color-mix(in srgb,var(--flanc) 77%,black),calc(var(--sx,0) * 1.5px) calc(var(--sy,0) * 1.5px) 0 color-mix(in srgb,var(--flanc) 72%,black),calc(var(--sx,0) * 1.75px) calc(var(--sy,0) * 1.75px) 0 color-mix(in srgb,var(--flanc) 68%,black),calc(var(--sx,0) * 2px) calc(var(--sy,0) * 2px) 0 color-mix(in srgb,var(--flanc) 63%,black),calc(var(--sx,0) * 2.25px) calc(var(--sy,0) * 2.25px) 0 color-mix(in srgb,var(--flanc) 59%,black),calc(var(--sx,0) * 2.5px) calc(var(--sy,0) * 2.5px) 0 color-mix(in srgb,var(--flanc) 54%,black),calc(var(--sx,0) * 2.75px) calc(var(--sy,0) * 2.75px) 0 color-mix(in srgb,var(--flanc) 50%,black),calc(var(--sx,0) * 3px) calc(var(--sy,0) * 3px) 0 color-mix(in srgb,var(--flanc) 45%,black),calc(var(--sx,0) * 4px + 1px) calc(var(--sy,0) * 4px + 2px) 3px ${rgba(P.t, .55)}}
 /* l'encre : mate sur le paquet commun, métal qui glisse sur le brillant, irisée sur le rose */
-.bo-commun .bo-encre{color:${P.o}}
+.bo-commun .bo-encre{color:${P.t}}
+.bo-commun .bo-pointilles{border-top-color:rgba(0,0,0,.3)}
 .bo-brillant .bo-encre,.bo-rose .bo-encre{color:transparent;-webkit-background-clip:text;background-clip:text;background-size:300% 100%;animation:cs-encre 5s ease-in-out infinite alternate}
-.bo-brillant .bo-encre{background-image:linear-gradient(100deg,${P.o} 10%,${P.r} 26%,${P.o} 40%,color-mix(in srgb,var(--fam) 40%,${P.o}) 52%,${P.o} 64%,${P.r} 80%,${P.o} 92%)}
+.bo-brillant .bo-encre{background-image:linear-gradient(100deg,${P.o} 10%,${RB.ciel} 26%,${P.o} 40%,${RB.turquoise} 52%,${P.o} 64%,${RB.ciel} 80%,${P.o} 92%)}
 .bo-rose .bo-encre{background-image:linear-gradient(100deg,${P.o} 5%,${RC.legendaire} 20%,${P.o} 32%,${RC.peuCommun} 42%,${RC.rare} 54%,${RC.epique} 66%,${M1} 78%,${P.o} 90%)}
-.bo-mat{background:linear-gradient(170deg,var(--fam),${P.b} 70%);}
-.bo-rosee{background:linear-gradient(160deg,${M1} 0%,color-mix(in srgb,${M0} 45%,${P.t}) 40%,${M0} 62%,color-mix(in srgb,${M1} 45%,${P.t}) 82%,${M1} 100%)}
+.bo-mat{background:linear-gradient(170deg,${P.o},color-mix(in srgb,${P.o} 78%,${P.r}) 75%)}      /* le paquet commun : de l'os (Jérôme, 4 déc.) */
+.bo-rosee{background:linear-gradient(160deg,${M1} 0%,color-mix(in srgb,${M0} 60%,black) 40%,${M0} 62%,color-mix(in srgb,${M1} 60%,black) 82%,${M1} 100%)}
 .bo-rosee .cs-foil{opacity:.5;z-index:1}
 .bo-eclat{position:absolute;z-index:6;pointer-events:none}
 .bo-cartes{position:absolute;inset:0;transform-style:preserve-3d}
 .bo-cartes .cs-carte{position:absolute;left:${(W_BO - 150) / 2}px;top:${H_HAUT + 18}px}
-.bo-dechirure{position:absolute;left:0;top:${H_HAUT - 2}px;height:3px;width:0;background:${P.t};z-index:5;pointer-events:none}
+.bo-dechirure{position:absolute;left:0;top:${H_HAUT - 2}px;height:3px;width:0;background:black;z-index:5;pointer-events:none}
 .bo-table{position:relative;height:580px;overflow:hidden}
 .bo-table>.bo{position:absolute;left:50%;top:276px;margin-left:-${W_BO / 2}px}
 .bo-place{position:absolute;left:0;top:0}
@@ -228,26 +230,26 @@ export const CSS_CARTES = `
 .cs-carte .cs-titre{font-family:'Antonio','Arial Narrow',sans-serif;font-weight:300;font-size:19px;line-height:1.05;letter-spacing:.1em;text-transform:uppercase}
 .cs-carte .cs-effet{font-size:11.5px;line-height:1.35}
 /* A · le liseré */
-.cs-image{position:relative;flex:none;height:92px;margin:7px 0;display:grid;place-items:center;background:${P.s};border:1px dashed ${P.g};border-radius:3px;overflow:hidden}
-.cs-image i{font-style:normal;font-size:44px;line-height:1;color:${P.b}}
-.cs-image span{position:absolute;left:4px;right:4px;bottom:3px;font-size:9px;line-height:1.2;color:${P.r};text-align:center}
+.cs-image{position:relative;flex:none;height:92px;margin:7px 0;display:grid;place-items:center;background:${P.r};border:1px dashed ${P.e};border-radius:3px;overflow:hidden}
+.cs-image i{font-style:normal;font-size:44px;line-height:1;color:${P.o}}
+.cs-image span{position:absolute;left:4px;right:4px;bottom:3px;font-size:9px;line-height:1.2;color:${P.t};text-align:center}
 /* A · le liseré */
 .cs-a{background:${P.o};color:${P.t};border:var(--ep) solid var(--rc);padding:9px}
 .cs-a .cs-effet{flex:1;margin-bottom:18px}
 .cs-a .cs-image,.cs-b .cs-image{height:76px}
 /* B · le tampon : une carte de boue, le tampon de la rareté (une à trois étoiles), un papier inséré */
-.cs-b{background:${P.b};color:${P.o};border:2px solid ${P.t};padding:9px;--ligne:${rgba(P.o, .09)}}
+.cs-b{background:${P.o};color:${P.t};border:2px solid var(--rc);padding:9px}
 .cs-b .cs-titre{padding-right:42px;min-height:32px}
 .cs-carte>.cs-tampon{position:absolute;right:6px;top:6px;width:38px;height:38px;border-radius:50%;border:2px solid var(--rc);color:var(--rc);display:grid;place-items:center;transform:rotate(-12deg);font-size:10px;letter-spacing:-1px}
 .cs-b .cs-image{margin-top:2px}
-.cs-b .cs-papier{background:${P.o};color:${P.t};flex:1;margin-bottom:18px;padding:6px;border-radius:2px}
+.cs-b .cs-papier{background:${rgba(P.r, .35)};color:${P.t};flex:1;margin-bottom:18px;padding:6px;border-radius:2px}
 /* C · l'étiquette : le bandeau de rareté en haut, l'image en grand */
-.cs-c{background:${P.s};color:${P.o};border:2px solid var(--rc);--ligne:${rgba(P.o, .09)}}
-.cs-c .cs-image{height:84px;margin:0;border:0;border-bottom:1px solid ${P.t};border-radius:0;background:${P.b}}
-.cs-c .cs-image i{color:${P.g}}
+.cs-c{background:${P.o};color:${P.t};border:2px solid var(--rc)}      /* le fond des cartes : de l'os (Jérôme, 4 déc. : plus aucun marron) */
+.cs-c .cs-image{height:84px;margin:0;border:0;border-bottom:1px solid rgba(0,0,0,.25);border-radius:0;background:${P.r}}
+.cs-c .cs-image i{color:${P.o}}
 .cs-c .cs-corps{padding:7px 8px;display:flex;flex-direction:column;gap:5px}
 .cs-c .cs-effet{font-size:10.5px;line-height:1.3}
-.cs-c .cs-corps,.cs-b>.cs-titre{text-shadow:0 1px 1px ${P.t},0 0 3px ${P.t}}
+.cs-c .cs-corps,.cs-b>.cs-titre{text-shadow:none}
 .t-relique .cs-corps,.t-relique>.cs-titre{text-shadow:none}
 /* les matières de chaque rareté : la texture et le foil sous le texte (.cs-tex), le reflet qui passe par-dessus (.cs-lustre) */
 .cs-carte>.cs-tex,.cs-carte>.cs-lustre,.cs-carte>.cs-reflet{position:absolute;inset:0;border-radius:inherit;pointer-events:none}
@@ -275,13 +277,13 @@ export const CSS_CARTES = `
   radial-gradient(ellipse 50% 32% at 35% 70%,${rgba(P.o, .5)},transparent 70%) 0 0/200% 200%,${IRIS(.75)};opacity:.9;animation:cs-nuages 9s ease-in-out infinite alternate}
 /* les losanges de la rareté (Jérôme, 2 déc. : le mot de la rareté n'est plus écrit) : un à cinq, dans le coin de l'image, à sa couleur ; ils se lisent sans elle */
 .cs-losanges{position:absolute;top:3px;right:5px;z-index:3;font-size:12px;line-height:1;letter-spacing:1px;color:var(--rc);font-variant-emoji:text;
-  text-shadow:0 0 2px ${P.t},0 1px 0 ${P.t},0 0 1px ${P.t}}
+  text-shadow:0 0 2px black,0 1px 0 black,0 0 1px black}
 .t-relique .cs-losanges{color:${M1}}
 /* le relief en 3D de toutes les cartes (Jérôme, 2 déc. : « un relief léger, 0,5 mm environ, en 3D, quelle que soit la rareté ») : le nom, les losanges et
    l'image sont des piles de couches, chacune un peu plus près de l'œil (translateZ) ; la carte est en 3D (preserve-3d) et ses penchants les font voir de biais. */
 .cs-carte.cs-3d,.cs-3d .cs-corps,.cs-3d .cs-image{transform-style:preserve-3d}
 .cs-3d .cs-image{overflow:visible;transform:translateZ(var(--relief))}
-.cs-image>.cs-socle{position:absolute;inset:0;border-radius:inherit;background:${P.t};transform:translateZ(calc(-1 * var(--relief)));pointer-events:none}
+.cs-image>.cs-socle{position:absolute;inset:0;border-radius:inherit;background:${P.r};transform:translateZ(calc(-1 * var(--relief)));pointer-events:none}
 /* un calque en mode de fusion aplatit la 3D (Chromium, mesuré le 2 déc. : le relief disparaît) : sur ces cartes, le foil et le reflet se posent en fondu normal */
 .cs-3d .cs-zf,.cs-3d>.cs-reflet{mix-blend-mode:normal}
 .cs-3d .cs-zf{opacity:.5}
@@ -295,9 +297,9 @@ export const CSS_CARTES = `
 /* les hautes raretés : la face irisée (les couleurs des raretés, qui glissent sans fin) */
 .t-epique .cs-rh,.t-legendaire .cs-rh,.t-relique .cs-rh{color:transparent;-webkit-background-clip:text;background-clip:text;background-size:300% 100%;animation:cs-encre 6s ease-in-out infinite alternate}
 @keyframes cs-encre{from{background-position:0% 0}to{background-position:100% 0}}
-.t-epique .cs-rh{background-image:linear-gradient(100deg,${P.o} 15%,${P.r} 30%,${P.o} 42%,${RC.rare} 50%,${RC.epique} 56%,${P.o} 68%,${P.r} 85%)}
-.t-legendaire .cs-rh{background-image:linear-gradient(100deg,${P.o} 8%,${RC.legendaire} 26%,${P.o} 40%,${RC.relique} 48%,${RC.rare} 54%,${RC.peuCommun} 60%,${RC.legendaire} 72%,${P.o} 88%)}
-.t-relique .cs-rh{background-image:linear-gradient(100deg,${P.o} 5%,${RC.legendaire} 20%,${P.o} 32%,${RC.peuCommun} 42%,${RC.rare} 54%,${RC.epique} 66%,${M1} 78%,${P.o} 90%)}
+.t-epique .cs-rh{background-image:linear-gradient(100deg,${P.t} 15%,${FONCE(RC.rare)} 30%,${P.t} 42%,${FONCE(RC.epique)} 52%,${FONCE(P.e)} 62%,${P.t} 74%,${FONCE(RC.rare)} 88%)}      /* (sur la carte d'os, des reflets foncés : Jérôme, 4 déc.) */
+.t-legendaire .cs-rh{background-image:linear-gradient(100deg,${P.t} 8%,${FONCE(RC.legendaire)} 26%,${P.t} 40%,${FONCE(RC.relique)} 48%,${FONCE(RC.rare)} 56%,${FONCE(RC.legendaire)} 70%,${P.t} 88%)}
+.t-relique .cs-rh{background-image:linear-gradient(100deg,${P.t} 5%,${FONCE(RC.legendaire)} 20%,${P.t} 32%,${FONCE(RC.rare)} 48%,${FONCE(RC.epique)} 62%,${FONCE(M0)} 78%,${P.t} 90%)}
 .cs-losanges.cs-relief>.cs-rh{background-size:200% 100%}
 /* l'image de la carte : une capture du moteur (outils/cartes-images.mjs), sinon la place vide et ce qu'elle montrera */
 .cs-image>img{z-index:0;position:absolute;inset:0;width:100%;height:100%;object-fit:cover;image-rendering:pixelated;border-radius:inherit}
@@ -394,7 +396,7 @@ function relief(cls, texte, { n = RELIEF.n, prof = PROF } = {}) {
   for (let k = 0; k < n; k++) {
     const c = el('b', k === 0 ? 'cs-r0' : k === n - 1 ? 'cs-rh' : 'cs-rc', texte);
     if (k) { c.setAttribute('aria-hidden', 'true'); c.style.transform = `translateZ(${(k / (n - 1) * prof).toFixed(2)}px)`; }
-    if (k < n - 1) c.style.color = `color-mix(in srgb, var(--rc) ${Math.round(30 + 45 * k / (n - 1))}%, ${P.t})`;      // les flancs : sombres au fond, plus clairs vers la face
+    if (k < n - 1) c.style.color = `color-mix(in srgb, var(--rc) ${Math.round(30 + 45 * k / (n - 1))}%, black)`;      // (noir, plus de terre : Jérôme, 4 déc.)      // les flancs : sombres au fond, plus clairs vers la face
     r.append(c);
   }
   return r;
@@ -416,7 +418,7 @@ export function carte(id, tier, style = 'a') {
   const C = CARTES[id], effet = C.r[tier] ?? C.r.commun, foil = FOIL.has(tier), haute = HAUTES.has(tier);
   const c = el('div', `cs-carte cs-${style} t-${tier}${tier === 'relique' ? ' is-myth' : ''} cs-3d`);
   c.style.setProperty('--relief', `${PROF.toFixed(2)}px`);
-  c.style.setProperty('--rc', RC[tier]);
+  c.style.setProperty('--rc', tier === 'commun' ? P.r : RC[tier]);      // (le commun : la brume, sur la carte d'os ; le gris os des caisses tirait sur le marron)
   c.style.setProperty('--ep', `${Math.min(4, CRANS[tier] + 1)}px`);
   const [fx, fy] = tache(id); c.style.setProperty('--fx', `${fx}%`); c.style.setProperty('--fy', `${fy}%`);
   c.setAttribute('aria-label', `${C.nom}, ${NOM_TIER(tier)}`);
@@ -573,7 +575,7 @@ export function ouverture(stage, style) {
 // ─── Le booster (Jérôme, 26 nov. : « un paquet style Pokémon, même si pas historique ; effet 3D au survol » ; puis « seulement le nom du set, et en
 // petit le nom du jeu ; trois raretés : les communs ne sont pas brillants, les moyens sont brillants, les rares sont brillants, roses, et ont toujours
 // une carte rose ») ─────────────────────────────────────────────────────────────────────────────────────────────────────────
-const COULEUR_FAMILLE = { musette: P.g, hommes: P.n, percee: P.h, caprices: P.v, main: P.o, maudites: P.r };
+const COULEUR_PAQUET = { commun: P.o, brillant: P.n, rose: RC.relique };
 export const RARETES_PAQUET = { commun: 'Paquet commun (mat)', brillant: 'Paquet brillant', rose: 'Paquet rose (toujours un mythique)' };
 // un petit hasard à graine (le labo dessine la même déchirure à chaque graine)
 export const alea = graine => { let x = graine >>> 0 || 1; return () => { x ^= x << 13; x ^= x >>> 17; x ^= x << 5; return (x >>> 0) / 4294967296; }; };
@@ -604,7 +606,7 @@ export function booster(p, { nb = true, graine = 7 } = {}) {
   const tranches = clip => Array.from({ length: n }, (_, k) => {
     const t = el('div', 'bo-tranche');
     t.style.clipPath = clip; t.style.transform = `translateZ(${(-ep + k * ep / n).toFixed(2)}px)`;
-    t.style.background = `color-mix(in srgb, var(--fam) ${Math.round(25 + 35 * k / n)}%, ${P.t})`;
+    t.style.background = `color-mix(in srgb, var(--fam) ${Math.round(45 + 35 * k / n)}%, var(--fond-tranche, black))`;
     return t;
   });
   const face = el('div', `bo-face ${fini}`, el('div', 'bo-coussin'), el('div', 'bo-soudure'));
@@ -618,8 +620,10 @@ export function booster(p, { nb = true, graine = 7 } = {}) {
   const cartes = el('div', 'bo-cartes'); cartes.style.transform = `translateZ(${(-ep / 2).toFixed(2)}px)`;      // (dans le paquet, entre le dos et la face)
   const ombre = el('div', 'bo-ombre'); ombre.style.transform = `translateZ(${(-ep - 2).toFixed(2)}px)`;
   const corps = el('div', 'bo-corps', ombre, cartes, bas, haut, el('div', 'bo-pointilles'), rar === 'commun' ? null : el('div', 'cs-reflet'));
-  corps.style.setProperty('--fam', rar === 'rose' ? RC.relique : COULEUR_FAMILLE[p.famille]);
-  corps.style.setProperty('--flanc', `color-mix(in srgb, ${rar === 'rose' ? M0 : COULEUR_FAMILLE[p.famille]} 55%, ${P.t})`);      // (le flanc des lettres : la couleur du paquet, foncée)
+  // la couleur du paquet suit sa rareté (Jérôme, 4 déc. : plus aucun marron ; « os » pour le commun, le brillant bleu, le rose mythique)
+  corps.style.setProperty('--fam', COULEUR_PAQUET[rar]);
+  if (rar === 'commun') corps.style.setProperty('--fond-tranche', P.r);
+  corps.style.setProperty('--flanc', rar === 'commun' ? P.r : `color-mix(in srgb, ${rar === 'rose' ? M0 : COULEUR_PAQUET[rar]} 55%, black)`);      // (le flanc des lettres : la couleur du paquet, foncée ; gris de brume sur l'os)
   corps._ligne = ligne; corps._ep = ep;
   inclinable(corps, 22, { balance: rar === 'commun' ? 2.5 : 5 });      // (tous se balancent un peu : l'épaisseur des lettres se voit)
   b.append(...[corps, el('span', 'cs-nom', F.nom), nb ? el('span', 'cs-nb', `${RARETES_PAQUET[rar]} · 3 à 5 cartes`) : null].filter(Boolean));
