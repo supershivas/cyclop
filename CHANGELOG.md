@@ -1,5 +1,8 @@
 # Journal des versions
 
+## 0.176.9 — 2026-12-04
+- Édition itch : un paquet du soir ne contient jamais deux fois la même carte ; une famille qui a peu de cartes débloquées fait un paquet plus petit
+
 ## 0.176.8 — 2026-12-03
 - Édition itch : les 28 cartes du soir ont leur image, une scène tournée dans le moteur du jeu
 

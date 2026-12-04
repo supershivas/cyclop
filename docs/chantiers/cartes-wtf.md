@@ -303,3 +303,7 @@ Toutes tournées dans le moteur (`node outils/cartes-images.mjs`, graine 3, une 
 - **Un avion vole à 55 m** : une caméra qui vise le sol ne montre que son ombre (l'as, l'escadrille) ; `suivre` et `surAvion` donnent la hauteur (`haut`).
 - **Les caisses d'une pluie tombent loin les unes des autres** : leur milieu ne montre rien ; `surCaisses` cadre la plus basse sous son parachute, serrée comme le dépôt.
 - **Le lance-flammes** : quatre hommes posés à 7 m de leur tranchée, l'objet en main (`auContact`) ; le jet de feu ne se voit pas encore (l'image montre les hommes et leurs anneaux d'objet) : à reprendre.
+
+## Sans doublon (Jérôme, 4 déc., v0.176.9)
+
+Un paquet tire ses cartes **sans remise** (`tirerOffre` de cartes.js) : s'il y a moins de cartes proposables que la taille tirée (3 à 5), le paquet est plus petit. Coût d'avant : en partie 1 d'une campagne (beaucoup de cartes coupées), un paquet montrait cinq fois « Le nid du matin » à cinq raretés. Le tirage change donc pour une graine donnée (les offres d'une même graine ne sont plus les mêmes qu'en v0.176.8). Test : « sans doublon » (test/cartes.test.mjs). **À trancher** : une famille qui n'a qu'une carte débloquée fait un paquet d'une seule carte (vu en partie 1, graine 5) ; on pourrait ne proposer que les familles qui en ont au moins trois.

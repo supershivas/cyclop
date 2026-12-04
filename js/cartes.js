@@ -10,9 +10,9 @@
    - `tenues` : id → rareté (la plus haute) ; `histo` : [soir, id, rareté] de chaque carte gardée ;
    - `offre` : le tirage du soir en cours { soir, paquets: [{ famille, rarete, cartes: [[id, rareté]] }], ouvert: indice | -1 }, ou null.
    - `jeu` : ce que les effets des cartes tenues retiennent d'un pas à l'autre (cartes-effets.js, qui les joue chaque jour). */
-import { CARTES, FAMILLES_CARTES, ORDRE_FAMILLES, PAQUETS, SOIR_CARTES, RARETES_CARTES, ORDRE_RARETES_CARTES as ORDRE_RARETES } from './data/cartes.js?v=0.176.8';
-import { hash2 } from './lib/rng.js?v=0.176.8';
-import { jeuDeDepart } from './cartes-effets.js?v=0.176.8';
+import { CARTES, FAMILLES_CARTES, ORDRE_FAMILLES, PAQUETS, SOIR_CARTES, RARETES_CARTES, ORDRE_RARETES_CARTES as ORDRE_RARETES } from './data/cartes.js?v=0.176.9';
+import { hash2 } from './lib/rng.js?v=0.176.9';
+import { jeuDeDepart } from './cartes-effets.js?v=0.176.9';
 
 const MYTHIQUE = 'relique', RANG = Object.fromEntries(ORDRE_RARETES.map((r, k) => [r, k]));
 const SEL = 1700;      // le sel du hachage des cartes (les largages et les caprices ont le leur)
@@ -46,10 +46,11 @@ export function tirerOffre(graine, soir, tenues = {}, exclues = null) {
   const paquets = familles.map((famille, p) => {
     const v = k => u(100 + p * 40 + k), liste = cartesProposables(famille, tenues, exclues);
     const rarete = pondere(v(0), Object.entries(PAQUETS).map(([k, P]) => [k, P.poids]));
-    const [a, b] = SOIR_CARTES.cartes, n = a + Math.floor(v(1) * (b - a + 1));
-    const cartes = [];
+    // sans remise (Jérôme, 4 déc. : « pas de doublon ») : une famille qui n'a que deux cartes proposables (la partie 1 d'une campagne) fait un paquet de deux
+    const [a, b] = SOIR_CARTES.cartes, n = Math.min(a + Math.floor(v(1) * (b - a + 1)), liste.length);
+    const cartes = [], reste = [...liste];
     for (let c = 0; c < n; c++) {
-      const C = liste[Math.floor(v(2 + c * 2) * liste.length)];
+      const C = reste.splice(Math.floor(v(2 + c * 2) * reste.length), 1)[0];
       cartes.push([C.id, rareteCaisse(v(3 + c * 2))]);
     }
     const P = PAQUETS[rarete];

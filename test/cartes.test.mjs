@@ -33,6 +33,7 @@ test('le tirage est pur (même graine, même soir : même offre) et suit les rè
       n[p.rarete]++;
       assert.ok(p.cartes.length >= 3 && p.cartes.length <= 5);
       for (const [id, r] of p.cartes) { assert.equal(CARTES[id].famille, p.famille); rar[r]++; }
+      assert.equal(new Set(p.cartes.map(([id]) => id)).size, p.cartes.length, 'aucune carte deux fois dans un paquet (Jérôme, 4 déc.)');
       if (p.rarete === 'brillant') assert.ok(p.cartes.some(([, r]) => RANG[r] >= RANG.rare));
       if (p.rarete === 'rose') assert.ok(p.cartes.some(([, r]) => r === 'relique'));
     }
@@ -40,6 +41,15 @@ test('le tirage est pur (même graine, même soir : même offre) et suit les rè
   // 6 000 paquets : environ 70 / 25 / 5 sur 100
   assert.ok(n.commun > 3900 && n.commun < 4500 && n.rose > 200 && n.rose < 420, JSON.stringify(n));
   assert.ok(!rar.peuCommun && rar.commun > rar.rare && rar.rare > rar.epique);
+});
+
+test('sans doublon : une famille réduite par la campagne fait un paquet plus petit, jamais deux fois la même carte (Jérôme, 4 déc.)', () => {
+  const famille = ORDRE_FAMILLES[0], ids = cartesProposables(famille, {}, null).map(C => C.id);
+  const exclues = Object.keys(CARTES).filter(id => CARTES[id].famille === famille && id !== ids[0] && id !== ids[1]);
+  for (let s = 1; s <= 300; s++) for (const p of tirerOffre(5, s, {}, exclues).paquets) {
+    assert.equal(new Set(p.cartes.map(([id]) => id)).size, p.cartes.length);
+    if (p.famille === famille) assert.ok(p.cartes.length <= 2 && p.cartes.length >= 1, JSON.stringify(p.cartes));
+  }
 });
 
 test('une carte en stock n\'est jamais tirée (Jérôme, 27 nov.)', () => {
