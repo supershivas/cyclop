@@ -1,5 +1,8 @@
 # Journal des versions
 
+## 0.182.0 — 2026-12-04
+- Des routes pavées bordées de platanes et des chemins de terre traversent trois cartes et la plupart des cartes tirées ; les obus en arrachent les pavés
+
 ## 0.181.1 — 2026-12-04
 - Au-delà du bord de la carte, le relief continue sans marche, et le front des secteurs voisins (tranchées, cratères) se prolonge jusqu'à l'horizon
 

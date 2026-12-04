@@ -7,16 +7,16 @@
 // Le feu (Jérôme : « il y a des incendies à ajouter ») : un obus allume parfois le bois, le chaume, le foin ; le feu gagne, ronge, fait tomber ;
 // les flammes sont celles du feu des arbres du jeu (`rendu.feu`), une par case de 2,5 m qui brûle.
 // La caméra : glisser pour tourner, Maj ou le bouton droit pour déplacer, la molette pour zoomer. Rien n'est dans le jeu, rien n'est sauvegardé.
-import { loadThree } from './three-lib.js?v=0.181.1';
-import { ZOOMS, ZOOMS_JEU } from './rendu3d.js?v=0.181.1';
-import { bouton, scene, maquette, texteSvg } from './labo-arcade.js?v=0.181.1';
-import { genererBati, abimer, user, contient, debout, sommet, bruler, allumer, foyers, enFeu, combustible, chauffer } from './bati.js?v=0.181.1';
-import { monterBati } from './rendu/bati.js?v=0.181.1';
-import { genererRoute, abimerRoute, trace, distanceRoute } from './routes.js?v=0.181.1';
-import { ROUTES } from './data/routes.js?v=0.181.1';
-import { FEU_BATI } from './data/bati.js?v=0.181.1';
-import { monterRoute } from './rendu/routes.js?v=0.181.1';
-import { hash2 } from './lib/rng.js?v=0.181.1';
+import { loadThree } from './three-lib.js?v=0.182.0';
+import { ZOOMS, ZOOMS_JEU } from './rendu3d.js?v=0.182.0';
+import { bouton, scene, maquette, texteSvg } from './labo-arcade.js?v=0.182.0';
+import { genererBati, abimer, user, contient, debout, sommet, bruler, allumer, foyers, enFeu, combustible, chauffer } from './bati.js?v=0.182.0';
+import { monterBati } from './rendu/bati.js?v=0.182.0';
+import { genererRoute, abimerRoute, trace, distanceRoute } from './routes.js?v=0.182.0';
+import { ROUTES } from './data/routes.js?v=0.182.0';
+import { FEU_BATI } from './data/bati.js?v=0.182.0';
+import { monterRoute } from './rendu/routes.js?v=0.182.0';
+import { hash2 } from './lib/rng.js?v=0.182.0';
 
 let tirage = 0, calibre = '155';                     // gardés d'un « Rejouer » à l'autre
 

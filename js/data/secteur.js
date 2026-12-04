@@ -54,7 +54,12 @@ const HAMEAU_LABOURS = [
   { s: 'ferme', x: 300, y: 150, usure: 14 },
 ];
 export const SECTEURS = {
-  essai: { ...ESSAI, batis: HAMEAU_LABOURS },
+  // les routes (v0.182.0, js/routes.js) : une route pavée du nord au sud, d'un bord du terrain à l'autre, à travers les lignes ; un chemin de terre
+  // qui en part vers la ferme. Coordonnées du secteur (les marges sont au-delà de 0 et de la largeur, de la hauteur).
+  essai: { ...ESSAI, batis: HAMEAU_LABOURS, routes: [
+    { s: 'pavee', points: [[150, -170], [138, 60], [132, 150], [146, 240], [160, 470]] },
+    { s: 'chemin', points: [[134, 152], [220, 151], [284, 153]] },
+  ] },
   // Une crête tenue par l'ennemi : il faut monter. Du relief, peu d'arbres, des haies, peu d'eau.
   crete: {
     ...ESSAI,
@@ -65,6 +70,10 @@ export const SECTEURS = {
     pluieAuMoins: 1, arbres: 60, bois: 2, haies: 9, buissons: 230,
     // une église au pied de la crête, un presbytère en ruine, une maison restée debout
     batis: [{ s: 'eglise', x: 205, y: 128, usure: 10 }, { s: 'maison', x: 245, y: 150, usure: 16 }, { s: 'maison', x: 75, y: 150, usure: 0 }],
+    routes: [      // la route monte la crête en passant devant l'église ; un chemin mène à la maison de l'ouest
+      { s: 'pavee', points: [[232, -170], [227, 40], [226, 140], [222, 300], [215, 470]] },
+      { s: 'chemin', points: [[223, 168], [150, 172], [86, 160]] },
+    ],
   },
   // Un fond de vallée : plat, la nappe affleure, la pluie noie vite les trous.
   marais: {
@@ -129,6 +138,10 @@ export const SECTEURS = {
       { s: 'maison', x: 330, y: 232, usure: 2 }, { s: 'maison', x: 352, y: 268, usure: 9, feu: true }, { s: 'maison', x: 382, y: 236, usure: 18 },
       { s: 'eglise', x: 420, y: 262, usure: 20 }, { s: 'maison', x: 462, y: 232, usure: 30 }, { s: 'ferme', x: 520, y: 252, usure: 30 },
       { s: 'maison', x: 250, y: 255, usure: 6 },
+    ],
+    routes: [      // la grand-route traverse le village du nord au sud ; un chemin le long des maisons, vers la ferme
+      { s: 'pavee', points: [[400, -170], [397, 120], [400, 250], [404, 380], [410, 670]] },
+      { s: 'chemin', points: [[402, 214], [470, 216], [540, 230]] },
     ],
     tranchees: {
       ...ESSAI.tranchees,

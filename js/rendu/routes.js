@@ -1,15 +1,16 @@
 // Le dessin des routes et des chemins (labo ; la règle : js/routes.js). Pavés posés en rangs décalés sur le sol dessiné, bordures, bornes ;
 // chemin de terre en cases, deux ornières, l'herbe au milieu. Un trou ôte les pavés, déchausse ceux du bord (de travers, soulevés : davantage
 // à chaque coup), en jette quelques-uns autour. Le rendu ne modifie jamais l'état.
-import { COULEURS_BATI as K } from '../palette.js?v=0.181.1';
-import { ROUTES, TROUS_ROUTE } from '../data/routes.js?v=0.181.1';
-import { cellules, etatCellule } from '../routes.js?v=0.181.1';
-import { hash2 } from '../lib/rng.js?v=0.181.1';
+import { COULEURS_BATI as K } from '../palette.js?v=0.182.0';
+import { ROUTES, TROUS_ROUTE } from '../data/routes.js?v=0.182.0';
+import { cellules, etatCellule } from '../routes.js?v=0.182.0';
+import { hash2 } from '../lib/rng.js?v=0.182.0';
 
 // Les boîtes d'une route : { x, y, z, w, h, d, rx, ry, c } dans le monde ; `sol(x, z)` : la hauteur du sol dessiné
-export function boitesRoute(r, sol) {
+// `garde(x, z)` (le jeu) : faux là où rien ne se pose (une tranchée, l'eau : la chaussée y est coupée)
+export function boitesRoute(r, sol, garde = null) {
   const S = ROUTES[r.sorte], c = S.cellule, out = [], cels = cellules(r);
-  const B = (x, y, z, w, h, d, col, rx = 0, ry = 0) => out.push({ x, y, z, w, h, d, c: col, rx, ry });
+  const B = (x, y, z, w, h, d, col, rx = 0, ry = 0) => { if (!garde || garde(x, z)) out.push({ x, y, z, w, h, d, c: col, rx, ry }); };
   cels.forEach((cel, k) => {
     const e = etatCellule(r, cel, k), ry = Math.atan2(cel.tx, cel.tz);
     let col, h, w = c - 0.04;

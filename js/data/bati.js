@@ -89,7 +89,7 @@ export const FEU_BATI = {
 export const BATIS_BATAILLE = {
   jeu: 16,                    // m : un bâtiment glisse de ± jeu/2 autour de sa place, selon la graine de la bataille (deux parties ne se ressemblent pas)
   degage: 5,                  // m autour des murs : ni arbre ni buisson (à 3 m, la couronne d'un arbre couvrait la façade)
-  decale: 12,                 // m : la place tombe sur une tranchée ou dans l'eau : le bâtiment glisse vers l'est, par pas de 12 m (6 essais), sinon il n'est pas posé
+  decale: 12,                 // m : la place tombe sur une tranchée, dans l'eau ou sur une route : le bâtiment glisse à l'est, à l'ouest, par pas de 12 m (9 essais, au plus près d'abord), sinon il n'est pas posé
   // les hommes sous ce qui tombe (`eboulement`) : la chance d'être touché, par sorte de pièce (le reste : `autre`) ; marge : m autour de la pièce
   eboulement: { mur: 0.6, pignon: 0.6, cheminee: 0.6, fleche: 0.8, toit: 0.45, plancher: 0.45, ferme: 0.35, lucarne: 0.3, meuble: 0, autre: 0.3, marge: 0.4 },
   // le feu touche les hommes dedans : à chaque pas du feu (0,5 s), chaque homme à moins de `portee` m d'une pièce qui brûle (à moins de `haut` m du sol)

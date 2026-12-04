@@ -2,12 +2,12 @@
 // Une carte est un secteur de `data/secteur.js` (mêmes lignes de tranchées, mêmes 400 × 300 m) dont on tire le sol : bosses et nappe, des montagnes et des chaînes, des collines et des plateaux (`retouches`, `formes.js`),
 // un fleuve en travers du no man's land avec ses ponts, un fleuve ou des lacs derrière les lignes, une côte (un grand disque d'eau d'un des quatre côtés), et ce qui pousse. Chaque tirage est contrôlé par `validerSecteur` :
 // l'eau ne touche jamais une tranchée (la même règle que l'atelier) ; sans accord après `essais` tirages, la carte n'a pas d'eau. `genererCarte(graine)` rend toujours la même carte.
-import { createRng } from './lib/rng.js?v=0.181.1';
-import { SECTEURS } from './data/secteur.js?v=0.181.1';
-import { validerSecteur } from './tranchees.js?v=0.181.1';
-import { GENERATEUR as G, ID_ALEATOIRE } from './data/generateur.js?v=0.181.1';
-import { PONTS_JEU } from './data/ponts.js?v=0.181.1';
-import { fleuveEn, VARIATION } from './eaux.js?v=0.181.1';
+import { createRng } from './lib/rng.js?v=0.182.0';
+import { SECTEURS } from './data/secteur.js?v=0.182.0';
+import { validerSecteur } from './tranchees.js?v=0.182.0';
+import { GENERATEUR as G, ID_ALEATOIRE } from './data/generateur.js?v=0.182.0';
+import { PONTS_JEU } from './data/ponts.js?v=0.182.0';
+import { fleuveEn, VARIATION } from './eaux.js?v=0.182.0';
 
 const dans = (rng, [a, b]) => a + rng() * (b - a);
 const entier = (rng, [a, b]) => Math.floor(dans(rng, [a, b + 1]));
@@ -147,6 +147,29 @@ function tirerBatis(graine, S) {
   return null;
 }
 
+/* Les routes d'une carte tirée (v0.182.0) : une route pavée du nord au sud qui longe les bâtiments, et un chemin vers le plus éloigné. */
+function tirerRoutes(graine, S, batis) {
+  const P = G.routes, rng = createRng(graine | 0).fork('routes');
+  if (rng() >= P.chance) return null;
+  const m = S.marges, lacs = S.objets.filter(o => o.o === 'lac'), ond = () => (rng() - 0.5) * 2 * P.ondule;
+  let x = null;
+  for (let essai = 0; essai < P.essais && x === null; essai++) {
+    const c = arrondi(dans(rng, P.x));
+    if (batis.some(b => Math.abs(b.x - c) < P.bati)) continue;
+    if (lacs.some(o => Math.abs(o.x - c) < o.r * (1 + VARIATION.lac + VARIATION.lacRive) + P.lac)) continue;
+    x = c;
+  }
+  if (x === null) return null;
+  const yb = batis.length ? arrondi(batis.reduce((a, b) => a + b.y, 0) / batis.length) : arrondi(S.hauteur / 2);
+  const routes = [{ s: 'pavee', points: [[arrondi(x + ond()), -m.y], [arrondi(x + ond() / 2), arrondi(S.hauteur * 0.2)], [x, yb], [arrondi(x + ond() / 2), arrondi(S.hauteur * 0.8)], [arrondi(x + ond()), S.hauteur + m.y]] }];
+  const loin = batis.reduce((a, b) => (!a || Math.abs(b.x - x) > Math.abs(a.x - x) ? b : a), null);
+  if (loin && Math.abs(loin.x - x) >= P.cheminDes) {
+    const sens = Math.sign(loin.x - x), y0 = arrondi(yb + (rng() - 0.5) * 16), xf = loin.x - sens * P.devant;
+    routes.push({ s: 'chemin', points: [[x + sens * 3, y0], [arrondi((x + xf) / 2), arrondi((y0 + loin.y) / 2 + (rng() - 0.5) * 10)], [xf, loin.y]] });
+  }
+  return routes;
+}
+
 /* La carte de cette graine : un secteur complet (sans `profil` calculé : voir `profilCarte`). */
 export function genererCarte(graine, opts = {}) {      // opts.sansEau : ni fleuve, ni lac, ni marécage (la campagne en arbre, tant que l'eau n'est pas arrivée)
   const rng = createRng(graine | 0).fork('carte'), base = SECTEURS.essai;
@@ -157,7 +180,7 @@ export function genererCarte(graine, opts = {}) {      // opts.sansEau : ni fleu
     S = {
       ...structuredClone(base), retouches: t.retouches, objets: t.objets,
     };
-    delete S.perso; delete S.batis;      // (les bâtiments : seulement sur les cartes qui les placent)
+    delete S.perso; delete S.batis; delete S.routes;      // (les bâtiments, les routes : seulement sur les cartes qui les placent)
     if (!validerSecteur(S).length) { traits = t.traits; break; }
   }
   const v = G.vegetation, reg = G.relief;
@@ -171,6 +194,8 @@ export function genererCarte(graine, opts = {}) {      // opts.sansEau : ni fleu
   S.profil = SECTEURS.essai.profil;
   const batis = tirerBatis(graine, S);
   if (batis) S.batis = batis;
+  const routes = tirerRoutes(graine, S, batis ?? []);
+  if (routes) S.routes = routes;
   S.genere = { graine: graine | 0, traits };
   return S;
 }

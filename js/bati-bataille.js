@@ -8,11 +8,11 @@
 
    Repères : le bâtiment `Bt` est posé à (`wx`, `wz`) du terrain (x, y de la bataille) ; son repère à lui a x vers l'est, z vers le sud (le y du
    terrain), y vers le haut depuis `base` (m, le plus haut du sol sous son emprise au départ). */
-import { hash2 } from './lib/rng.js?v=0.181.1';
-import { genererBati, abimer, user, sommet, bruler, chauffer, foyers, allumer, combustible, debout } from './bati.js?v=0.181.1';
-import { hauteurM } from './terrain.js?v=0.181.1';
-import { effrayer } from './army.js?v=0.181.1';
-import { BATIS_BATAILLE as BB, FEU_BATI, DEGATS_BATI, SORTES_BATI } from './data/bati.js?v=0.181.1';
+import { hash2 } from './lib/rng.js?v=0.182.0';
+import { genererBati, abimer, user, sommet, bruler, chauffer, foyers, allumer, combustible, debout } from './bati.js?v=0.182.0';
+import { hauteurM } from './terrain.js?v=0.182.0';
+import { effrayer } from './army.js?v=0.182.0';
+import { BATIS_BATAILLE as BB, FEU_BATI, DEGATS_BATI, SORTES_BATI } from './data/bati.js?v=0.182.0';
 
 /* Les bâtiments du secteur, neufs, posés sur le terrain (au départ et à la relecture : les mêmes, dans le même ordre). Les arbres et les buissons
    sous leurs murs sont ôtés (avant tout le reste : les numéros d'arbres de la sauvegarde sont ceux d'après). `places` : [{ s, x, y, usure, feu }]
@@ -23,15 +23,15 @@ export function poserBatis(T, places, marges, graine) {
     if (!SORTES_BATI[P.s]) return;
     const g = Math.floor(hash2(graine | 0, k, 661) * 1e6), b = genererBati(P.s, g), e = b.emprise;
     const cx0 = marges.x + P.x + (hash2(graine | 0, k, 662) - 0.5) * BB.jeu, cy = marges.y + P.y + (hash2(graine | 0, k, 663) - 0.5) * BB.jeu;
-    for (let essai = 0; essai < 6; essai++) {
-      const wx = cx0 + essai * BB.decale - (e.x0 + e.x1) / 2, wz = cy - (e.z0 + e.z1) / 2;
+    for (let essai = 0; essai < 9; essai++) {      // (au plus près : à droite, à gauche, puis plus loin)
+      const wx = cx0 + (essai % 2 ? 1 : -1) * Math.ceil(essai / 2) * BB.decale - (e.x0 + e.x1) / 2, wz = cy - (e.z0 + e.z1) / 2;
       const i0 = Math.floor(wx + e.x0 - 1), i1 = Math.ceil(wx + e.x1 + 1), j0 = Math.floor(wz + e.z0 - 1), j1 = Math.ceil(wz + e.z1 + 1);
       if (i0 < 0 || j0 < 0 || i1 >= T.W || j1 >= T.H) continue;
       let libre = !out.some(o => i0 < o.wx + o.b.emprise.x1 + 4 && i1 > o.wx + o.b.emprise.x0 - 4 && j0 < o.wz + o.b.emprise.z1 + 4 && j1 > o.wz + o.b.emprise.z0 - 4);
       let base = -Infinity;
       for (let j = j0; j <= j1 && libre; j++) for (let i = i0; i <= i1; i++) {
         const c = j * T.W + i;
-        if ((T.troncon && T.troncon[c] !== -1) || T.profond[c] || T.pont[c]) { libre = false; break; }
+        if ((T.troncon && T.troncon[c] !== -1) || T.profond[c] || T.pont[c] || T.route?.[c]) { libre = false; break; }      // (ni sur une route, v0.182.0)
         base = Math.max(base, hauteurM(T, c));
       }
       if (!libre) continue;

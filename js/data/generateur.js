@@ -29,6 +29,10 @@ export const GENERATEUR = {
     x: [60, 340], y: [118, 182], eau: 16, ecart: 22, essais: 10,
     usure: [0, 30], feu: 0.12,
   },
+  // les routes des cartes tirées (v0.182.0, js/routes.js) : souvent une route pavée du nord au sud, d'un bord du terrain à l'autre ; elle passe
+  // à côté des bâtiments (à `bati` m au moins de leur centre), loin des lacs (`lac` m au-delà de la rive) ; un chemin de terre la relie au bâtiment
+  // le plus éloigné (s'il est à `cheminDes` m au moins), et s'arrête à `devant` m de lui
+  routes: { chance: 0.7, x: [50, 350], bati: 16, lac: 12, essais: 12, ondule: 12, cheminDes: 30, devant: 10 },
   arriere: 20,           // m : l'eau reste à 20 m au moins de la bande des tranchées (les blessés qui marchent et la relève s'arrêtent à 12 m derrière)
   essais: 24,            // tirages d'une carte avant de renoncer aux eaux et de rendre une plaine
   // les noms : un nom commun selon ce qui domine, un lieu

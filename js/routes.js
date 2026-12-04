@@ -1,8 +1,8 @@
 /* Les routes et les chemins du champ (au labo : sujet « Les bâtiments du champ »). Logique pure : aucun DOM, aucune horloge, aucun hasard hors de
    `hash2`. Une route = un tracé (des points du monde, x et z) et sa sorte (data/routes.js) ; ses dégâts = la liste de ses trous, un par obus tombé
    sur la chaussée (rejouables : rien d'autre ne se garde). Le dessin (rendu/routes.js) lit la route et ses trous ; le cratère est celui du terrain. */
-import { hash2 } from './lib/rng.js?v=0.181.1';
-import { ROUTES, TROUS_ROUTE } from './data/routes.js?v=0.181.1';
+import { hash2 } from './lib/rng.js?v=0.182.0';
+import { ROUTES, TROUS_ROUTE, POSE_ROUTES as P } from './data/routes.js?v=0.182.0';
 
 // Un tracé qui ondule un peu entre deux bouts, tiré de la graine (un point par mètre)
 export function trace(x0, z0, x1, z1, graine, ampleur = 3) {
@@ -36,6 +36,7 @@ export function distanceRoute(r, x, z) {
 
 // Un obus éclate en (x, z) : s'il touche la chaussée (ou son bord, à un rayon près), un trou de plus. Rend le trou, ou null.
 export function abimerRoute(r, x, z, cal, n) {
+  if (!TROUS_ROUTE[cal]) return null;                  // (un calibre sans trou de route : la balle de la mitrailleuse à la main)
   const R = TROUS_ROUTE[cal] * (0.85 + 0.3 * hash2(n, r.graine, 702));
   if (distanceRoute(r, x, z) > ROUTES[r.sorte].largeur / 2 + R * TROUS_ROUTE.dechausse) return null;
   const t = { x, z, r: R, n };
@@ -65,4 +66,56 @@ export function etatCellule(r, cel, k) {
     if (d < TROUS_ROUTE.dechausse) force += 1 - (d - 1) / (TROUS_ROUTE.dechausse - 1);
   }
   return force > 0 ? { etat: 'dechausse', force: Math.min(2, force) } : null;
+}
+
+/* Les routes d'un secteur posées sur son terrain (v0.182.0) : `places` = [{ s: 'pavee' | 'chemin', points: [[x, y], …] }] en coordonnées du
+   secteur (un point peut être dans les marges, jusqu'au bord du terrain). Pose `T.routes` (les routes, en coordonnées du terrain ; leurs trous
+   viennent des obus : `impact` de terrain.js) et `T.route` (Uint8Array : 1 la chaussée d'une route pavée, 2 un chemin, 0 ailleurs) ; ôte les
+   arbres et les buissons de la chaussée et de ses abords ; plante les platanes des routes pavées. Le même terrain pour la même graine. */
+export function poserRoutes(T, places, marges, graine) {
+  T.routes = []; T.route = new Uint8Array(T.W * T.H);
+  if (!places?.length) return T.routes;
+  places.forEach((Pl, k) => {
+    if (!ROUTES[Pl.s] || !(Pl.points?.length >= 2)) return;
+    const g = Math.floor(hash2(graine | 0, k, 721) * 1e6), pts = [];
+    for (let q = 0; q + 1 < Pl.points.length; q++) {
+      const [x0, y0] = Pl.points[q], [x1, y1] = Pl.points[q + 1];
+      const t = trace(x0 + marges.x, y0 + marges.y, x1 + marges.x, y1 + marges.y, g + q, P.ondule);
+      pts.push(...(q ? t.slice(1) : t));
+    }
+    // (dans le terrain seulement : un tracé qui en sort est coupé au bord)
+    const dedans = pts.filter(([x, z]) => x >= 0 && z >= 0 && x <= T.W && z <= T.H);
+    if (dedans.length >= 2) T.routes.push(genererRoute(Pl.s, dedans, g));
+  });
+  // la chaussée, case par case ; ce qui pousse dessus s'en va
+  for (const r of T.routes) {
+    const demi = ROUTES[r.sorte].largeur / 2, code = r.sorte === 'pavee' ? 1 : 2;
+    let x0 = Infinity, x1 = -Infinity, z0 = Infinity, z1 = -Infinity;
+    for (const [x, z] of r.points) { x0 = Math.min(x0, x); x1 = Math.max(x1, x); z0 = Math.min(z0, z); z1 = Math.max(z1, z); }
+    const m = demi + P.degage + 1;
+    for (let j = Math.max(0, Math.floor(z0 - m)); j < Math.min(T.H, Math.ceil(z1 + m)); j++) for (let i = Math.max(0, Math.floor(x0 - m)); i < Math.min(T.W, Math.ceil(x1 + m)); i++) {
+      const d = distanceRoute(r, i + 0.5, j + 0.5);
+      if (d < demi && !T.profond[j * T.W + i] && T.route[j * T.W + i] !== 1) T.route[j * T.W + i] = code;      // (une route pavée passe avant un chemin)
+    }
+    for (const L of [T.arbres, T.buissons]) if (L) for (let q = L.length - 1; q >= 0; q--) if (distanceRoute(r, L[q].i + 0.5, L[q].j + 0.5) < demi + P.degage) L.splice(q, 1);
+  }
+  // les platanes des routes pavées : en rangs, des deux côtés, pas dans l'eau ni sur une autre chaussée
+  const A = P.platanes;
+  T.routes.forEach((r, k) => {
+    if (r.sorte !== 'pavee') return;
+    const ecart = ROUTES.pavee.largeur / 2 + A.ecart;
+    for (const t of r.troncons) for (let s = Math.ceil(t.s0 / A.pas) * A.pas; s < t.s0 + t.l; s += A.pas) for (const cote of [-1, 1]) {
+      const u = s - t.s0, x = t.x0 + t.tx * u - t.tz * ecart * cote, z = t.z0 + t.tz * u + t.tx * ecart * cote, i = Math.floor(x), j = Math.floor(z);
+      if (i < 0 || j < 0 || i >= T.W || j >= T.H || hash2(Math.round(s), k * 2 + (cote > 0 ? 1 : 0), 722) > A.part) continue;
+      const c = j * T.W + i;
+      if (T.profond[c] || T.route[c] || T.routes.some(o => distanceRoute(o, i + 0.5, j + 0.5) < ROUTES[o.sorte].largeur / 2 + 0.5)) continue;
+      T.arbres.push({ i, j, v: Math.floor(hash2(i, j, 723) * 4), abattu: 0, platane: 1 });
+    }
+  });
+  return T.routes;
+}
+
+// Un obus sur le terrain : un trou dans chaque route touchée (appelé par `impact` de terrain.js, en jeu comme au rejeu d'une partie relue)
+export function trouerRoutes(T, x, y, cal, n) {
+  for (const r of T.routes ?? []) abimerRoute(r, x, y, cal, n);
 }
