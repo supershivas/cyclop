@@ -2,6 +2,10 @@
 // Une entrée par version qui touche au labo, la plus récente en haut. `ref` : « sujet-Lettre » (la lettre est celle de la variante,
 // A étant l'actuelle). À chaque changement du labo : une entrée ici, avec `depuis` sur les variantes ajoutées ou changées (labo.js).
 export const JOURNAL = [
+  { version: '0.178.2', date: '2026-12-04', items: [
+    { genre: 'nouveau', texte: 'Le feu passe d\'un bâtiment à l\'autre et aux arbres des vergers ; « Mettre le feu » allume un bâtiment à la fois', ref: 'bati-D' },
+    { genre: 'corrige', texte: 'Les bâtiments figeaient Firefox : trois lots par bâtiment au lieu d\'un objet par boîte qui tombe (2 500 à 4 700 appels de dessin par image pendant un barrage, 272 maintenant)', ref: 'bati-C' },
+  ] },
   { version: '0.178.1', date: '2026-12-04', items: [
     { genre: 'nouveau', texte: 'Les incendies : un obus allume parfois le bois, le chaume, le foin ; le feu gagne, ronge et fait tomber, la pierre noircit, les gravats couvent ; « Mettre le feu »', ref: 'bati-B' },
   ] },

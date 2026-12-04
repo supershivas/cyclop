@@ -10,8 +10,8 @@
    Repères : chaque corps a le sien (x le long du faîtage, de 0 à L ; z en travers, de 0 à P ; y vers le haut depuis le sol) ; le bâtiment
    place ses corps (`ox`, `oz`, `rot` en quarts de tour : bx = ox + x cos + z sin, bz = oz − x sin + z cos, la rotation de three.js autour de y).
    Les coups (`abimer`) se donnent dans le repère du bâtiment ; le dessin (rendu/bati.js) le pose dans le monde. */
-import { hash2 } from './lib/rng.js?v=0.178.1';
-import { MATERIAUX, DEGATS_BATI, SEUILS_BATI, MEUBLES, SORTES_BATI, USURE_GRAVATS, FEU_BATI } from './data/bati.js?v=0.178.1';
+import { hash2 } from './lib/rng.js?v=0.178.2';
+import { MATERIAUX, DEGATS_BATI, SEUILS_BATI, MEUBLES, SORTES_BATI, USURE_GRAVATS, FEU_BATI } from './data/bati.js?v=0.178.2';
 
 // ─── Les tirages : une suite de nombres de la graine (hash2), jamais le hasard du navigateur ───
 function tireur(graine, sel) {
@@ -484,4 +484,28 @@ export function foyers(b) {
   for (const p of b.pieces) if (!p.tombe && p.feu >= 0) mettre(p.bx, p.by, p.bz, 1 - 0.6 * (p.brule ?? 0) ** 2);
   for (const g of b.gravats) if (g.braise > 0) mettre(g.x, 0.3, g.z, 0.4 * g.braise / FEU_BATI.braises);
   return [...m.values()];
+}
+
+/* La chaleur venue d'ailleurs : `sources` = [{ x, y, z, n }] dans le repère du bâtiment (les foyers d'un autre bâtiment, un arbre en flammes).
+   À chaque pas, le bâtiment tire UNE chance, celle de sa pièce la plus exposée (qui brûle et n'a pas encore pris) : sans cela une grande maison,
+   qui a plus de pièces, prendrait plus vite. La chaleur reçue compte au carré : un début de feu ne porte pas, un brasier oui. Rend 1 si une pièce a pris. */
+export function chauffer(b, sources, dt) {
+  const F = FEU_BATI; let allumees = 0;
+  b.chaleurT = (b.chaleurT ?? 0) + dt;
+  while (b.chaleurT >= F.pas) {
+    b.chaleurT -= F.pas; b.pasChaleur = (b.pasChaleur ?? 0) + 1;
+    if (!sources.length) continue;
+    let mieux = null, chMax = 0;
+    for (const p of b.pieces) {
+      if (p.tombe || p.feu !== undefined) continue;
+      const cb = combustible(p); if (!cb) continue;
+      let ch = 0;
+      for (const s of sources) { const d = Math.hypot(s.x - p.bx, s.y - p.by, s.z - p.bz); if (d < F.saut) ch += s.n * (1 - d / F.saut) ** 2; }
+      ch *= cb;
+      if (ch > chMax) { chMax = ch; mieux = p; }
+    }
+    if (mieux && hash2(b.pasChaleur, b.graine, 621) < F.sautGagne * chMax * chMax * F.pas) { mieux.feu = 0; allumees++; }
+  }
+  if (allumees) b.version++;
+  return allumees;
 }

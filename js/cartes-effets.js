@@ -12,13 +12,13 @@
    - `sig` : régiment → son dernier ordre (un ordre neuf se voit à ce qu'il change) ; `ordres`, `assauts` : comptés depuis le matin ;
    - `faits` : clé → le dernier jour où l'homme incarné a reçu l'objet d'une carte ; `attente` : les lance-flammes et les grenades d'un assaut, qui
      attendent l'ennemi ; `perdus` : { fin } l'heure d'obus perdus en cours (une carte maudite). */
-import { EFFETS_CARTES, CARTES_JEU as CJ } from './data/cartes-effets.js?v=0.178.1';
-import { CARTES } from './data/cartes.js?v=0.178.1';
-import { OBJET, LARGAGE } from './data/largages.js?v=0.178.1';
-import { CAPRICE } from './data/caprices.js?v=0.178.1';
-import { hash2 } from './lib/rng.js?v=0.178.1';
-import { appliquer, ajouterHommes, grenadesDuRegiment, cibleDense, lacherCaisse } from './largages.js?v=0.178.1';
-import { premiere } from './caprices.js?v=0.178.1';
+import { EFFETS_CARTES, CARTES_JEU as CJ } from './data/cartes-effets.js?v=0.178.2';
+import { CARTES } from './data/cartes.js?v=0.178.2';
+import { OBJET, LARGAGE } from './data/largages.js?v=0.178.2';
+import { CAPRICE } from './data/caprices.js?v=0.178.2';
+import { hash2 } from './lib/rng.js?v=0.178.2';
+import { appliquer, ajouterHommes, grenadesDuRegiment, cibleDense, lacherCaisse } from './largages.js?v=0.178.2';
+import { premiere } from './caprices.js?v=0.178.2';
 
 const NOUS = 0, EUX = 1, PAS = 1 / 30, SECONDE = 30;
 const ORDRE = Object.keys(CARTES), INDICE = Object.fromEntries(ORDRE.map((id, k) => [id, k]));

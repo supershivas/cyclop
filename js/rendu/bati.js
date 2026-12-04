@@ -2,10 +2,10 @@
 // `boitesPiece` (pur, sans THREE) décompose une pièce en boîtes selon son état et le STYLE des dégâts : `bloc` null (A : un pan d'un mètre, le trou
 // en cadre), 0.5 (B : blocs de 50 cm) ou 0.25 (C : blocs de 25 cm) ; les blocs voisins de même couleur d'un rang sont fusionnés. `monterBati` (THREE)
 // pose les boîtes en instances (une par couleur), fait basculer les pièces qui tombent, puis dessine leurs gravats au sol.
-import { COULEURS_BATI as K } from '../palette.js?v=0.178.1';
-import { MATERIAUX } from '../data/bati.js?v=0.178.1';
-import { etatPiece } from '../bati.js?v=0.178.1';
-import { hash2 } from '../lib/rng.js?v=0.178.1';
+import { COULEURS_BATI as K } from '../palette.js?v=0.178.2';
+import { MATERIAUX } from '../data/bati.js?v=0.178.2';
+import { etatPiece } from '../bati.js?v=0.178.2';
+import { hash2 } from '../lib/rng.js?v=0.178.2';
 
 const coul = c => (c && c[0] === '#') ? c : (K[c] ?? K[{ plancher: 'boisClair', cheminee: 'brique' }[c]] ?? '#ff00ff');
 // le feu (js/bati.js, `bruler`) : le bois charbonne vers CHARBON, la pierre noircit vers SUIE, par quarts (peu de matières) ; les braises luisent
@@ -274,17 +274,43 @@ export function boitesGravat(g, sol) {
 }
 
 /* Le bâtiment dans la scène. `sol(bx, bz)` : la hauteur du sol (m) dans le repère du bâtiment, relative à sa base. Rend
-   { racine, maj(), tomber(res, t), animer(t), regler(style), pieces : nombre d'instances, chutesEnCours }. */
+   { racine, maj(), tomber(res, t), animer(t), regler(style), instances, enChute }.
+   Peu d'appels de dessin (Jérôme, 4 déc. : « le labo freeze sur Firefox ») : avant, un maillage par couleur (jusqu'à 110 avec la suie et le
+   charbon), recréé à chaque changement, et chaque boîte d'une pièce qui tombe dessinée à part (un 155 : jusqu'à 800 appels, 1 700 en blocs de
+   25 cm ; un barrage : des milliers), ce que Firefox paie bien plus cher que Chromium. Maintenant trois lots par bâtiment, une couleur par
+   instance (`instanceColor`) : ce qui est debout et à terre, ce qui luit (les braises), ce qui tombe ; leurs tampons ne grandissent que s'il le faut. */
 export function monterBati(THREE, b, style0, sol) {
   let style = { ...style0 };
-  const racine = new THREE.Group(), statique = new THREE.Group(), chutes = new THREE.Group();
-  racine.add(statique, chutes);
-  const geo = new THREE.BoxGeometry(1, 1, 1), mats = new Map();
-  const mat = c => { if (!mats.has(c)) mats.set(c, LUEURS.has(c) ? new THREE.MeshBasicMaterial({ color: new THREE.Color(c) }) : new THREE.MeshLambertMaterial({ color: new THREE.Color(c) })); return mats.get(c); };
+  const racine = new THREE.Group();
+  const geo = new THREE.BoxGeometry(1, 1, 1), couleurs = new Map();
+  const couleur = c => { if (!couleurs.has(c)) couleurs.set(c, new THREE.Color(c)); return couleurs.get(c); };
+  const matTerne = new THREE.MeshLambertMaterial({ color: 0xffffff }), matLueur = new THREE.MeshBasicMaterial({ color: 0xffffff });
+  // un lot : un InstancedMesh dont la capacité double quand il le faut ; `remplir(n, f)` : f(i) pose la matrice m4 et rend la couleur
+  function lot(mat) {
+    let im = null, cap = 0;
+    return {
+      remplir(n, f) {
+        if (n > cap) {
+          if (im) { racine.remove(im); im.dispose(); }
+          cap = Math.max(64, 1 << Math.ceil(Math.log2(n)));
+          im = new THREE.InstancedMesh(geo, mat, cap); im.frustumCulled = false;
+          im.instanceColor = new THREE.InstancedBufferAttribute(new Float32Array(cap * 3), 3);
+          racine.add(im);
+        }
+        if (!im) return;
+        for (let i = 0; i < n; i++) { const c = f(i); im.setMatrixAt(i, m4); im.setColorAt(i, c); }
+        im.count = n; im.visible = n > 0;
+        im.instanceMatrix.addUpdateRange(0, n * 16); im.instanceMatrix.needsUpdate = true;
+        im.instanceColor.addUpdateRange(0, n * 3); im.instanceColor.needsUpdate = true;
+      },
+      dispose() { if (im) { racine.remove(im); im.dispose(); } },
+    };
+  }
+  const terne = lot(matTerne), lueur = lot(matLueur), chute = lot(matTerne);
   const corpsM = b.corps.map(C => new THREE.Matrix4().compose(new THREE.Vector3(C.ox, 0, C.oz), new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), (C.rot & 3) * Math.PI / 2), new THREE.Vector3(1, 1, 1)));
   const m4 = new THREE.Matrix4(), q4 = new THREE.Quaternion(), e3 = new THREE.Euler(0, 0, 0, 'YXZ'), v3 = new THREE.Vector3(), s3 = new THREE.Vector3();
   const matriceBoite = (o, base) => { e3.set(o.rx, o.ry, 0); q4.setFromEuler(e3); m4.compose(v3.set(o.x, o.y, o.z), q4, s3.set(o.w, o.h, o.d)); return base ? m4.premultiply(base) : m4; };
-  const enChute = new Map();                                       // k → { t0, duree, groupe }
+  const enChute = new Map();                                       // k → { t0, duree, boites : [{ m, c }], px, py, pz, dir, tombe, haut }
   let instances = 0, sale = true;
   const cache = (p) => style.coupe && (p.type === 'toit' || p.type === 'ferme' || p.type === 'lucarne' || p.type === 'fleche' || p.type === 'pignon' || (p.etage ?? 0) >= 1 || (p.type === 'cheminee' && p.y > 3));
   // le socle sous chaque corps (le terrain n'est pas plat) et le sol intérieur
@@ -294,27 +320,23 @@ export function monterBati(THREE, b, style0, sol) {
     socles.push({ C, o: { x: C.L / 2, y: -1.2, z: C.P / 2, w: C.L + 0.1, h: 2.44, d: C.P + 0.1, c: coul(C.role === 'cour' ? '#6f6553' : 'pierreSombre'), rx: 0, ry: 0 } });
     if (C.role !== 'cour') socles.push({ C, o: { x: C.L / 2, y: 0.03, z: C.P / 2, w: C.L - 0.2, h: 0.05, d: C.P - 0.2, c: coul(C.role === 'nef' || C.role === 'choeur' ? 'pierre' : 'interieur'), rx: 0, ry: 0 } });
   }
+  // les boîtes du moment, rangées en deux listes (les éléments d'un tableau plat : matrice de 16 nombres, puis la couleur)
+  const tampons = { terne: { m: [], c: [] }, lueur: { m: [], c: [] } };
   function maj() {
-    const parCouleur = new Map();
-    const pousser = (c, m) => { if (!parCouleur.has(c)) parCouleur.set(c, []); parCouleur.get(c).push(m.clone()); };
-    for (const { C, o } of socles) pousser(o.c, matriceBoite(o, corpsM[b.corps.indexOf(C)]));
+    const T = tampons.terne, L = tampons.lueur; T.m.length = T.c.length = L.m.length = L.c.length = 0;
+    const pousser = (o, base) => { const d = LUEURS.has(o.c) ? L : T; matriceBoite(o, base); d.m.push(...m4.elements); d.c.push(couleur(o.c)); };
+    for (const { C, o } of socles) pousser(o, corpsM[b.corps.indexOf(C)]);
     for (const p of b.pieces) {
       if (p.tombe || cache(p)) continue;
-      for (const o of boitesPiece(b, p, style)) pousser(o.c, matriceBoite(o, corpsM[p.c]));
+      for (const o of boitesPiece(b, p, style)) pousser(o, corpsM[p.c]);
     }
     for (const g of b.gravats) {
       if (enChute.has(g.n)) continue;
-      for (const o of boitesGravat(g, sol)) pousser(o.c, matriceBoite(o, null));
+      for (const o of boitesGravat(g, sol)) pousser(o, null);
     }
-    for (const m of statique.children) m.dispose?.();
-    statique.clear();
-    instances = 0;
-    for (const [c, liste] of parCouleur) {
-      const im = new THREE.InstancedMesh(geo, mat(c), liste.length);
-      liste.forEach((m, i) => im.setMatrixAt(i, m));
-      im.instanceMatrix.needsUpdate = true; im.frustumCulled = false;
-      statique.add(im); instances += liste.length;
-    }
+    terne.remplir(T.c.length, i => { m4.fromArray(T.m, i * 16); return T.c[i]; });
+    lueur.remplir(L.c.length, i => { m4.fromArray(L.m, i * 16); return L.c[i]; });
+    instances = T.c.length + L.c.length;
     sale = false;
   }
   // une pièce qui tombe : ses boîtes (de son dernier état) basculent autour du pied, du côté où elle part ; un plancher, un meuble descendent
@@ -323,26 +345,27 @@ export function monterBati(THREE, b, style0, sol) {
     for (const { k, dir } of res.tombees) {
       const p = b.pieces[k], avant = { ...p, tombe: false, pv: Math.max(1, p.pv0 * 0.3) };
       if (cache(avant)) continue;
-      const g = new THREE.Group(), pivot = new THREE.Group(); pivot.add(g);
-      for (const o of boitesPiece(b, avant, style)) { const m = new THREE.Mesh(geo, mat(o.c)); matriceBoite(o, corpsM[p.c]).decompose(m.position, m.quaternion, m.scale); g.add(m); }
+      const boites = boitesPiece(b, avant, style).map(o => ({ m: matriceBoite(o, corpsM[p.c]).clone(), c: couleur(o.c) }));
       const tombe = p.type === 'mur' || p.type === 'pignon' || p.type === 'cheminee' || p.type === 'fleche' || p.type === 'toit' || p.type === 'lucarne';
       const px = p.bx - dir[0] * 0.2, pz = p.bz - dir[1] * 0.2, py = p.by - p.h / 2;
-      pivot.position.set(px, py, pz); g.position.set(-px, -py, -pz);
-      chutes.add(pivot);
-      enChute.set(k, { t0: t, duree: tombe ? 1.1 + 0.2 * hash2(k, 1, 5) : 0.6, pivot, dir: Math.hypot(dir[0], dir[1]) > 0.1 ? dir : [hash2(k, 2, 5) - 0.5, hash2(k, 3, 5) - 0.5], tombe, haut: py - sol(p.bx, p.bz) });
+      enChute.set(k, { t0: t, duree: tombe ? 1.1 + 0.2 * hash2(k, 1, 5) : 0.6, boites, px, py, pz, dir: Math.hypot(dir[0], dir[1]) > 0.1 ? dir : [hash2(k, 2, 5) - 0.5, hash2(k, 3, 5) - 0.5], tombe, haut: py - sol(p.bx, p.bz) });
     }
     sale = true;
   }
-  const axe = new THREE.Vector3();
+  const axe = new THREE.Vector3(), rot = new THREE.Matrix4(), aller = new THREE.Matrix4(), piv = new THREE.Matrix4(), liste = [], reserve = [];
   function animer(t) {
+    liste.length = 0;
     for (const [k, c] of enChute) {
       const u = Math.min(1, (t - c.t0) / c.duree);
+      if (u >= 1) { enChute.delete(k); sale = true; continue; }
       const [dx, dz] = c.dir, l = Math.hypot(dx, dz) || 1;
       axe.set(dz / l, 0, -dx / l);
-      c.pivot.quaternion.setFromAxisAngle(axe, (c.tombe ? Math.PI / 2 : 0.5) * u * u);
-      c.pivot.position.y = (b.pieces[k].by - b.pieces[k].h / 2) - (c.tombe ? 0 : Math.min(c.haut, 4.9 * (u * c.duree) ** 2 * 3));
-      if (u >= 1) { chutes.remove(c.pivot); enChute.delete(k); sale = true; }
+      const bas = c.tombe ? 0 : Math.min(c.haut, 4.9 * (u * c.duree) ** 2 * 3);
+      rot.makeRotationAxis(axe, (c.tombe ? Math.PI / 2 : 0.5) * u * u); aller.makeTranslation(-c.px, -c.py, -c.pz);
+      piv.makeTranslation(c.px, c.py - bas, c.pz).multiply(rot).multiply(aller);
+      for (const o of c.boites) { const n = liste.length / 2; reserve[n] ??= new THREE.Matrix4(); liste.push(reserve[n].multiplyMatrices(piv, o.m), o.c); }
     }
+    chute.remplir(liste.length / 2, i => { m4.copy(liste[2 * i]); return liste[2 * i + 1]; });
     if (sale) maj();
   }
   maj();
@@ -350,6 +373,6 @@ export function monterBati(THREE, b, style0, sol) {
     racine, maj, tomber, animer,
     regler(s) { style = { ...style, ...s }; maj(); },
     get instances() { return instances; }, get enChute() { return enChute.size; },
-    detruire() { geo.dispose(); for (const m of mats.values()) m.dispose(); },
+    detruire() { terne.dispose(); lueur.dispose(); chute.dispose(); geo.dispose(); matTerne.dispose(); matLueur.dispose(); },
   };
 }

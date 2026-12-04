@@ -22,42 +22,42 @@
    - Les soldats : instanciés (une boîte et son ombre) ; au zoom 1 et 2, un
      point de 2 × 2 pixels (la couleur du camp sur son ombre).
    - Les corps : un homme couché (instancié) ; au zoom 1 et 2, un pixel. */
-import { loadThree } from './three-lib.js?v=0.178.1';
-import * as SH from './rendu/shaders.js?v=0.178.1';
-import { creerSoldats } from './rendu/soldats.js?v=0.178.1';
-import { creerFusilVue } from './rendu/fusil-vue.js?v=0.178.1';
-import { creerMitrailleuseVue } from './rendu/mitrailleuse-vue.js?v=0.178.1';
-import { creerChars } from './rendu/chars.js?v=0.178.1';
-import { creerGenies } from './rendu/genies.js?v=0.178.1';
-import { creerLargages } from './rendu/largages.js?v=0.178.1';
-import { creerCaprices } from './rendu/caprices.js?v=0.178.1';
-import { creerCamp } from './rendu/camp.js?v=0.178.1';
-import { creerAvions } from './rendu/avions.js?v=0.178.1';
-import { creerPonts } from './rendu/ponts.js?v=0.178.1';
-import { creerCiel, crepuscule } from './rendu/ciel.js?v=0.178.1';
-import { creerMeteoLisse, TEMPS_LISSE } from './rendu/meteo-lisse.js?v=0.178.1';
-import { creerMeteo } from './rendu/meteo.js?v=0.178.1';
-import { creerTroncons } from './rendu/troncons.js?v=0.178.1';
-import { BUISSONS_JEU } from './data/buissons.js?v=0.178.1';
-import { ARBRES_JEU } from './data/arbres.js?v=0.178.1';
-import { MATIERES, GRAIN_VARIANTES, GRAIN_JEU } from './data/grain-sol.js?v=0.178.1';
-import { creerVegetation } from './rendu/vegetation.js?v=0.178.1';
-import { creerTemps } from './rendu/temps.js?v=0.178.1';
-import { creerEclats } from './rendu/eclats.js?v=0.178.1';
-import { creerOmbresRelief } from './rendu/ombres-relief.js?v=0.178.1';
-import { creerAOSol, soleilDuJeu } from './rendu/ao-sol.js?v=0.178.1';
-import { cadrerOmbre } from './lumiere/ombres.js?v=0.178.1';
-import { semerOmbres, emballerOmbres, OMBRE_FUMEE } from './rendu/ombre-fumee.js?v=0.178.1';
-import { creerLampesSol } from './rendu/lampes-sol.js?v=0.178.1';
-import { OMBRES_RELIEF as OMB, NUAGES, NUAGES_VENT } from './data/soleil.js?v=0.178.1';
-import { PALETTE, ORDRE, INDICE, ALERTES } from './palette.js?v=0.178.1';
-import { OMBRE, couleursLigne, reglerVerdure } from './apparence.js?v=0.178.1';
-import { MORCEAU, hauteurVueQ as hauteurQ, hauteurVueM as hauteurM, etat as etatCase, ETAT } from './terrain.js?v=0.178.1';
-import { horloge, secteurDuJeu, rangDe } from './bataille.js?v=0.178.1';
-import { GRADES } from './data/grades.js?v=0.178.1';
-import { profilFleuve } from './eaux.js?v=0.178.1';
-import { ligneY } from './tranchees.js?v=0.178.1';
-import { vent as ventDuJour } from './data/meteo.js?v=0.178.1';
+import { loadThree } from './three-lib.js?v=0.178.2';
+import * as SH from './rendu/shaders.js?v=0.178.2';
+import { creerSoldats } from './rendu/soldats.js?v=0.178.2';
+import { creerFusilVue } from './rendu/fusil-vue.js?v=0.178.2';
+import { creerMitrailleuseVue } from './rendu/mitrailleuse-vue.js?v=0.178.2';
+import { creerChars } from './rendu/chars.js?v=0.178.2';
+import { creerGenies } from './rendu/genies.js?v=0.178.2';
+import { creerLargages } from './rendu/largages.js?v=0.178.2';
+import { creerCaprices } from './rendu/caprices.js?v=0.178.2';
+import { creerCamp } from './rendu/camp.js?v=0.178.2';
+import { creerAvions } from './rendu/avions.js?v=0.178.2';
+import { creerPonts } from './rendu/ponts.js?v=0.178.2';
+import { creerCiel, crepuscule } from './rendu/ciel.js?v=0.178.2';
+import { creerMeteoLisse, TEMPS_LISSE } from './rendu/meteo-lisse.js?v=0.178.2';
+import { creerMeteo } from './rendu/meteo.js?v=0.178.2';
+import { creerTroncons } from './rendu/troncons.js?v=0.178.2';
+import { BUISSONS_JEU } from './data/buissons.js?v=0.178.2';
+import { ARBRES_JEU } from './data/arbres.js?v=0.178.2';
+import { MATIERES, GRAIN_VARIANTES, GRAIN_JEU } from './data/grain-sol.js?v=0.178.2';
+import { creerVegetation } from './rendu/vegetation.js?v=0.178.2';
+import { creerTemps } from './rendu/temps.js?v=0.178.2';
+import { creerEclats } from './rendu/eclats.js?v=0.178.2';
+import { creerOmbresRelief } from './rendu/ombres-relief.js?v=0.178.2';
+import { creerAOSol, soleilDuJeu } from './rendu/ao-sol.js?v=0.178.2';
+import { cadrerOmbre } from './lumiere/ombres.js?v=0.178.2';
+import { semerOmbres, emballerOmbres, OMBRE_FUMEE } from './rendu/ombre-fumee.js?v=0.178.2';
+import { creerLampesSol } from './rendu/lampes-sol.js?v=0.178.2';
+import { OMBRES_RELIEF as OMB, NUAGES, NUAGES_VENT } from './data/soleil.js?v=0.178.2';
+import { PALETTE, ORDRE, INDICE, ALERTES } from './palette.js?v=0.178.2';
+import { OMBRE, couleursLigne, reglerVerdure } from './apparence.js?v=0.178.2';
+import { MORCEAU, hauteurVueQ as hauteurQ, hauteurVueM as hauteurM, etat as etatCase, ETAT } from './terrain.js?v=0.178.2';
+import { horloge, secteurDuJeu, rangDe } from './bataille.js?v=0.178.2';
+import { GRADES } from './data/grades.js?v=0.178.2';
+import { profilFleuve } from './eaux.js?v=0.178.2';
+import { ligneY } from './tranchees.js?v=0.178.2';
+import { vent as ventDuJour } from './data/meteo.js?v=0.178.2';
 
 export const CAMERA = { yaw: 0.15, tangage: 0.95, fov: 30 };   // au départ : tournée de 9°, plongée de 54°, angle de 30°
 // la caméra respire : un balancement très lent, 2° en 23 s (Jérôme, v0.3.1 : variante D du labo retenue)
@@ -1065,6 +1065,8 @@ export async function creerRendu(canvas, { budgetMs = 4, mesure = false, camera:
     // un foyer en (x, z), à h m au-dessus du sol : les flammes, la fumée et la lueur de la nuit du feu des arbres (eclats.js) ; rend l'objet du foyer,
     // dont on repousse `fin` pour qu'il dure (il retombe en 8 s après `fin`) : le labo des bâtiments du champ (v0.178.1)
     feu(x, z, h, fin = 10) { const f = { x, z, h, fin, t: 0, f: 0 }; eclats.feux.push(f); return f; },
+    feux: () => eclats.feux,                             // les foyers en cours (lecture : `arbre` pour un arbre qui brûle)
+    allumerArbre: k => eclats.allumerArbre(k),          // l'arbre k de `T.arbres` prend feu (une fois)
     reglerBuissons(o) { vegetation.reglerBuissons(o); },        // les buissons variés (null : ceux d'avant) ; le labo
     reglerArbres(o) { vegetation.regler(o); },           // les arbres variés (null : ceux d'avant) ; le labo et la mesure
     set saisonArbres(m) { vegetation.forcer(m); },       // des feuilles d'une saison qui n'en est pas une (le printemps du labo)

@@ -1,5 +1,9 @@
 # Journal des versions
 
+## 0.178.2 — 2026-12-04
+- Labo : le feu passe d'un bâtiment à l'autre, aux arbres des vergers, et des arbres aux bâtiments
+- Labo : les bâtiments ne figent plus Firefox (douze fois moins d'appels de dessin pendant un barrage)
+
 ## 0.178.1 — 2026-12-04
 - Labo : les bâtiments brûlent ; un obus allume parfois le bois, le feu gagne, ronge et fait tomber ; la pierre noircit, les gravats couvent
 - Labo : la description des bâtiments tient en deux lignes, la vue est visible

@@ -1,8 +1,8 @@
 /* Les routes et les chemins du champ (au labo : sujet « Les bâtiments du champ »). Logique pure : aucun DOM, aucune horloge, aucun hasard hors de
    `hash2`. Une route = un tracé (des points du monde, x et z) et sa sorte (data/routes.js) ; ses dégâts = la liste de ses trous, un par obus tombé
    sur la chaussée (rejouables : rien d'autre ne se garde). Le dessin (rendu/routes.js) lit la route et ses trous ; le cratère est celui du terrain. */
-import { hash2 } from './lib/rng.js?v=0.178.1';
-import { ROUTES, TROUS_ROUTE } from './data/routes.js?v=0.178.1';
+import { hash2 } from './lib/rng.js?v=0.178.2';
+import { ROUTES, TROUS_ROUTE } from './data/routes.js?v=0.178.2';
 
 // Un tracé qui ondule un peu entre deux bouts, tiré de la graine (un point par mètre)
 export function trace(x0, z0, x1, z1, graine, ampleur = 3) {

@@ -2,15 +2,15 @@
 // et « le feu se voit » (Jérôme, v0.9.2 : l'éclair à la bouche du fusil et le trait vers la cible de chaque tir de `B.tirs`, la pose des tireurs, le bond de ceux que
 // le souffle jette). Une seule fabrique : tous tirent dans le même générateur de l'aspect (`alea`, une suite à graine : l'ordre des tirages fait l'image) et
 // dans les mêmes tampons de particules. Le dessin seulement : jamais la logique, jamais la partie.
-import * as SH from './shaders.js?v=0.178.1';
-import { INDICE } from '../palette.js?v=0.178.1';
-import { horloge } from '../bataille.js?v=0.178.1';
-import { hash2 } from '../lib/rng.js?v=0.178.1';
-import { ARBRES_TIRAGES, ARBRES_COUCHE } from '../data/arbres.js?v=0.178.1';
-import { MOTTES, FEU } from '../data/effets.js?v=0.178.1';
-import { OMBRE } from '../apparence.js?v=0.178.1';
-import { creerMottes } from './mottes.js?v=0.178.1';
-import { creerFlammes } from './flammes.js?v=0.178.1';
+import * as SH from './shaders.js?v=0.178.2';
+import { INDICE } from '../palette.js?v=0.178.2';
+import { horloge } from '../bataille.js?v=0.178.2';
+import { hash2 } from '../lib/rng.js?v=0.178.2';
+import { ARBRES_TIRAGES, ARBRES_COUCHE } from '../data/arbres.js?v=0.178.2';
+import { MOTTES, FEU } from '../data/effets.js?v=0.178.2';
+import { OMBRE } from '../apparence.js?v=0.178.2';
+import { creerMottes } from './mottes.js?v=0.178.2';
+import { creerFlammes } from './flammes.js?v=0.178.2';
 
 const ECLATS = 6000;     // (v0.24.0 ; 2 400 avant : une salve de 220 — ~200 éclats chacun, dont de la fumée de 8 à 16 s — faisait le tour du tampon et effaçait les éclats encore en vol)
 
@@ -390,6 +390,7 @@ export function creerEclats({ THREE, scene, col, palTex, NP, effets, surface, pr
       const h = surface(x, z) + 1.2, dx = tx - x, dz = tz - z, l = Math.hypot(dx, dz) || 1;
       for (let k = 0; k < 7; k++) { const v = 7 + alea() * 9; flammes.lancer(x + dx / l * 0.6, h, z + dz / l * 0.6, dx / l * v + (alea() - 0.5) * 2, 0.4 + alea(), dz / l * v + (alea() - 0.5) * 2, 0.45 + alea() * 0.4); }
     },
+    allumerArbre(k) { const T = terrain(); if (T?.arbres[k]) allumer(k, T.arbres[k].abattu ? 1.2 : 3 + alea() * 3); },      // un arbre prend feu (le labo des bâtiments : le feu d'une maison gagne les arbres)
     ecl, feux, ECLATS,                                           // lus par temps.js : les fusées et les incendies éclairent la nuit
     impactVu, majTirs, majEclats, majCorbeaux,
     setVent(x, z) { ventX = x; ventZ = z; flammes.setVent(x, z); },                      // le vent en m/s

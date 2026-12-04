@@ -73,9 +73,13 @@ export const FEU_BATI = {
   allumage: { '75': 0.18, '155': 0.3, '220': 0.42 },           // la chance qu'un coup allume une pièce qui brûle (× combustible × la force du coup)
   duree: { meuble: 35, plancher: 70, ferme: 85, toit: 45, mur: 90, pignon: 90, lucarne: 45, fleche: 80, autre: 60 },
   tenue: 0.8,                                                   // une pièce tombe quand elle a brûlé 80 % de sa durée
-  gagne: 0.022,                                                 // par seconde et par voisine qui brûle (× son combustible)
+  gagne: 0.016,                                                 // par seconde et par voisine qui brûle (× son combustible)
   monte: 2.2,                                                   // vers le haut, le feu gagne plus vite
   portee: 0.7,                                                  // deux pièces se touchent si leurs centres sont à moins de r + r' + portee
   suie: 0.05,                                                   // la pierre qui touche une pièce en feu noircit de tant par seconde
   braises: 45,                                                  // les gravats de ce qui a brûlé couvent (s)
+  // d'un bâtiment à l'autre, et vers les arbres (Jérôme, 4 déc. : « le feu passe d'un bâtiment à l'autre et aux arbres ») : la chaleur et les
+  // brandons d'un foyer allument, à moins de `saut` m, ce qui brûle chez le voisin ; la chance décroît en (1 − d / saut)², par seconde
+  saut: 24, sautGagne: 0.004,
+  arbres: { portee: 14, gagne: 0.03 },                          // un foyer allume un arbre à moins de 14 m (par seconde, × (1 − d / portee)²)
 };

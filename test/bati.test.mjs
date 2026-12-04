@@ -1,7 +1,7 @@
 // Les bâtiments du champ et les routes (labo, 4 déc. 2026 : js/bati.js, js/routes.js) : la graine fait le bâtiment, un obus l'abîme, ce qui
 // n'est plus porté tombe, les gravats s'usent ; une route prend ses trous. Logique pure, sans navigateur.
 import { readFileSync } from 'node:fs';
-import { genererBati, abimer, debout, user, contient, sommet, etatPiece, allumer, bruler, enFeu, foyers, combustible } from '../js/bati.js';
+import { genererBati, abimer, debout, user, contient, sommet, etatPiece, allumer, bruler, enFeu, foyers, combustible, chauffer } from '../js/bati.js';
 import { genererRoute, abimerRoute, trace, cellules, etatCellule } from '../js/routes.js';
 import { boitesPiece, boitesGravat } from '../js/rendu/bati.js';
 import { boitesRoute } from '../js/rendu/routes.js';
@@ -95,6 +95,20 @@ test('le dessin du feu : bois charbonné, braises ; boîtes finies', () => {
   for (let t = 0; t < 70; t++) { bruler(b, 1); for (const p of b.pieces) for (const o of boitesPiece(b, p, { bloc: 0.5 })) assert.ok(fini(o) && /^#[0-9a-f]{6}$/.test(o.c)); }
   const g = b.gravats.find(g => g.braise > 0); assert.ok(g, 'un tas couve');
   assert.ok(boitesGravat(g, () => 0).some(o => o.c === '#b8461f' || o.c === '#d9752c'), 'des braises');
+});
+
+test('le feu passe d\'un bâtiment à l\'autre : un brasier allume la maison voisine, pas une maison lointaine ; rejouable', () => {
+  const essai = ecart => {
+    const a = genererBati('maison', 1), b = genererBati('maison', 4), ox = a.emprise.x1 + ecart - b.emprise.x0;
+    allumer(a, premierMeuble(a)); let pris = null;
+    for (let t = 0; t < 240; t += 0.25) { bruler(a, 0.25); bruler(b, 0.25); if (chauffer(b, foyers(a).map(f => ({ x: f.x - ox, y: f.y, z: f.z, n: f.n })), 0.25) && pris === null) pris = t; }
+    return { pris, photo: photo(b) };
+  };
+  const pres = essai(6);
+  assert.ok(pres.pris !== null && pres.pris > 5, `à 6 m : pris à ${pres.pris} s`);
+  assert.equal(essai(40).pris, null, 'à 40 m : rien');
+  assert.equal(essai(6).photo, pres.photo, 'le même incendie à chaque fois');
+  const c = genererBati('maison', 4); assert.equal(chauffer(c, [], 30), 0);
 });
 
 group('routes');

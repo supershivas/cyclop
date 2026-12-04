@@ -7,15 +7,16 @@
 // Le feu (Jérôme : « il y a des incendies à ajouter ») : un obus allume parfois le bois, le chaume, le foin ; le feu gagne, ronge, fait tomber ;
 // les flammes sont celles du feu des arbres du jeu (`rendu.feu`), une par case de 2,5 m qui brûle.
 // La caméra : glisser pour tourner, Maj ou le bouton droit pour déplacer, la molette pour zoomer. Rien n'est dans le jeu, rien n'est sauvegardé.
-import { loadThree } from './three-lib.js?v=0.178.1';
-import { ZOOMS, ZOOMS_JEU } from './rendu3d.js?v=0.178.1';
-import { bouton, scene, maquette, texteSvg } from './labo-arcade.js?v=0.178.1';
-import { genererBati, abimer, user, contient, debout, sommet, bruler, allumer, foyers, enFeu, combustible } from './bati.js?v=0.178.1';
-import { monterBati } from './rendu/bati.js?v=0.178.1';
-import { genererRoute, abimerRoute, trace, distanceRoute } from './routes.js?v=0.178.1';
-import { ROUTES } from './data/routes.js?v=0.178.1';
-import { monterRoute } from './rendu/routes.js?v=0.178.1';
-import { hash2 } from './lib/rng.js?v=0.178.1';
+import { loadThree } from './three-lib.js?v=0.178.2';
+import { ZOOMS, ZOOMS_JEU } from './rendu3d.js?v=0.178.2';
+import { bouton, scene, maquette, texteSvg } from './labo-arcade.js?v=0.178.2';
+import { genererBati, abimer, user, contient, debout, sommet, bruler, allumer, foyers, enFeu, combustible, chauffer } from './bati.js?v=0.178.2';
+import { monterBati } from './rendu/bati.js?v=0.178.2';
+import { genererRoute, abimerRoute, trace, distanceRoute } from './routes.js?v=0.178.2';
+import { ROUTES } from './data/routes.js?v=0.178.2';
+import { FEU_BATI } from './data/bati.js?v=0.178.2';
+import { monterRoute } from './rendu/routes.js?v=0.178.2';
+import { hash2 } from './lib/rng.js?v=0.178.2';
 
 let tirage = 0, calibre = '155';                     // gardés d'un « Rejouer » à l'autre
 
@@ -29,7 +30,7 @@ export function maquetteBati(stage, R, { style = { bloc: 0.5 }, lot = 'trois' } 
   const nettoyer = maquette(stage, ui => {
     let ctx0 = null, bats = [], routes = [], places = [], traces = [], refaire = null, coupe = false, dernier = 'Un clic : un obus là où l\'on vise.', nCoup = 0;
     const file = [], flammes = new Map();          // flammes : « bâtiment:case » → le foyer du moteur
-    let prochainFoyer = 0;
+    let prochainFoyer = 0, tickFeu = 0, nFeu = 0;
     const file2 = file;                                  // le barrage : { t, k (bâtiment), x, z }
     const cal = {};
     for (const c of ['75', '155', '220']) cal[c] = bouton(`Obus de ${c}`, () => { calibre = c; marquer(); });
@@ -39,11 +40,14 @@ export function maquetteBati(stage, R, { style = { bloc: 0.5 }, lot = 'trois' } 
       ...Object.values(cal),
       bouton('Barrage (12 obus)', () => { if (!ctx0) return; for (let q = 0; q < 12; q++) { const k = Math.floor(hash2(nCoup, q, 11) * bats.length), e = bats[k].b.emprise; file.push({ t: ctx0.t + q * 0.35, k, x: e.x0 + hash2(nCoup, q, 12) * (e.x1 - e.x0), z: e.z0 + hash2(nCoup, q, 13) * (e.z1 - e.z0) }); } nCoup++; }),
       bouton('Mettre le feu', () => {
-        for (const B of bats) {                         // une pièce qui brûle, au rez-de-chaussée de préférence (un meuble, du foin), tirée de la graine
-          const l = B.b.pieces.filter(p => !p.tombe && p.feu === undefined && combustible(p)).sort((a, b) => (a.by - b.by) || (a.k - b.k));
-          if (l.length) allumer(B.b, l[Math.floor(hash2(B.b.graine, nCoup, 31) * Math.min(l.length, 12))].k);
-        }
-        nCoup++; dernier = 'Le feu est mis : une pièce dans chaque bâtiment.';
+        // un seul bâtiment, le suivant à chaque clic (le premier : celui du milieu) : on voit le feu passer aux voisins et aux arbres
+        if (!bats.length) return;
+        const B = bats[(Math.floor(bats.length / 2) + nFeu++) % bats.length];
+        // un plancher (le feu y trouve toujours de quoi gagner), sinon la charpente ou le foin ; une chaise seule s'éteint souvent d'elle-même
+        const rang = p => p.type === 'plancher' ? 0 : p.type === 'ferme' || p.meuble === 'foin' ? 1 : 2;
+        const l = B.b.pieces.filter(p => !p.tombe && p.feu === undefined && combustible(p)).sort((a, b) => (rang(a) - rang(b)) || (a.by - b.by) || (a.k - b.k));
+        if (l.length) allumer(B.b, l[Math.floor(hash2(B.b.graine, nFeu, 31) * Math.min(l.length, 6))].k);
+        dernier = `Le feu est mis : ${B.b.nom.toLowerCase()} n° ${B.b.graine}.`;
       }),
       bouton('Usure d\'avant la bataille', () => { for (const B of bats) { user(B.b, B.b.graine + nCoup * 7, 6); B.m.maj(); } nCoup++; dernier = 'L\'usure : six coups de décor par bâtiment, avec les mêmes règles.'; }),
       bouton('Voir dedans', () => { coupe = !coupe; for (const B of bats) B.m.regler({ coupe }); }),
@@ -105,9 +109,21 @@ export function maquetteBati(stage, R, { style = { bloc: 0.5 }, lot = 'trois' } 
           && !traces.some(r => distanceRoute(r, x, z) < ROUTES[r.sorte].largeur / 2 + 2.5);
         for (let k = T.arbres.length - 1; k >= 0; k--) if (!libre(T.arbres[k].i + 0.5, T.arbres[k].j + 0.5)) T.arbres.splice(k, 1);
         for (let k = T.buissons.length - 1; k >= 0; k--) if (!libre(T.buissons[k].i + 0.5, T.buissons[k].j + 0.5)) T.buissons.splice(k, 1);
+        // les vergers et les haies du hameau : trois à six arbres par bâtiment, à 5-10 m de ses murs (le feu peut les gagner, Jérôme, 4 déc.)
+        places.forEach((p, n) => {
+          const e = p.b.emprise, nb = 3 + Math.floor(hash2(p.b.graine, n, 41) * 4);
+          for (let q = 0, essais = 0; q < nb && essais < 40; essais++) {
+            const cote = Math.floor(hash2(p.b.graine, essais, 42) * 4), u = hash2(p.b.graine, essais, 43), ecart = 5 + 5 * hash2(p.b.graine, essais, 44);
+            const x = p.wx + (cote < 2 ? e.x0 + u * (e.x1 - e.x0) : cote === 2 ? e.x0 - ecart : e.x1 + ecart), z = p.wz + (cote === 0 ? e.z0 - ecart : cote === 1 ? e.z1 + ecart : e.z0 + u * (e.z1 - e.z0));
+            const i = Math.floor(x), j = Math.floor(z);
+            if (!libre(i + 0.5, j + 0.5) || T.arbres.some(a => Math.abs(a.i - i) < 3 && Math.abs(a.j - j) < 3)) continue;
+            T.arbres.push({ i, j, v: Math.floor(hash2(i, j, 45) * 4), abattu: 0 }); q++;
+          }
+        });
       },
       apres: async ctx => {
         ctx0 = ctx;
+        window.__laboBati = { ctx, bats, routes };      // pour les scripts de mesure (outils, captures) : lecture seulement
         const THREE = await loadThree(), R3 = ctx.rendu;
         const lumiere = new THREE.Group(); lumiere.add(new THREE.AmbientLight(0xffffff, 1.5)); const soleil = new THREE.DirectionalLight(0xffffff, 1.9); soleil.position.set(-40, 90, 55); lumiere.add(soleil);
         R3.scene.add(lumiere);
@@ -138,6 +154,15 @@ export function maquetteBati(stage, R, { style = { bloc: 0.5 }, lot = 'trois' } 
           prochainFoyer = ctx.t + 0.25;
           const R3 = ctx.rendu, vus = [];
           bats.forEach((B, i) => { for (const f of foyers(B.b)) vus.push({ ...f, cle: `${i}:${f.cle}`, B }); });
+          // le feu passe d'un bâtiment à l'autre et aux arbres, et des arbres aux bâtiments (Jérôme, 4 déc.) : les foyers de tous, dans le monde
+          const T = ctx.B.terrain, monde = vus.map(f => ({ x: f.B.wx + f.x, y: f.B.base + f.y, z: f.B.wz + f.z, n: f.n, B: f.B }));
+          for (const f of R3.feux()) if (f.arbre !== undefined && f.t < f.fin) monde.push({ x: f.x, y: R3.hauteurSol(f.x, f.z) + f.h, z: f.z, n: 1.5, B: null });
+          for (const B of bats) chauffer(B.b, monde.filter(s => s.B !== B).map(s => ({ x: s.x - B.wx, y: s.y - B.base, z: s.z - B.wz, n: s.n })), 0.25);
+          const A = FEU_BATI.arbres; tickFeu++;
+          for (const s of monde) if (s.B) T.arbres.forEach((a, k) => {
+            const d = Math.hypot(a.i + 0.5 - s.x, a.j + 0.5 - s.z);
+            if (d < A.portee && hash2(tickFeu, k, 631) < A.gagne * s.n * (1 - d / A.portee) ** 2 * 0.25) R3.allumerArbre(k);
+          });
           vus.sort((a, b) => b.n - a.n).length = Math.min(vus.length, 36);
           for (const f of vus) {
             let e = flammes.get(f.cle);
@@ -153,9 +178,10 @@ export function maquetteBati(stage, R, { style = { bloc: 0.5 }, lot = 'trois' } 
         }
         const boites = bats.reduce((a, B) => a + B.m.instances, 0) + routes.reduce((a, R) => a + R.m.instances, 0);
         const tas = bats.reduce((a, B) => a + B.b.gravats.length, 0), uses = bats.reduce((a, B) => a + B.b.gravats.filter(g => (g.usure ?? 0) > 0).length, 0), feu = bats.reduce((a, B) => a + enFeu(B.b), 0);
+        const arbresEnFeu = ctx.rendu.feux().filter(f => f.arbre !== undefined && f.t < f.fin).length;
         ctx.dire([
           dernier,
-          `${feu ? `${feu} pièces en flammes · ` : ''}${bats.reduce((a, B) => a + debout(B.b), 0)} pièces debout · gravats : ${tas} tas, ${uses} usés · ${routes.map(R => `${R.r.nom.toLowerCase()} : ${R.r.trous.length} trou${R.r.trous.length > 1 ? 's' : ''}`).join(', ')}`,
+          `${feu ? `${feu} pièces en flammes · ` : ''}${arbresEnFeu ? `${arbresEnFeu} arbre${arbresEnFeu > 1 ? 's' : ''} en feu · ` : ''}${bats.reduce((a, B) => a + debout(B.b), 0)} pièces debout · gravats : ${tas} tas, ${uses} usés · ${routes.map(R => `${R.r.nom.toLowerCase()} : ${R.r.trous.length} trou${R.r.trous.length > 1 ? 's' : ''}`).join(', ')}`,
           `${style.bloc ? `Blocs de ${style.bloc * 100} cm` : 'Pans d\'un mètre'} · ${boites} boîtes${coupe ? ' · vu dedans' : ''}`,
         ]);
       },
