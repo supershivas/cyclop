@@ -2,26 +2,28 @@
 // nappe de gaz (des bouffées translucides de vert kaki clair, la couleur d'en face, qui roulent au ras du sol et dérivent avec le vent). L'éclipse est dans
 // rendu/temps.js (l'obscurité de la nuit), le tremblement de terre dans main.js (la secousse de la vue). Le dessin seulement : tout vient de `etat.caprices.actif`.
 // Fabrique `creerCaprices({ THREE, scene, bataille, hauteur })` ; tout est créé au premier caprice qui se voit (une scène sans caprice reste la même au pixel).
-import { PALETTE } from '../palette.js?v=0.176.14';
-import { capriceActif, positionZeppelin, positionGaz } from '../caprices.js?v=0.176.14';
+import { PALETTE } from '../palette.js?v=0.176.15';
+import { capriceActif, positionZeppelin, positionGaz } from '../caprices.js?v=0.176.15';
 
 const BOUFFEES = 18;
+
+// Le zeppelin en volumes (1 unité = 1 m, l'avant à +x) ; `userData.marque` : la marque de son camp (sa couleur se pose à chaque image). Aussi tourné pour l'image de sa carte (outils/cartes-rotations.mjs).
+export function zeppelinModele(THREE) {
+  const mat = hex => new THREE.MeshLambertMaterial({ color: new THREE.Color(hex), flatShading: true });
+  const g = new THREE.Group();
+  const env = new THREE.Mesh(new THREE.SphereGeometry(1, 16, 8), mat(PALETTE.r)); env.scale.set(36, 7.5, 7.5); g.add(env);
+  const bande = new THREE.Mesh(new THREE.CylinderGeometry(7.6, 7.6, 1.2, 16), mat(PALETTE.e)); bande.rotation.z = Math.PI / 2; bande.position.x = 10; g.add(bande);
+  const nacelle = new THREE.Mesh(new THREE.BoxGeometry(9, 2.2, 2.6), mat(PALETTE.s)); nacelle.position.set(4, -8.4, 0); g.add(nacelle);
+  for (const [x, y, z, w, h, d] of [[-31, 0, 0, 7, 0.4, 16], [-31, 0, 0, 7, 16, 0.4]]) { const f = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat(PALETTE.g)); f.position.set(x, y, z); g.add(f); }
+  const marque = new THREE.Mesh(new THREE.BoxGeometry(5, 5, 15.4), mat(PALETTE.s)); marque.position.set(-18, 0, 0); g.add(marque);
+  g.userData.marque = marque;
+  return g;
+}
 
 export function creerCaprices({ THREE, scene, bataille, hauteur }) {
   let zep = null, gaz = null, lumiere = null;
   const lampe = () => { lumiere = scene.userData.lumiere ?? null; if (lumiere) return; lumiere = new THREE.Group(); lumiere.add(new THREE.AmbientLight(0xffffff, 1.6)); const s = new THREE.DirectionalLight(0xffffff, 1.7); s.position.set(-6, 12, 5); lumiere.add(s); scene.add(lumiere); scene.userData.lumiere = lumiere; };
-  const mat = hex => new THREE.MeshLambertMaterial({ color: new THREE.Color(hex), flatShading: true });
-  function faireZeppelin() {
-    const g = new THREE.Group();
-    const env = new THREE.Mesh(new THREE.SphereGeometry(1, 16, 8), mat(PALETTE.r)); env.scale.set(36, 7.5, 7.5); g.add(env);
-    const bande = new THREE.Mesh(new THREE.CylinderGeometry(7.6, 7.6, 1.2, 16), mat(PALETTE.e)); bande.rotation.z = Math.PI / 2; bande.position.x = 10; g.add(bande);
-    const nacelle = new THREE.Mesh(new THREE.BoxGeometry(9, 2.2, 2.6), mat(PALETTE.s)); nacelle.position.set(4, -8.4, 0); g.add(nacelle);
-    for (const [x, y, z, w, h, d] of [[-31, 0, 0, 7, 0.4, 16], [-31, 0, 0, 7, 16, 0.4]]) { const f = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat(PALETTE.g)); f.position.set(x, y, z); g.add(f); }
-    const marque = new THREE.Mesh(new THREE.BoxGeometry(5, 5, 15.4), mat(PALETTE.s)); marque.position.set(-18, 0, 0); g.add(marque);
-    g.userData.marque = marque;
-    scene.add(g);
-    return g;
-  }
+  function faireZeppelin() { const g = zeppelinModele(THREE); scene.add(g); return g; }
   function faireGaz() {
     const g = new THREE.Group(), geo = new THREE.SphereGeometry(1, 10, 6);
     const m = new THREE.MeshBasicMaterial({ color: new THREE.Color(PALETTE.x), transparent: true, opacity: 0.32, depthWrite: false });

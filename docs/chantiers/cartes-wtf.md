@@ -316,3 +316,20 @@ Un paquet tire ses cartes **sans remise** (`tirerOffre` de cartes.js) : s'il y a
 - **Les cartes** : le fond est l'os (`.cs-c`, `.cs-b`), l'image vide sur la brume ; le liseré et les losanges du commun en brume (le gris os des caisses tirait sur le marron) ; les flancs du relief foncés au noir, plus à la terre ; les titres irisés de l'épique, du légendaire et du mythique en reflets foncés (`FONCE`), lisibles sur l'os.
 - **Les paquets** : leur couleur suit la rareté, plus la famille (la glaise de la musette et l'herbe morte de la percée étaient marron) : os au commun (encre sombre, flancs de brume), bleu horizon au brillant, rose du mythique au rose ; les dégradés du métal, les tranches, les soudures et le coussin foncés au noir. Le brillant : des reflets et une encre turquoise et bleu ciel (`REFLETS_BRILLANT`, une exception de la palette), sa lumière aussi.
 - **Pas touché** : les variantes anciennes du labo (le paquet ficelé, l'enveloppe, la caisse) ; le papier sombre du soir qui porte les cartes (celui du jeu) ; la terre comme encre des textes (le plus sombre de la palette).
+
+## Les paquets et les images qui tournent (Jérôme, 4 déc., v0.176.15)
+
+- **Les armes et les engins tournent** (« si c'est une arme, on doit voir l'arme en gros plan, sans fond, si possible une animation de rotation ; idem s'il s'agit
+  d'un véhicule ») : `outils/cartes-rotations.mjs` tourne une fois les modèles 3D du jeu (les objets parachutés, le Schneider, le SPAD, le zeppelin :
+  `zeppelinModele` de rendu/caprices.js) en 32 vues à fond transparent, en une bande `assets/cartes/<id>-tour.png` ; la carte en fait défiler le fond
+  (`.cs-rot`, 3,2 s). Seize cartes (`MODELES` de l'outil) ; les autres gardent leur scène du moteur. Piège : une bande large déplacée par `transform`
+  débordait de la carte (la 3D de l'ouverture ignore `overflow: hidden`) : c'est le fond qui défile, la boîte reste en place.
+- **La déchirure n'existe qu'au clic** : avant, la soudure du haut est droite ; `corps._dechirer()` pose la ligne irrégulière quand la déchirure commence.
+- **Les rayons sortent du milieu du sachet** : la couche de lumière est posée à mi-hauteur, derrière lui ; des rais naissent sans cesse (tous leurs traits
+  tirés au hasard : angle, longueur, largeur, opacité, flou du bord, durée de vie), s'éteignent et sont remplacés, jusqu'à l'effacement après la dernière carte.
+- **Les paquets « pauvres »** (Jérôme a retenu les quatre propositions) : une texture imprimée à l'encre (le grain du mat, les petits points du brillant, les
+  nuages du rose : un bruit SVG dont la valeur fait l'opacité d'une encre de la palette) ; l'illustration de la famille (le modèle de sa carte `vedette`,
+  data/cartes.js, qui tourne) dans une fenêtre à cadre doré biseauté (« l'image sur le booster n'a pas de cadre ») ; un reflet holographique qui suit le
+  curseur sur toute la face, et des crans plus marqués qui brillent sous lui ; un sceau doré en relief (« CYCLOPÉEN » autour, l'icône de la famille ; l'or
+  est l'orange des raretés éclairci d'os) ; la mise en scène du soir (`miseEnScene`) : les paquets tombent en tournant, rebondissent avec un froissement de
+  papier (`son.interface_('papier')` ; la déchirure : `'dechire'`), puis flottent et respirent au-dessus d'un halo de leur rareté.

@@ -4,10 +4,10 @@
 // s'expliquent au survol (la bulle et la place de son image : le glossaire du document).
 // Trois façons de dessiner le paquet, trois ouvertures, trois façons de dessiner la carte. Couleurs : la palette du jeu, plus celles des raretés
 // (l'exception des objets parachutés, RARETES_COULEURS) et la brillance du mythique. `prefers-reduced-motion` : tout est posé d'un coup.
-import { PALETTE as P, RARETES_COULEURS as RC, RARETES_BRILLANCE, REFLETS_BRILLANT as RB } from './palette.js?v=0.176.14';
-import { RARETES } from './data/largages.js?v=0.176.14';
-import { IMAGES_CARTES } from './data/cartes-images.js?v=0.176.14';
-import { CARTES as CARTES_JEU, FAMILLES_CARTES, GLOSSAIRE_CARTES, ORDRE_RARETES_CARTES, RARETES_CARTES } from './data/cartes.js?v=0.176.14';
+import { PALETTE as P, RARETES_COULEURS as RC, RARETES_BRILLANCE, REFLETS_BRILLANT as RB } from './palette.js?v=0.176.15';
+import { RARETES } from './data/largages.js?v=0.176.15';
+import { IMAGES_CARTES, ROTATIONS_CARTES, VUES_ROTATION } from './data/cartes-images.js?v=0.176.15';
+import { CARTES as CARTES_JEU, FAMILLES_CARTES, GLOSSAIRE_CARTES, ORDRE_RARETES_CARTES, RARETES_CARTES } from './data/cartes.js?v=0.176.15';
 
 const reduit = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 const el = (tag, cls = '', ...kids) => { const e = document.createElement(tag); if (cls) e.className = cls; e.append(...kids.flat().filter(k => k != null)); return e; };
@@ -92,6 +92,16 @@ const [M0, M1] = RARETES_BRILLANCE.relique;
 const LUMIERE_PAQUET = { commun: [P.o], brillant: [RC.rare, RB.ciel, RB.turquoise, P.o], rose: [M1, M0, M1, P.o] };
 // Le booster : brillant (des bandes de reflet aux tons de la palette, un éclat d'os qui suit le curseur), dentelé en haut et en bas, la bande du haut se déchire.
 // Le foil du mythique : des bandes rouge et rose (la brillance du mythique, RARETES_BRILLANCE) et des paillettes d'os, qui glissent avec le curseur.
+// La texture imprimée du sachet, à l'encre (Jérôme, 4 déc. : « une texture en fonction de la rareté : grain, petits points, nuages, avec de l'encre ») :
+// un bruit SVG (feTurbulence) dont la valeur devient l'opacité d'une encre ; le grain du mat (fin, serré), les nuages du rose (larges, doux) ; les points du
+// brillant sont une trame (deux grilles de points décalées). Rien n'est tiré au hasard du jeu : le bruit est celui du navigateur, à graine fixe.
+const encreSVG = (freq, oct, hex, k, c, graine) => {
+  const n = parseInt(hex.slice(1), 16), [r, g, b] = [(n >> 16) & 255, (n >> 8) & 255, n & 255].map(v => (v / 255).toFixed(3));
+  const svg = `<svg xmlns='http://www.w3.org/2000/svg' width='200' height='200'><filter id='f'><feTurbulence type='fractalNoise' baseFrequency='${freq}' numOctaves='${oct}' seed='${graine}' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 ${r} 0 0 0 0 ${g} 0 0 0 0 ${b} ${k} 0 0 0 ${-c}'/></filter><rect width='200' height='200' filter='url(%23f)'/></svg>`;
+  return `url("data:image/svg+xml,${svg.replace(/</g, '%3C').replace(/>/g, '%3E').replace(/"/g, "'")}")`;
+};
+// L'or du sceau : l'orange des raretés éclairci d'os, foncé de terre (des fondus de couleurs déjà permises)
+const OR = { clair: `color-mix(in srgb,${RC.legendaire} 22%,${P.o})`, moyen: `color-mix(in srgb,${RC.legendaire} 50%,${P.o})`, fonce: `color-mix(in srgb,${RC.legendaire} 50%,${P.t})` };
 const W_BO = 184, H_BO = 312, H_HAUT = 34, H_CARTE = 248;
 const CSS_BOOSTER = `
 .cs-incl{transform-origin:50% 50%}      /* (pas de will-change : le texte serait pixellisé à plat puis agrandi, flou une fois penché) */
@@ -104,7 +114,7 @@ const CSS_BOOSTER = `
   background-size:300% 300%,7px 7px;background-position:var(--mx,50%) var(--my,50%),0 0;animation:cs-foil 7s linear infinite alternate}
 .is-survol>.cs-foil{opacity:.6}
 @keyframes cs-foil{from{background-position:0% 30%,0 0}to{background-position:100% 70%,0 0}}
-.bo{all:unset;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:10px}
+.bo{all:unset;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:10px}.bo{position:relative}
 .bo:focus-visible .bo-corps{outline:2px solid ${P.n};outline-offset:6px}
 .bo .cs-nom{font-weight:600}.bo .cs-nb{color:${P.r};font-size:12px}
 .bo.is-on .cs-nom{color:${P.n}}
@@ -133,15 +143,16 @@ const CSS_BOOSTER = `
 @keyframes bo-holo{from{background-position:0% 0,100% 0}to{background-position:100% 0,0% 0}}
 @keyframes bo-lustre{from{background-position:0% 0}to{background-position:100% 0}}
 .bo-haut{position:absolute;inset:0;z-index:3;transform-origin:100% ${H_HAUT}px}
-.bo-hautf::before,.bo-face::before{content:"";position:absolute;left:0;right:0;height:15px;z-index:2;
-  background:repeating-linear-gradient(90deg,rgba(0,0,0,.22) 0 1px,transparent 1px 3px),linear-gradient(${rgba(P.o, .1)},rgba(0,0,0,.1))}
+.bo-hautf::before,.bo-face::before{content:"";position:absolute;left:0;right:0;height:15px;z-index:4;
+  background:linear-gradient(90deg,transparent calc(var(--mx,50%) - 24%),${rgba(P.o, .7)} var(--mx,50%),transparent calc(var(--mx,50%) + 24%)),
+    repeating-linear-gradient(90deg,rgba(0,0,0,.38) 0 1px,${rgba(P.o, .22)} 1px 2px,transparent 2px 3px),linear-gradient(${rgba(P.o, .2)},rgba(0,0,0,.2))}      /* (les crans marqués, et brillants là où passe le curseur) */
 .bo-hautf::after,.bo-face>.bo-soudure{content:"";position:absolute;left:0;right:0;height:1px;background:${rgba(P.o, .25)};box-shadow:0 1px 0 rgba(0,0,0,.35);z-index:2}
 .bo-hautf::before{top:0}.bo-face::before{bottom:0}.bo-hautf::after{top:15px}.bo-face>.bo-soudure{bottom:15px}
 .bo-hautf{position:absolute;inset:0;overflow:hidden}
 .bo-face{position:absolute;inset:0;overflow:hidden}
 .bo-pointilles{position:absolute;left:6px;right:6px;top:${H_HAUT - 1}px;height:0;border-top:1px dashed ${rgba(P.o, .4)};z-index:4;pointer-events:none}
 .bo-jeu{position:absolute;top:${H_HAUT + 16}px;left:0;right:0;text-align:center;font-family:'Antonio','Arial Narrow',sans-serif;font-weight:300;font-size:12px;letter-spacing:.32em;color:${P.o}}
-.bo-set{position:absolute;left:10px;right:10px;top:50%;transform:translateY(-50%);text-align:center;font-family:'Antonio','Arial Narrow',sans-serif;font-weight:300;font-size:38px;line-height:1.02;letter-spacing:.1em;text-transform:uppercase;color:${P.o}}
+.bo-set{position:absolute;left:10px;right:10px;top:${H_HAUT + 36}px;text-align:center;font-family:'Antonio','Arial Narrow',sans-serif;font-weight:300;font-size:34px;line-height:1.02;letter-spacing:.1em;text-transform:uppercase;color:${P.o}}
 /* les textes en vrai relief (Jérôme, 3 déc. : « un effet étrange sur le texte ; il faut un vrai effet 3D ») : la lettre est un bloc épais ; son flanc est une
    suite d'ombres pas à pas (un quart de pixel), dans le plan du paquet, que la pente déplace (--sx, --sy : inclinable) comme une vraie épaisseur vue de biais ;
    l'encre est une copie nette par-dessus. Les couches empilées en translateZ d'avant se dessinaient chacune à part : crénelées, dédoublées. */
@@ -177,6 +188,38 @@ const CSS_BOOSTER = `
 .bo-bouche{position:absolute;left:-8px;right:-8px;top:${H_HAUT - 26}px;height:44px;border-radius:50%;filter:blur(5px);pointer-events:none;opacity:0;mix-blend-mode:screen}
 .bo-etinc{position:absolute;width:3px;height:3px;rotate:45deg;pointer-events:none}
 .bo-flash{position:absolute;inset:0;pointer-events:none;z-index:80}
+/* la texture imprimée à l'encre, par rareté (Jérôme, 4 déc.) : le grain du mat, les petits points du brillant, les nuages du rose */
+.bo-texture{position:absolute;inset:0;pointer-events:none}
+.bo-commun .bo-texture{background:${encreSVG(0.85, 2, P.t, 1.5, 0.62, 3)},${encreSVG(0.06, 3, P.t, 1.4, 0.85, 9)};opacity:.75}
+.bo-brillant .bo-texture{background:radial-gradient(circle,color-mix(in srgb,color-mix(in srgb,${P.n} 30%,black) 70%,transparent) 0 .9px,transparent 1.3px) 0 0/5px 5px,
+  radial-gradient(circle,${rgba(RB.ciel, .4)} 0 .6px,transparent 1px) 2.5px 2.5px/5px 5px}
+.bo-rose .bo-texture{background:${encreSVG(0.012, 4, P.t, 2.2, 1.05, 5)},${encreSVG(0.02, 4, P.o, 1.9, 1.05, 11)};opacity:.8}
+/* le reflet holographique qui suit le curseur, sur toute la face (Jérôme, 4 déc. : « les paquets font pauvres ») */
+.bo-holo{position:absolute;inset:0;pointer-events:none;z-index:3;opacity:.22;transition:opacity .25s;mix-blend-mode:color-dodge;background-size:260% 260%;background-position:var(--mx,40%) var(--my,40%)}
+.is-survol .bo-holo{opacity:.7}.bo-brillant .is-survol .bo-holo{opacity:.42}
+.bo-commun .bo-holo{mix-blend-mode:soft-light;opacity:.45;background-image:linear-gradient(115deg,transparent 30%,${rgba(P.o, .9)} 46%,${rgba(P.r, .6)} 52%,transparent 68%)}
+.bo-commun .is-survol .bo-holo{opacity:1}
+.bo-brillant .bo-holo{background-image:linear-gradient(115deg,transparent 36%,${rgba(RB.turquoise, .55)} 43%,${rgba(P.o, .7)} 48%,${rgba(RB.ciel, .6)} 53%,${rgba(RB.turquoise, .4)} 58%,transparent 64%)}
+.bo-rose .bo-holo{background-image:linear-gradient(115deg,transparent 32%,${rgba(RC.legendaire, .5)} 39%,${rgba(P.o, .6)} 44%,${rgba(RC.rare, .5)} 49%,${rgba(RC.epique, .5)} 54%,${rgba(M1, .55)} 59%,transparent 66%)}
+/* l'illustration : le modèle vedette de la famille qui tourne, dans une fenêtre du sachet */
+.bo-illu{position:absolute;left:18px;right:18px;top:${H_HAUT + 128}px;height:102px;overflow:hidden;z-index:1;border-radius:3px;display:grid;place-items:center;
+  background:radial-gradient(ellipse 60% 62% at 50% 46%,${rgba(P.o, .6)},${rgba(P.o, .12)} 72%),rgba(0,0,0,.12);
+  border:3px solid;border-color:${OR.clair} ${OR.fonce} ${OR.fonce} ${OR.clair};      /* le cadre doré, biseauté (Jérôme, 4 déc. : « l'image sur le booster n'a pas de cadre ») */
+  box-shadow:0 0 0 1px ${P.t},0 0 0 3px ${OR.moyen},0 0 0 4px ${P.t},0 3px 5px 3px rgba(0,0,0,.4),inset 0 0 0 1px ${P.t},inset 0 3px 7px rgba(0,0,0,.45)}
+.bo-illu>img{width:100%;height:100%;object-fit:cover;image-rendering:pixelated}
+.bo-illu>i{font-style:normal;font-size:52px;color:${P.o}}
+/* le sceau doré en relief */
+.bo-sceau{position:absolute;right:6px;top:${H_HAUT + 102}px;width:46px;height:46px;transform:translateZ(1.2px) rotate(-12deg);filter:drop-shadow(0 2px 1px rgba(0,0,0,.55)) drop-shadow(0 -.5px 0 ${rgba(P.o, .5)})}
+.bo-sceau>svg{display:block}
+.bo-sceau::after{content:"";position:absolute;inset:3px;border-radius:50%;pointer-events:none;mix-blend-mode:screen;background:radial-gradient(circle at var(--mx,30%) var(--my,25%),${rgba(P.o, .75)},transparent 45%)}
+/* la mise en scène du soir : le halo de la rareté au sol, le paquet qui flotte et respire */
+.bo-sol{position:absolute;left:50%;top:${H_BO - 26}px;width:${Math.round(W_BO * 1.5)}px;height:58px;margin-left:-${Math.round(W_BO * 0.75)}px;border-radius:50%;pointer-events:none;
+  background:radial-gradient(closest-side,var(--sol),transparent);opacity:.35;filter:blur(7px);mix-blend-mode:screen}
+.bo-pose{animation:bo-flotte 3.2s ease-in-out infinite alternate;animation-delay:var(--retard,0s)}
+.bo-pose>.bo-sol{animation:bo-sol 3.2s ease-in-out infinite alternate;animation-delay:var(--retard,0s)}
+@keyframes bo-flotte{from{transform:translateY(0) scale(1)}to{transform:translateY(-9px) scale(1.012)}}
+@keyframes bo-sol{from{opacity:.7;transform:translateY(0) scale(1)}to{opacity:.4;transform:translateY(9px) scale(.86)}}
+@media (prefers-reduced-motion: reduce){.bo-pose,.bo-pose>.bo-sol{animation:none}}
 @media (prefers-reduced-motion: reduce){.cs-foil,.bo-metal::after,.bo-encre{animation:none}}
 `;
 export const CSS_CARTES = `
@@ -302,6 +345,12 @@ export const CSS_CARTES = `
 .t-relique .cs-rh{background-image:linear-gradient(100deg,${P.t} 5%,${FONCE(RC.legendaire)} 20%,${P.t} 32%,${FONCE(RC.rare)} 48%,${FONCE(RC.epique)} 62%,${FONCE(M0)} 78%,${P.t} 90%)}
 .cs-losanges.cs-relief>.cs-rh{background-size:200% 100%}
 /* l'image de la carte : une capture du moteur (outils/cartes-images.mjs), sinon la place vide et ce qu'elle montrera */
+.cs-image.cs-tour{background:radial-gradient(ellipse 58% 62% at 50% 44%,color-mix(in srgb,${P.o} 70%,${P.r}),${P.r} 78%)}
+.cs-tour::after{content:"";position:absolute;left:28%;right:28%;bottom:9%;height:9%;border-radius:50%;background:radial-gradient(closest-side,rgba(0,0,0,.3),transparent)}
+.cs-rot{position:absolute;inset:0;background:0 50%/${VUES_ROTATION * 100}% auto no-repeat;image-rendering:pixelated;z-index:1;
+  animation:cs-rot ${VUES_ROTATION / 10}s steps(${VUES_ROTATION}) infinite}      /* (le fond défile, la boîte ne bouge pas : une bande large déborderait de la carte, la 3D de l'ouverture ignorant le découpage) */
+@keyframes cs-rot{to{background-position-x:${(VUES_ROTATION / (VUES_ROTATION - 1) * 100).toFixed(4)}%}}
+@media (prefers-reduced-motion: reduce){.cs-rot{animation:none}}
 .cs-image>img{z-index:0;position:absolute;inset:0;width:100%;height:100%;object-fit:cover;image-rendering:pixelated;border-radius:inherit}
 .cs-c .cs-image{height:112px;border-radius:5px 5px 0 0}
 @keyframes cs-nuages{from{background-position:0% 0%}to{background-position:100% 100%}}
@@ -381,6 +430,8 @@ function texte(s) {
 const image = (id, C) => {
   const vide = () => [el('i', '', FAMILLES[C.famille].icone), el('span', '', `image : ${C.image}`)];
   const d = el('div', 'cs-image');
+  // une arme ou un engin : son modèle tourne, sans fond (Jérôme, 4 déc.) ; la bande de ses vues défile (outils/cartes-rotations.mjs)
+  if (ROTATIONS_CARTES.includes(id)) { const r = el('div', 'cs-rot'); r.style.backgroundImage = `url(assets/cartes/${id}-tour.png)`; d.classList.add('cs-tour'); d.append(r); return d; }
   if (!IMAGES_CARTES.includes(id)) { d.append(...vide()); return d; }      // (pas encore tournée : pas de requête qui échoue)
   const img = el('img'); img.alt = ''; img.decoding = 'async'; img.src = `assets/cartes/${id}.png`;
   img.onerror = () => { img.remove(); d.prepend(...vide()); };
@@ -478,7 +529,8 @@ export function choixPaquets(stage, style) {
     b.onclick = () => { rang.querySelectorAll('.cs-paquet').forEach(x => x.classList.toggle('is-on', x === b)); dit.textContent = `Choisi : ${FAMILLES[p.famille].nom} (dans cet exemple, ${p.cartes.length} cartes)`; };
     rang.append(b);
   });
-  r.append(rang, dit);
+  r.append(rang, dit, rejouer);
+  poser();
 }
 
 // ─── Les variantes : la carte, la même en trois raretés ───────────────────────────────────────────
@@ -593,53 +645,105 @@ const dentsBas = (n, h) => Array.from({ length: n * 2 + 1 }, (_, i) => `${((1 - 
 
 // L'épaisseur du paquet : le papier et le bombé, et 0,6 mm par carte (avec l'air du sachet), à l'échelle des cartes (MM) ; une tranche par pixel d'épaisseur
 const EPAISSEUR = { papier: 1.6, carte: 0.6 };      // (le bombé du sachet compte : 5 cartes font ~4,6 mm)
+// le sceau de la famille, en relief : un disque doré cranté, « CYCLOPÉEN » tout autour, l'icône de la famille au centre
+let nSceau = 0;
+function sceau(F) {
+  const id = `bo-sc${++nSceau}`, R = 23, dents = Array.from({ length: 48 }, (_, k) => { const a = k / 48 * Math.PI * 2, r = k % 2 ? R : R - 1.6; return `${(R + r * Math.cos(a)).toFixed(2)},${(R + r * Math.sin(a)).toFixed(2)}`; }).join(' ');
+  const e = el('div', 'bo-sceau');
+  e.innerHTML = `<svg viewBox="0 0 ${2 * R} ${2 * R}" width="${2 * R}" height="${2 * R}" aria-hidden="true"><defs><path id="${id}" d="M ${R} ${R} m -15.5 0 a 15.5 15.5 0 1 1 31 0 a 15.5 15.5 0 1 1 -31 0"/>`
+    + `<radialGradient id="${id}g" cx="35%" cy="30%" r="80%"><stop offset="0" stop-color="${OR.clair}"/><stop offset=".55" stop-color="${OR.moyen}"/><stop offset="1" stop-color="${OR.fonce}"/></radialGradient></defs>`
+    + `<polygon points="${dents}" fill="url(#${id}g)"/><circle cx="${R}" cy="${R}" r="${R - 4}" fill="none" stroke="${OR.fonce}" stroke-width=".8"/><circle cx="${R}" cy="${R}" r="${R - 11.5}" fill="none" stroke="${OR.fonce}" stroke-width=".7"/>`
+    + `<text font-family="Antonio,'Arial Narrow',sans-serif" font-size="5.6" letter-spacing=".9" fill="${OR.fonce}"><textPath href="#${id}">CYCLOPÉEN ✦ CYCLOPÉEN ✦</textPath></text>`
+    + `<text x="${R}" y="${R + 4.2}" text-anchor="middle" font-size="12" font-weight="700" fill="${OR.fonce}">${F.icone}</text></svg>`;
+  return e;
+}
+// l'illustration du paquet : le modèle de la carte vedette de la famille qui tourne (la bande d'outils/cartes-rotations.mjs), sinon son image fixe
+function illustration(F) {
+  const d = el('div', 'bo-illu'), v = F.vedette;
+  if (v && ROTATIONS_CARTES.includes(v)) { const r = el('div', 'cs-rot'); r.style.backgroundImage = `url(assets/cartes/${v}-tour.png)`; d.append(r); }
+  else if (v && IMAGES_CARTES.includes(v)) { const i = el('img'); i.alt = ''; i.src = `assets/cartes/${v}.png`; d.append(i); }
+  else d.append(el('i', '', F.icone));
+  return d;
+}
 export function booster(p, { nb = true, graine = 7 } = {}) {
   const F = FAMILLES[p.famille], rar = p.rarete || 'brillant';
   const b = el('button', `bo bo-${rar}`); b.type = 'button';
   b.setAttribute('aria-label', `Paquet : ${F.nom}, ${RARETES_PAQUET[rar]}, 3 à 5 cartes`);
   const ligne = ligneDechirure(alea(graine + p.famille.length * 977));
-  const L = ligne.map(([x, y]) => `${x}px ${y}px`);
+  const L = ligne.map(([x, y]) => `${x}px ${y}px`), droit = [`0px ${H_HAUT}px`, `${W_BO}px ${H_HAUT}px`];
   const fini = rar === 'commun' ? 'bo-mat' : rar === 'rose' ? 'bo-metal bo-rosee' : 'bo-metal';
-  const clipBas = `polygon(${[...L, ...dentsBas(32, 3)].join(',')})`, clipHaut = `polygon(${[...dentsHaut(32, 3), ...[...L].reverse()].join(',')})`;
+  // avant le clic, la soudure du haut est droite : la déchirure n'existe pas encore (Jérôme, 4 déc. : « je ne veux pas voir les déchirures avant le clic ») ;
+  // `corps._dechirer()` pose la ligne irrégulière au premier geste de l'ouverture
+  const clips = {
+    bas: [`polygon(${[...droit, ...dentsBas(32, 3)].join(',')})`, `polygon(${[...L, ...dentsBas(32, 3)].join(',')})`],
+    haut: [`polygon(${[...dentsHaut(32, 3), ...[...droit].reverse()].join(',')})`, `polygon(${[...dentsHaut(32, 3), ...[...L].reverse()].join(',')})`],
+  };
   const ep = (EPAISSEUR.papier + p.cartes.length * EPAISSEUR.carte) * MM, n = Math.max(2, Math.round(ep));
   // les tranches : de la plus sombre (le dos) à la plus claire (contre la face) ; la face est à z = 0, le dos à z = -ep
-  const tranches = clip => Array.from({ length: n }, (_, k) => {
-    const t = el('div', 'bo-tranche');
-    t.style.clipPath = clip; t.style.transform = `translateZ(${(-ep + k * ep / n).toFixed(2)}px)`;
+  const tranches = cote => Array.from({ length: n }, (_, k) => {
+    const t = el('div', 'bo-tranche'); t.dataset.clip = cote;
+    t.style.transform = `translateZ(${(-ep + k * ep / n).toFixed(2)}px)`;
     t.style.background = `color-mix(in srgb, var(--fam) ${Math.round(45 + 35 * k / n)}%, var(--fond-tranche, black))`;
     return t;
   });
-  const face = el('div', `bo-face ${fini}`, el('div', 'bo-coussin'), el('div', 'bo-soudure'));
-  const hautF = el('div', `bo-hautf ${fini}`, el('div', 'bo-coussin'));
-  face.style.clipPath = clipBas; hautF.style.clipPath = clipHaut;
+  // la face : le fond (mat ou métal), la texture à l'encre, l'illustration, le reflet holographique qui suit le curseur, le coussin (le bombé)
+  const couches = () => [el('div', 'bo-texture'), el('div', 'bo-holo'), el('div', 'bo-coussin')];
+  const face = el('div', `bo-face ${fini}`, el('div', 'bo-texture'), illustration(F), el('div', 'bo-holo'), el('div', 'bo-coussin'), el('div', 'bo-soudure'));
+  const hautF = el('div', `bo-hautf ${fini}`, ...couches());
+  face.dataset.clip = 'bas'; hautF.dataset.clip = 'haut';
   if (rar === 'rose') { face.append(el('div', 'cs-foil')); hautF.append(el('div', 'cs-foil')); }
   // les textes en relief, posés sur la face (hors de son découpage : un découpage aplatit ce qu'il contient)
   const texte3d = (cls, t) => { const e = el('div', `${cls} bo-txt`, el('div', 'bo-ext', t), el('div', 'bo-encre', t)); e.lastChild.setAttribute('aria-hidden', 'true'); return e; };
-  const jeu = texte3d('bo-jeu', 'CYCLOPÉEN'), set = texte3d('bo-set', F.nom);
-  const bas = el('div', 'bo-3d', ...tranches(clipBas), face, jeu, set), haut = el('div', 'bo-haut bo-3d', ...tranches(clipHaut), hautF);
+  const jeu = texte3d('bo-jeu', 'CYCLOPÉEN'), set = texte3d('bo-set', F.nom), sc = sceau(F);
+  const bas = el('div', 'bo-3d', ...tranches('bas'), face, jeu, set, sc), haut = el('div', 'bo-haut bo-3d', ...tranches('haut'), hautF);
   const cartes = el('div', 'bo-cartes'); cartes.style.transform = `translateZ(${(-ep / 2).toFixed(2)}px)`;      // (dans le paquet, entre le dos et la face)
   const ombre = el('div', 'bo-ombre'); ombre.style.transform = `translateZ(${(-ep - 2).toFixed(2)}px)`;
   const corps = el('div', 'bo-corps', ombre, cartes, bas, haut, el('div', 'bo-pointilles'), rar === 'commun' ? null : el('div', 'cs-reflet'));
+  const poserClips = k => corps.querySelectorAll('[data-clip]').forEach(e => { e.style.clipPath = clips[e.dataset.clip][k]; });
+  poserClips(0);
+  corps._dechirer = () => poserClips(1);
   // la couleur du paquet suit sa rareté (Jérôme, 4 déc. : plus aucun marron ; « os » pour le commun, le brillant bleu, le rose mythique)
   corps.style.setProperty('--fam', COULEUR_PAQUET[rar]);
   if (rar === 'commun') corps.style.setProperty('--fond-tranche', P.r);
   corps.style.setProperty('--flanc', rar === 'commun' ? P.r : `color-mix(in srgb, ${rar === 'rose' ? M0 : COULEUR_PAQUET[rar]} 55%, black)`);      // (le flanc des lettres : la couleur du paquet, foncée ; gris de brume sur l'os)
   corps._ligne = ligne; corps._ep = ep;
   inclinable(corps, 22, { balance: rar === 'commun' ? 2.5 : 5 });      // (tous se balancent un peu : l'épaisseur des lettres se voit)
-  b.append(...[corps, el('span', 'cs-nom', F.nom), nb ? el('span', 'cs-nb', `${RARETES_PAQUET[rar]} · 3 à 5 cartes`) : null].filter(Boolean));
+  b.append(...[el('div', 'bo-sol'), corps, el('span', 'cs-nom', F.nom), nb ? el('span', 'cs-nb', `${RARETES_PAQUET[rar]} · 3 à 5 cartes`) : null].filter(Boolean));
+  b.querySelector('.bo-sol').style.setProperty('--sol', LUMIERE_PAQUET[rar][0]);
   return b;
+}
+
+/* La mise en scène des paquets du soir (Jérôme, 4 déc.) : ils tombent sur la table un à un en tournant, rebondissent (un froissement de papier : `bruit`),
+   puis flottent et respirent au-dessus d'un halo de leur rareté. `boutons` : les paquets (booster), déjà dans la page. */
+export function miseEnScene(boutons, { bruit = () => {} } = {}) {
+  boutons.forEach((b, i) => {
+    if (reduit()) { b.classList.add('bo-pose'); return; }
+    const sens = i % 2 ? 1 : -1, tour = sens * (160 + i * 70);
+    b.style.opacity = 0;
+    const a = b.animate([
+      { transform: `translateY(-520px) rotate(${tour}deg) scale(.7)`, opacity: 0 },
+      { transform: `translateY(-380px) rotate(${tour * 0.75}deg) scale(.8)`, opacity: 1, offset: 0.15 },
+      { transform: `translateY(10px) rotate(${-sens * 4}deg) scale(1.02)`, offset: 0.72, easing: 'ease-out' },
+      { transform: `translateY(-14px) rotate(${sens * 2}deg) scale(1)`, offset: 0.86, easing: 'ease-in' },
+      { transform: 'translateY(0) rotate(0) scale(1)', opacity: 1 }], { duration: 1100, delay: 120 + i * 260, easing: 'cubic-bezier(.45,0,.75,.4)', fill: 'backwards' });
+    setTimeout(() => { if (b.isConnected) bruit('papier'); }, 120 + i * 260 + 790);
+    a.finished.then(() => { b.style.opacity = ''; b.classList.add('bo-pose'); b.style.setProperty('--retard', `${-(i * 1.3).toFixed(1)}s`); }).catch(() => {});
+  });
 }
 
 export function choixBoosters(stage) {
   const r = cadre(stage, 'Le soir : choisissez un paquet', 'Trois familles, trois raretés de paquet : mat, brillant, rose (toujours un mythique). Survolez un paquet : il penche vers le curseur.');
   const rang = el('div', 'cs-rang'), dit = el('p', 'cs-legende', 'Aucun paquet choisi');
-  rang.style.gap = '40px';
+  rang.style.gap = '40px'; rang.style.marginTop = '34px';
+  const poser = () => miseEnScene([...rang.querySelectorAll('.bo')]);
+  const rejouer = el('div', 'cs-pied', bouton('Rejouer la chute', () => { rang.querySelectorAll('.bo').forEach(b => { b.getAnimations().forEach(a => a.cancel()); b.classList.remove('bo-pose'); }); poser(); }));
   TIRAGE.forEach(p => {
     const b = booster(p);
     b.onclick = () => { rang.querySelectorAll('.bo').forEach(x => x.classList.toggle('is-on', x === b)); dit.textContent = `Choisi : ${FAMILLES[p.famille].nom} (dans cet exemple, ${p.cartes.length} cartes)`; };
     rang.append(b);
   });
-  r.append(rang, dit);
+  r.append(rang, dit, rejouer);
+  poser();
 }
 
 // Les éclats de papier : de petits morceaux qui sautent de la déchirure, retombent en tournant et s'effacent
@@ -673,7 +777,7 @@ function etincellesOuverture(parent, x, y, coul, u, n) {
    sont posées de face, à choisir : `cartes[i].i` est la place de la carte dans le paquet). Le labo et le soir du jeu (hud/cartes-soir.js) s'en servent. Rend le paquet. */
 const PERSP = 'perspective(800px)';
 const ECLAT = { rare: 7, epique: 10, legendaire: 13, relique: 16 };      // l'éclat d'une carte qui se pose : jusqu'où il s'élargit
-export function deroulerOuverture(table, p, { u, graine, vivant = () => true, surChoix }) {
+export function deroulerOuverture(table, p, { u, graine, vivant = () => true, surChoix, bruit = () => {} }) {
   const cartes = p.cartes.map(([id, t], i) => ({ id, t, i })).sort((a, b) => CRANS[a.t] - CRANS[b.t] || a.i - b.i);
   const b = booster({ ...p, cartes: cartes.map(c => [c.id, c.t]) }, { nb: false, graine });
   const corps = b.querySelector('.bo-corps'), haut = b.querySelector('.bo-haut'), ombre = b.querySelector('.bo-ombre'), ligne = corps._ligne;
@@ -701,16 +805,32 @@ export function deroulerOuverture(table, p, { u, graine, vivant = () => true, su
     const bouche = el('div', 'bo-bouche');
     bouche.style.background = `radial-gradient(ellipse 50% 50% at 50% 55%,${P.o} 0%,${coul} 38%,transparent 72%)`; bouche.style.transform = 'translateZ(1.5px)';
     corps.append(fente, bouche);
-    // la couche de lumière, posée sur la table à l'ouverture du sachet (le sachet passe devant : la lumière sort par le haut)
-    { const rb = b.getBoundingClientRect(), rt = table.getBoundingClientRect(); halo.style.left = `${(rb.left - rt.left + rb.width / 2).toFixed(1)}px`; halo.style.top = `${(rb.top - rt.top + H_HAUT).toFixed(1)}px`; }
+    // la couche de lumière, posée sur la table au MILIEU du sachet (Jérôme, 4 déc. : « les rayons sortent de l'intérieur du booster, environ à la moitié de sa
+    // hauteur ») : le sachet passe devant, les rayons en sortent par l'ouverture (et, plus pâles, par les flancs quand ils penchent beaucoup)
+    { const rc = corps.getBoundingClientRect(), rt = table.getBoundingClientRect(); halo.style.left = `${(rc.left - rt.left + rc.width / 2).toFixed(1)}px`; halo.style.top = `${(rc.top - rt.top + rc.height / 2).toFixed(1)}px`; }
     b.style.zIndex = 60;
-    const rais = [], nRais = 6 + niv * 3 + Math.floor(u() * 4), ouverture = 38 + niv * 7;      // (9 à 12 rais au commun, 21 à 24 au mythique ; un éventail de ±45° à ±73°)
-    for (let k = 0; k < nRais; k++) {
-      const r = el('div', 'bo-rai'), a = (u() + u() - 1) * ouverture, L = 120 + u() * (110 + niv * 45), w = 5 + u() * u() * (22 + niv * 6);
-      r.style.cssText = `left:${(-w / 2).toFixed(1)}px;width:${w.toFixed(1)}px;height:${L.toFixed(0)}px;filter:blur(${(1 + u() * 4).toFixed(1)}px);transform:rotate(${a.toFixed(1)}deg);background:linear-gradient(to top,${u() < 0.35 ? P.o : coul} 0%,${rgba(tons[Math.floor(u() * tons.length)], 0.55)} ${(20 + u() * 30).toFixed(0)}%,transparent 100%)`;
-      r._a = a; r._op = Math.min(0.9, force * (0.25 + u() * 0.55)); rais.push(r);
-    }
-    halo.append(lumiere, ...rais); table.append(halo);
+    lumiere.style.height = `${H_BO / 2 + 280}px`;
+    halo.append(lumiere); table.append(halo);
+    /* les rayons : de puissants rais qui jaillissent, s'éteignent et sont remplacés par d'autres, sans fin, jusqu'à ce que la lumière s'efface ; TOUT est tiré
+       au hasard : l'angle, la longueur, la largeur, l'opacité, le flou du bord (le « feather »), la durée de vie. Plus nombreux et plus vifs selon la rareté. */
+    const ouverture = 20 + niv * 5;      // (un éventail de ±25° au commun à ±45° au mythique)
+    const rai = () => {
+      const r = el('div', 'bo-rai'), a = (u() + u() - 1) * ouverture, L = H_BO / 2 + 70 + u() * (150 + niv * 55), w = 3 + u() * u() * (34 + niv * 9);
+      const flou = u() * u() * 11, op = Math.min(1, force * (0.55 + u() * 0.7)), vie = 450 + u() * 1500, ton = tons[Math.floor(u() * tons.length)];
+      r.style.cssText = `left:${(-w / 2).toFixed(1)}px;width:${w.toFixed(1)}px;height:${L.toFixed(0)}px;filter:blur(${flou.toFixed(1)}px);background:linear-gradient(to top,${P.o} 0%,${P.o} ${(H_BO / 2 / L * 100).toFixed(0)}%,${rgba(ton, 0.85)} ${(55 + u() * 25).toFixed(0)}%,transparent 100%)`;
+      halo.append(r);
+      if (reduit()) { r.style.opacity = op * 0.7; r.style.transform = `rotate(${a.toFixed(1)}deg)`; return; }
+      const da = (u() - 0.5) * 8, monte = 0.06 + u() * 0.2;
+      r.animate([{ opacity: 0, transform: `rotate(${a.toFixed(1)}deg) scaleY(.55)` }, { opacity: op, transform: `rotate(${(a + da * monte).toFixed(1)}deg) scaleY(1)`, offset: monte },
+        { opacity: op * (0.6 + u() * 0.4), transform: `rotate(${(a + da * 0.7).toFixed(1)}deg) scaleY(1.04)`, offset: 0.6 + u() * 0.2 },
+        { opacity: 0, transform: `rotate(${(a + da).toFixed(1)}deg) scaleY(1.08)` }], { duration: vie, easing: 'ease-out', fill: 'forwards' }).finished.then(() => r.remove()).catch(() => {});
+    };
+    let rayons = false;
+    const jaillir = async () => {      // (lancé à l'ouverture ; s'arrête avec la lumière ou le départ de l'écran)
+      for (let k = 0; k < 4 + niv * 2; k++) rai();
+      if (reduit()) return;
+      while (halo.isConnected && vivant()) { rai(); if (u() < 0.15 * niv) rai(); await attendre(60 + u() * (260 - niv * 30)); }
+    };
     if (!reduit()) {
       const duree = 260 + niv * 170, amp = 0.6 + niv * 0.9, rot = 0.3 + niv * 0.45, kf = [];
       for (let k = 0; k <= 10; k++) { const a = k / 10 * amp, r = k / 10 * rot; kf.push({ transform: `${PERSP} translate(${((u() - 0.5) * 2 * a).toFixed(2)}px,${((u() - 0.5) * a).toFixed(2)}px) rotate(${((u() - 0.5) * 2 * r).toFixed(2)}deg)` }); }
@@ -721,6 +841,7 @@ export function deroulerOuverture(table, p, { u, graine, vivant = () => true, su
       if (!vivant()) return;
     } else fente.style.opacity = force;
     // 1. la déchirure court de gauche à droite : la bande se soulève et se recourbe vers nous à mesure (charnière au bout droit), des éclats sautent là où le papier cède
+    corps._dechirer(); bruit('dechire');
     const pas = reduit() ? 1 : 9;
     for (let k = 1; k <= pas; k++) {
       if (!vivant()) return;
@@ -735,12 +856,7 @@ export function deroulerOuverture(table, p, { u, graine, vivant = () => true, su
     anim(lumiere, [{ opacity: 0, transform: `scaleY(.2)` }, { opacity: force, transform: `scaleY(${(0.5 + niv * 0.12).toFixed(2)})` }], { duration: 500, easing: 'ease-out' });
     anim(bouche, [{ opacity: 0, transform: 'translateZ(1.5px) scaleX(.4)' }, { opacity: Math.min(1, force + 0.15), transform: 'translateZ(1.5px) scaleX(1)' }], { duration: 400, easing: 'ease-out' });
     if (!reduit()) setTimeout(() => { if (bouche.isConnected) bouche.animate([{ opacity: Math.min(1, force + 0.15) }, { opacity: force * 0.7 }], { duration: 700 + u() * 500, iterations: Infinity, direction: 'alternate', easing: 'ease-in-out', fill: 'both' }); }, 420);
-    for (const r of rais) {      // chaque rai s'allume à son heure, puis vacille et dérive un peu (aléatoire : sa durée, son amplitude)
-      if (reduit()) { r.style.opacity = r._op; continue; }
-      const d = u() * 450, v = 900 + u() * 1600, da = (u() - 0.5) * 6;
-      r.animate([{ opacity: 0, transform: `rotate(${r._a}deg) scaleY(.3)` }, { opacity: r._op, transform: `rotate(${r._a}deg) scaleY(1)` }], { duration: 500, delay: d, easing: 'ease-out', fill: 'forwards' })
-        .finished.then(() => { if (r.isConnected) r.animate([{ opacity: r._op, transform: `rotate(${r._a}deg)` }, { opacity: r._op * (0.35 + u() * 0.4), transform: `rotate(${(r._a + da).toFixed(1)}deg)` }], { duration: v, iterations: Infinity, direction: 'alternate', easing: 'ease-in-out', fill: 'both' }); }).catch(() => {});
-    }
+    if (!rayons) { rayons = true; jaillir(); }
     if (niv === 5 && !reduit()) {      // l'éclair du mythique
       const flash = el('div', 'bo-flash'); flash.style.background = `radial-gradient(circle at 50% 60%,${P.o},${rgba(M1, .6)} 40%,transparent 75%)`; table.append(flash);
       anim(flash, [{ opacity: 0 }, { opacity: 0.85, offset: .2 }, { opacity: 0 }], { duration: 650, easing: 'ease-out' }).finished.then(() => flash.remove());

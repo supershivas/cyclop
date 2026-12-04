@@ -4,7 +4,7 @@
    Les bruitages (Jérôme, v0.99.6 : la synthèse était « très mauvaise ») : des mp3 CC0 de `assets/sons/` (catalogue et choix : `data/sons.js`), décodés au premier geste du joueur ;
    une famille dont le fichier manque ou n'est pas encore décodé retombe sur la synthèse d'avant (aucune erreur, aucun silence). Variantes, hauteur et voix simultanées : tirées/limitées ici, avec le générateur local.
    Le hasard du son est un petit générateur local (la graine de la bataille n'est jamais touchée). L'espace : un son loin est plus faible et vient du côté où il est (`ecoute` : le centre de la vue, en mètres du secteur, et sa largeur). */
-import { SONS, DOSSIER_SONS, VOIX } from './data/sons.js?v=0.176.14';
+import { SONS, DOSSIER_SONS, VOIX } from './data/sons.js?v=0.176.15';
 const borne = (v, a, b) => v < a ? a : v > b ? b : v;
 const COMMUN = { effets: 0.7, musique: 0.5 };
 // ── La playlist : les fichiers de `assets/music/`. `humeur` : quand le champ la demande, on y passe en fondu (comme `lieu` dans Kingvi) ──
@@ -214,6 +214,9 @@ export function creerSon(prefs = {}) {
     if (genre === 'refus') ton(150, 90, 0.18, { type: 'square', gain: 0.18 });
     else if (genre === 'ordre') ton(520, 520, 0.07, { type: 'triangle', gain: 0.15 });
     else if (genre === 'pret') { ton(440, 440, 0.12, { type: 'triangle', gain: 0.15 }); }
+    // les paquets du soir (Jérôme, 4 déc.) : un froissement de papier quand un paquet se pose sur la table, la déchirure quand on l'ouvre
+    else if (genre === 'papier') { for (let k = 0; k < 6; k++) setTimeout(() => eclat(0.025 + alea() * 0.06, { type: 'highpass', f0: 2200 + alea() * 3500, f1: 1400, q: 0.7, gain: 0.1 + alea() * 0.08, pan: (alea() - 0.5) * 0.4 }), k * 28 + alea() * 40); }
+    else if (genre === 'dechire') { for (let k = 0; k < 12; k++) setTimeout(() => eclat(0.04 + alea() * 0.05, { type: 'bandpass', f0: 3800 - k * 150, f1: 1100 + alea() * 600, q: 1.1, gain: 0.16 + alea() * 0.1, pan: -0.3 + k * 0.05 }), k * 42 + alea() * 20); }
   }
 
   // ─── La musique : deux platines (un morceau qui monte, l'autre qui s'éteint), comme dans Kingvi ───

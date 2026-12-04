@@ -138,11 +138,13 @@ for (const id of ids) {
   console.log(`✓ ${id}`, JSON.stringify(await page.evaluate(() => { const s = __jeu.state(); return [s.heure, s.minute, s.phase, s.pause, __M.B.etat.temps, __M.B.etat.barrages.length, __M.B.etat.impacts.length]; })));
 }
 
-// la liste des images qui existent (le dessin des cartes ne demande que celles-là : pas de requête qui échoue)
+// les listes des images qui existent (le dessin des cartes ne demande que celles-là : pas de requête qui échoue) ; les rotations : outils/cartes-rotations.mjs
 {
   const { readdir } = await import('node:fs/promises');
-  const liste = (await readdir('assets/cartes')).filter(f => f.endsWith('.png')).map(f => f.slice(0, -4)).sort();
-  await writeFile('js/data/cartes-images.js', `// Les cartes dont l'image est tournée dans le moteur (assets/cartes/<id>.png) : écrit par outils/cartes-images.mjs, ne pas retoucher à la main.\nexport const IMAGES_CARTES = [${liste.map(i => `'${i}'`).join(', ')}];\n`);
+  const f = (await readdir('assets/cartes')).filter(n => n.endsWith('.png'));
+  const fixes = f.filter(n => !n.endsWith('-tour.png')).map(n => n.slice(0, -4)).sort(), tours = f.filter(n => n.endsWith('-tour.png')).map(n => n.slice(0, -9)).sort();
+  const vues = (await readFile('js/data/cartes-images.js', 'utf8').catch(() => '')).match(/VUES_ROTATION = (\d+)/)?.[1] ?? 32;
+  await writeFile('js/data/cartes-images.js', `// Les cartes dont l'image est tournée dans le moteur (assets/cartes/<id>.png) et celles dont le modèle tourne (assets/cartes/<id>-tour.png, ${vues} vues) :\n// écrit par outils/cartes-images.mjs et outils/cartes-rotations.mjs, ne pas retoucher à la main.\nexport const IMAGES_CARTES = [${fixes.map(i => `'${i}'`).join(', ')}];\nexport const ROTATIONS_CARTES = [${tours.map(i => `'${i}'`).join(', ')}];\nexport const VUES_ROTATION = ${vues};\n`);
 }
 
 if (PLANCHE) {

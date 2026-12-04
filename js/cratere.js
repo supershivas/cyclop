@@ -9,8 +9,8 @@
    `eclats` (de petits creux et monticules autour). Même logique de jeu :
    mêmes profondeur au centre (donc `plancher` et dureté, appliqués par
    `impact`), à peu près le même volume creusé, mêmes `rayon` et `letal`. */
-import { hash2 } from './lib/rng.js?v=0.176.14';
-import { CALIBRES } from './data/calibres.js?v=0.176.14';
+import { hash2 } from './lib/rng.js?v=0.176.15';
+import { CALIBRES } from './data/calibres.js?v=0.176.15';
 
 export const FORMES = {
   actuel: null,

@@ -151,7 +151,7 @@ node outils/deux.mjs                     # le jeu à deux : deux pages s'appaire
 node scripts/mesure.mjs                  # 8 000 soldats : simulation et rendu
 node scripts/trois-jours.mjs             # trois jours de bataille, captures chaque soir
 node outils/trailer.mjs --essai          # le trailer tourné dans le moteur (plans : outils/trailer-plans.mjs ; sans --essai : toutes les images puis le mp4, ffmpeg)
-node outils/cartes-images.mjs --planche  # les images des cartes du soir, une scène du moteur par carte (assets/cartes/ ; --carte id,id ; ~15 min)
+node outils/cartes-images.mjs --planche  # les images des cartes du soir, une scène du moteur par carte (~15 min) ; les armes : cartes-rotations
 node outils/stamp.mjs                    # après chaque changement de version.json (l'outil de game-system, puis les exemples des commentaires de js/lib remis sans `?v=` : la synchronisation les défait)
 ```
 

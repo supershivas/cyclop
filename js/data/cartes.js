@@ -9,13 +9,14 @@
 // Les effets (ce que la carte fait en jeu, rareté par rareté) : data/cartes-effets.js, joués par js/cartes-effets.js (S1, 29 nov.).
 
 // Les six familles (Jérôme, 26 nov. : « six, trois tirées chaque soir » ; 27 nov. : la percée et la main remplacent les engins et les largages)
+// `vedette` : la carte dont l'image (le modèle qui tourne) illustre le paquet de la famille (Jérôme, 4 déc. : « les paquets font pauvres »)
 export const FAMILLES_CARTES = {
-  musette:  { nom: 'La musette', icone: '✹', dit: 'des obus à viser' },
-  caprices: { nom: 'Les caprices', icone: '❖', dit: 'des caprices en poche' },
-  hommes:   { nom: 'Les hommes', icone: 'R', dit: 'nos régiments' },
-  percee:   { nom: 'La percée', icone: 'C', dit: 'des engins qui ouvrent un assaut' },
-  main:     { nom: 'La main', icone: '⌖', dit: 'des armes pour l\'homme qu\'on incarne' },
-  maudites: { nom: 'Les maudites', icone: '☠', dit: 'un gros bonus, un défaut' },
+  musette:  { nom: 'La musette', icone: '✹', dit: 'des obus à viser', vedette: 'quatreCents' },
+  caprices: { nom: 'Les caprices', icone: '❖', dit: 'des caprices en poche', vedette: 'zeppelin' },
+  hommes:   { nom: 'Les hommes', icone: 'R', dit: 'nos régiments', vedette: 'flammes' },
+  percee:   { nom: 'La percée', icone: 'C', dit: 'des engins qui ouvrent un assaut', vedette: 'ftMatin' },
+  main:     { nom: 'La main', icone: '⌖', dit: 'des armes pour l\'homme qu\'on incarne', vedette: 'chauchat' },
+  maudites: { nom: 'Les maudites', icone: '☠', dit: 'un gros bonus, un défaut', vedette: 'charsFous' },
   // en stock (Jérôme, 27 nov. : « peu d'utilité, gardées en stock mais pas en jeu ») : leurs cartes restent dans les données, jamais tirées
   largages: { nom: 'Les largages', icone: '⊕', dit: 'les caisses parachutées', stock: true },
   engins:   { nom: 'Les engins', icone: 'C', dit: 'chars, avions, armes', stock: true },

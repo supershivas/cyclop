@@ -2,17 +2,17 @@
    Trois paquets (trois familles) ; on en déchire un, ses 3 à 5 cartes sortent de face, on en garde une, « Continuer la bataille » lance la nuit. Le dessin est celui du labo
    (js/labo-cartes-soir.js : `booster`, `carte`, `deroulerOuverture`) ; la règle est celle de cartes.js (`offrirCartes`, `ouvrirPaquet`, `garderCarte`), qui dit ses refus.
    Reprise : une partie relue le soir retrouve son offre (`etat.cartes.offre`) ; un paquet déjà ouvert se rejoue d'un clic, une carte déjà gardée se montre avec « Continuer ».
-   `ctx` : { $, bataille, passer, sauvegarder, dire }. Même forme que la soirée (`montrer`, `fermer`) : nuit.js choisit l'écran du soir selon l'édition. */
-import { el, bouton, info } from './papier-nuit.js?v=0.176.14';
-import { booster, carte, brancherBulles, deroulerOuverture, alea, CSS_CARTES } from '../labo-cartes-soir.js?v=0.176.14';
-import { offrirCartes, ouvrirPaquet, garderCarte } from '../cartes.js?v=0.176.14';
-import { CARTES, FAMILLES_CARTES, PAQUETS } from '../data/cartes.js?v=0.176.14';
-import { RARETES } from '../data/largages.js?v=0.176.14';
-import { t } from '../textes.js?v=0.176.14';
-import { PALETTE as P } from '../palette.js?v=0.176.14';
+   `ctx` : { $, bataille, passer, sauvegarder, dire, bruit (un son de l'interface : 'papier', 'dechire') }. Même forme que la soirée (`montrer`, `fermer`) : nuit.js choisit l'écran du soir selon l'édition. */
+import { el, bouton, info } from './papier-nuit.js?v=0.176.15';
+import { booster, carte, brancherBulles, deroulerOuverture, miseEnScene, alea, CSS_CARTES } from '../labo-cartes-soir.js?v=0.176.15';
+import { offrirCartes, ouvrirPaquet, garderCarte } from '../cartes.js?v=0.176.15';
+import { CARTES, FAMILLES_CARTES, PAQUETS } from '../data/cartes.js?v=0.176.15';
+import { RARETES } from '../data/largages.js?v=0.176.15';
+import { t } from '../textes.js?v=0.176.15';
+import { PALETTE as P } from '../palette.js?v=0.176.15';
 
 export function creerCartesSoir(ctx) {
-  const { $, bataille, passer, sauvegarder, dire } = ctx, p = $('cartes-soir');
+  const { $, bataille, passer, sauvegarder, dire, bruit = () => {} } = ctx, p = $('cartes-soir');
   let jeton = 0;      // chaque ouverture de l'écran (ou départ de l'écran) arrête les animations de la précédente
 
   function montrer() {
@@ -46,7 +46,7 @@ export function creerCartesSoir(ctx) {
       if (!rejoue) sauvegarder();
       const table = el('div', 'bo-table');
       scene.replaceChildren(table); sous.textContent = t('soir.ouvert'); dit.textContent = ' ';
-      const b = deroulerOuverture(table, r.paquet, { u: alea((e.graine | 0) + e.jour * 7919 + i), graine: e.jour * 31 + i + 5, vivant, surChoix: (faces, cartes) => {
+      const b = deroulerOuverture(table, r.paquet, { u: alea((e.graine | 0) + e.jour * 7919 + i), graine: e.jour * 31 + i + 5, vivant, bruit, surChoix: (faces, cartes) => {
         sous.textContent = t('soir.garder'); dit.textContent = t('soir.garder.dit');
         faces.forEach((f, k) => {
           delete f.dataset.fige; f.style.cursor = 'pointer'; f.tabIndex = 0; f.setAttribute('role', 'button');
@@ -78,6 +78,7 @@ export function creerCartesSoir(ctx) {
       rang.append(b);
     });
     scene.replaceChildren(rang);
+    miseEnScene([...rang.children], { bruit });      // (ils tombent sur la table, puis flottent au-dessus du halo de leur rareté)
   }
   const fermer = () => { jeton++; p.hidden = true; p.replaceChildren(); };
   return { montrer, fermer };
@@ -86,7 +87,7 @@ export function creerCartesSoir(ctx) {
 // La mise en page du soir (la feuille des cartes vient du labo : CSS_CARTES) : le papier du jeu, le pied avec « Continuer la bataille ».
 const CSS_SOIR = `
 .cs-soir{min-height:min(620px,80vh);display:flex;flex-direction:column}
-.cs-soir-scene{flex:1;display:flex;align-items:center;justify-content:center;min-height:380px}
+.cs-soir-scene{flex:1;display:flex;align-items:center;justify-content:center;min-height:380px;overflow:hidden}
 .cs-soir-scene .bo-table{width:100%}
 .cs-soir-rang{gap:48px;margin:0}
 .cs-soir .bo{background:none;border:0;box-shadow:none;padding:0;min-height:0}

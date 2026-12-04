@@ -1,8 +1,9 @@
 {
-  "version": "0.176.14",
+  "version": "0.176.15",
   "date": "2026-12-04",
   "changes": [
-    "Plus aucun marron sur les cartes du soir et leurs paquets : les cartes et le paquet commun sont en os",
-    "Le paquet brillant est bleu, avec des reflets turquoise et bleu ciel ; les titres irisés se lisent sur l'os"
+    "Les cartes d'arme et d'engin montrent leur modèle en gros plan, qui tourne sur lui-même",
+    "Les paquets tombent sur la table, flottent au-dessus d'un halo, portent une illustration encadrée, un sceau doré, une texture à l'encre et un reflet qui suit la souris",
+    "À l'ouverture, de puissants rayons jaillissent du cœur du sachet et se renouvellent ; la déchirure n'apparaît qu'au clic"
   ]
 }
