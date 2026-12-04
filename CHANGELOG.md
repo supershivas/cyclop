@@ -1,5 +1,8 @@
 # Journal des versions
 
+## 0.176.11 — 2026-12-04
+- À l'ouverture d'un paquet, des rais de lumière au hasard sortent du sachet sous les cartes, restent pendant qu'elles se posent et s'effacent doucement après la dernière
+
 ## 0.176.10 — 2026-12-04
 - Édition itch : jamais un paquet d'une seule carte, une famille n'est proposée qu'avec deux cartes au moins
 - À l'ouverture d'un paquet, la lumière et les rayons s'éteignent dès que la première carte se pose : ils ne cachent plus les cartes

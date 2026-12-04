@@ -4,10 +4,10 @@
 // s'expliquent au survol (la bulle et la place de son image : le glossaire du document).
 // Trois façons de dessiner le paquet, trois ouvertures, trois façons de dessiner la carte. Couleurs : la palette du jeu, plus celles des raretés
 // (l'exception des objets parachutés, RARETES_COULEURS) et la brillance du mythique. `prefers-reduced-motion` : tout est posé d'un coup.
-import { PALETTE as P, RARETES_COULEURS as RC, RARETES_BRILLANCE } from './palette.js?v=0.176.10';
-import { RARETES } from './data/largages.js?v=0.176.10';
-import { IMAGES_CARTES } from './data/cartes-images.js?v=0.176.10';
-import { CARTES as CARTES_JEU, FAMILLES_CARTES, GLOSSAIRE_CARTES, ORDRE_RARETES_CARTES, RARETES_CARTES } from './data/cartes.js?v=0.176.10';
+import { PALETTE as P, RARETES_COULEURS as RC, RARETES_BRILLANCE } from './palette.js?v=0.176.11';
+import { RARETES } from './data/largages.js?v=0.176.11';
+import { IMAGES_CARTES } from './data/cartes-images.js?v=0.176.11';
+import { CARTES as CARTES_JEU, FAMILLES_CARTES, GLOSSAIRE_CARTES, ORDRE_RARETES_CARTES, RARETES_CARTES } from './data/cartes.js?v=0.176.11';
 
 const reduit = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 const el = (tag, cls = '', ...kids) => { const e = document.createElement(tag); if (cls) e.className = cls; e.append(...kids.flat().filter(k => k != null)); return e; };
@@ -164,15 +164,15 @@ const CSS_BOOSTER = `
 .bo-place{position:absolute;left:0;top:0}
 .bo-place:hover{z-index:40!important}
 .cs-eclat{z-index:6}
-.bo-fente,.bo-lumiere,.bo-rayons{position:absolute;pointer-events:none;opacity:0}
+.bo-fente{position:absolute;pointer-events:none;opacity:0}
+.bo-halo{position:absolute;width:0;height:0;z-index:5;pointer-events:none}
+.bo-halo>*{position:absolute;bottom:0;pointer-events:none;opacity:0;transform-origin:50% 100%;mix-blend-mode:screen}
 .bo-fente{left:2px;right:2px;top:${H_HAUT - 7}px;height:14px;border-radius:7px;filter:blur(3px)}
-.bo-lumiere{left:-30%;right:-30%;bottom:${H_BO - H_HAUT - 6}px;height:300px;filter:blur(8px);transform-origin:50% 100%}
-.bo-rayons{left:-60%;right:-60%;bottom:${H_BO - H_HAUT - 150}px;height:300px;border-radius:50%;
-  -webkit-mask:radial-gradient(closest-side,#000 15%,transparent 100%);mask:radial-gradient(closest-side,#000 15%,transparent 100%);animation:bo-tourne 9s linear infinite}
-@keyframes bo-tourne{to{rotate:360deg}}
+.bo-lumiere{left:-${Math.round(W_BO * 0.8)}px;width:${Math.round(W_BO * 1.6)}px;height:300px;filter:blur(8px)}
+.bo-rai{clip-path:polygon(46% 100%,54% 100%,100% 0,0 0)}
 .bo-etinc{position:absolute;width:3px;height:3px;rotate:45deg;pointer-events:none}
 .bo-flash{position:absolute;inset:0;pointer-events:none;z-index:80}
-@media (prefers-reduced-motion: reduce){.cs-foil,.bo-metal::after,.bo-encre,.bo-rayons{animation:none}}
+@media (prefers-reduced-motion: reduce){.cs-foil,.bo-metal::after,.bo-encre{animation:none}}
 `;
 export const CSS_CARTES = `
 .cs{font:13px/1.4 ui-monospace,"DejaVu Sans Mono",Menlo,Consolas,monospace;color:${P.o};background:${P.s};padding:20px;min-height:100%;box-sizing:border-box;position:relative}
@@ -678,16 +678,26 @@ export function deroulerOuverture(table, p, { u, graine, vivant = () => true, su
     corps.dataset.fige = '1'; corps.style.transform = PERSP; corps.classList.remove('is-survol'); b.style.cursor = 'default';      // (la perspective reste : la bande se recourbe en 3D, les cartes se cabrent)
     b.querySelector('.bo-pointilles').remove();
     // 0. la lumière (Jérôme, 3 déc.) : sa force et ses effets suivent la carte la plus rare du paquet (niv : 1 commun … 5 mythique). Le sachet tremble, une fente
-    //    lumineuse s'allume le long des pointillés et crache des étincelles ; à l'ouverture, une colonne de lumière sort ; dès le légendaire, des rayons y tournent ;
-    //    le mythique ajoute un éclair.
+    //    lumineuse s'allume le long des pointillés et crache des étincelles ; à l'ouverture, une colonne de lumière sort, et des rais de lumière (Jérôme, 4 déc. :
+    //    « réalistes et aléatoires ») : un nombre, des angles, des longueurs, des largeurs et un vacillement tirés au hasard, plus nombreux et plus vifs selon la rareté ;
+    //    le mythique ajoute un éclair. La lumière est une couche de la table SOUS les cartes posées (`.bo-halo`, z-index 5 ; le sachet est à 60, les cartes à 10 et
+    //    plus) : elle reste pendant toute la sortie et s'efface lentement après la dernière carte (Jérôme, 4 déc.).
     const meilleure = cartes[cartes.length - 1].t, niv = CRANS[meilleure], coul = meilleure === 'commun' ? P.o : meilleure === 'relique' ? M1 : RC[meilleure];
-    const zMilieu = `translateZ(${(-corps._ep / 2).toFixed(2)}px)`;
-    const fente = el('div', 'bo-fente'), lumiere = el('div', 'bo-lumiere'), rayons = niv >= 4 ? el('div', 'bo-rayons') : null;
-    fente.style.background = `linear-gradient(90deg,transparent,${coul} 15%,${P.o} 50%,${coul} 85%,transparent)`; fente.style.transform = 'translateZ(1px)';
-    lumiere.style.background = `radial-gradient(ellipse 50% 100% at 50% 100%,${P.o} 0%,${coul} 30%,transparent 72%)`; lumiere.style.transform = zMilieu;
-    if (rayons) { rayons.style.background = `repeating-conic-gradient(from 0deg,${coul} 0deg 5deg,transparent 5deg 18deg)`; rayons.style.transform = zMilieu; }
-    corps.append(...[rayons, lumiere, fente].filter(Boolean));
     const force = 0.3 + niv * 0.14;      // (0,44 au commun, 1 au mythique)
+    const fente = el('div', 'bo-fente'), halo = el('div', 'bo-halo'), lumiere = el('div', 'bo-lumiere');
+    fente.style.background = `linear-gradient(90deg,transparent,${coul} 15%,${P.o} 50%,${coul} 85%,transparent)`; fente.style.transform = 'translateZ(1px)';
+    lumiere.style.background = `radial-gradient(ellipse 50% 100% at 50% 100%,${P.o} 0%,${coul} 30%,transparent 72%)`;
+    corps.append(fente);
+    // la couche de lumière, posée sur la table à l'ouverture du sachet (le sachet passe devant : la lumière sort par le haut)
+    { const rb = b.getBoundingClientRect(), rt = table.getBoundingClientRect(); halo.style.left = `${(rb.left - rt.left + rb.width / 2).toFixed(1)}px`; halo.style.top = `${(rb.top - rt.top + H_HAUT).toFixed(1)}px`; }
+    b.style.zIndex = 60;
+    const rais = [], nRais = 6 + niv * 3 + Math.floor(u() * 4), ouverture = 38 + niv * 7;      // (9 à 12 rais au commun, 21 à 24 au mythique ; un éventail de ±45° à ±73°)
+    for (let k = 0; k < nRais; k++) {
+      const r = el('div', 'bo-rai'), a = (u() + u() - 1) * ouverture, L = 120 + u() * (110 + niv * 45), w = 5 + u() * u() * (22 + niv * 6);
+      r.style.cssText = `left:${(-w / 2).toFixed(1)}px;width:${w.toFixed(1)}px;height:${L.toFixed(0)}px;filter:blur(${(1 + u() * 4).toFixed(1)}px);transform:rotate(${a.toFixed(1)}deg);background:linear-gradient(to top,${u() < 0.35 ? P.o : coul} 0%,${rgba(coul === P.o ? P.o : coul, 0.55)} ${(20 + u() * 30).toFixed(0)}%,transparent 100%)`;
+      r._a = a; r._op = Math.min(0.9, force * (0.25 + u() * 0.55)); rais.push(r);
+    }
+    halo.append(lumiere, ...rais); table.append(halo);
     if (!reduit()) {
       const duree = 260 + niv * 170, amp = 0.6 + niv * 0.9, rot = 0.3 + niv * 0.45, kf = [];
       for (let k = 0; k <= 10; k++) { const a = k / 10 * amp, r = k / 10 * rot; kf.push({ transform: `${PERSP} translate(${((u() - 0.5) * 2 * a).toFixed(2)}px,${((u() - 0.5) * a).toFixed(2)}px) rotate(${((u() - 0.5) * 2 * r).toFixed(2)}deg)` }); }
@@ -709,15 +719,19 @@ export function deroulerOuverture(table, p, { u, graine, vivant = () => true, su
     if (!reduit()) eclats(corps, W_BO - 4, ligne[ligne.length - 1][1], couleurs, u, 7);
     // le sachet ouvert : la lumière sort (plus haute et plus vive selon la rareté), la fente s'efface
     anim(fente, [{ opacity: force }, { opacity: 0 }], { duration: 400 });
-    anim(lumiere, [{ opacity: 0, transform: `${zMilieu} scaleY(.2)` }, { opacity: force, transform: `${zMilieu} scaleY(${(0.5 + niv * 0.12).toFixed(2)})` }], { duration: 500, easing: 'ease-out' });
-    if (rayons) anim(rayons, [{ opacity: 0 }, { opacity: niv === 5 ? 0.55 : 0.35 }], { duration: 700 });
+    anim(lumiere, [{ opacity: 0, transform: `scaleY(.2)` }, { opacity: force, transform: `scaleY(${(0.5 + niv * 0.12).toFixed(2)})` }], { duration: 500, easing: 'ease-out' });
+    for (const r of rais) {      // chaque rai s'allume à son heure, puis vacille et dérive un peu (aléatoire : sa durée, son amplitude)
+      if (reduit()) { r.style.opacity = r._op; continue; }
+      const d = u() * 450, v = 900 + u() * 1600, da = (u() - 0.5) * 6;
+      r.animate([{ opacity: 0, transform: `rotate(${r._a}deg) scaleY(.3)` }, { opacity: r._op, transform: `rotate(${r._a}deg) scaleY(1)` }], { duration: 500, delay: d, easing: 'ease-out', fill: 'forwards' })
+        .finished.then(() => { if (r.isConnected) r.animate([{ opacity: r._op, transform: `rotate(${r._a}deg)` }, { opacity: r._op * (0.35 + u() * 0.4), transform: `rotate(${(r._a + da).toFixed(1)}deg)` }], { duration: v, iterations: Infinity, direction: 'alternate', easing: 'ease-in-out', fill: 'both' }); }).catch(() => {});
+    }
     if (niv === 5 && !reduit()) {      // l'éclair du mythique
       const flash = el('div', 'bo-flash'); flash.style.background = `radial-gradient(circle at 50% 60%,${P.o},${rgba(M1, .6)} 40%,transparent 75%)`; table.append(flash);
       anim(flash, [{ opacity: 0 }, { opacity: 0.85, offset: .2 }, { opacity: 0 }], { duration: 650, easing: 'ease-out' }).finished.then(() => flash.remove());
     }
     await anim(haut, [{ transform: haut.style.transform, opacity: 1 }, { transform: `translate(${120 + u() * 50}px,-${100 + u() * 40}px) rotate(${40 + u() * 25}deg) rotateX(${110 + u() * 60}deg) rotateY(${-40 - u() * 30}deg)`, opacity: 0 }], { duration: 620, easing: 'ease-in' }).finished;      // (elle s'envole en tournoyant)
     await attendre(120);
-    b.style.zIndex = 60;     // la carte qui sort passe au-dessus de celles déjà posées
     // 2. les cartes montent hors du sachet, une à une, de face, puis se posent dans le rang
     const n = cartes.length, boite = table.getBoundingClientRect();
     // le léger éventail : les cartes se chevauchent, penchent du centre vers les bords et descendent un peu sur les côtés ; la dernière sortie est dessus
@@ -746,9 +760,6 @@ export function deroulerOuverture(table, p, { u, graine, vivant = () => true, su
       carteEl.getAnimations().forEach(a => a.cancel());
       carteEl.style.position = 'static';
       place.append(carteEl); place.style.zIndex = 10 + k; table.append(place);
-      // la lumière et les rayons s'éteignent dès que la première carte se pose (Jérôme, 4 déc. : « les rais de lumière ne cachent pas les cartes à l'ouverture » ;
-      // le sachet passe au-dessus des cartes posées, z-index 60 : allumés jusqu'à la fin, ils les voilaient)
-      if (k === 0) for (const x of [lumiere, rayons].filter(Boolean)) anim(x, [{ opacity: getComputedStyle(x).opacity }, { opacity: 0 }], { duration: 300, fill: 'forwards' });
       const f = eventail(k), cx = boite.width / 2 + f.x - 75 - (rc.left - boite.left), cy = 30 + f.y - (rc.top - boite.top);
       anim(place, [{ transform: 'translate(0,0) rotate(0)' }, { transform: `translate(${cx.toFixed(1)}px,${cy.toFixed(1)}px) rotate(${f.a}deg)` }], { duration: 420 });
       // en se posant, elle se cabre puis retombe à plat : son relief et ses reflets jouent
@@ -766,6 +777,8 @@ export function deroulerOuverture(table, p, { u, graine, vivant = () => true, su
     if (!vivant()) return;
     anim(b, [{ transform: 'translateY(0)', opacity: 1 }, { transform: 'translateY(120px)', opacity: 0 }], { duration: 500, easing: 'ease-in' });
     b.style.pointerEvents = 'none';
+    // après la dernière carte, la lumière s'efface lentement, sans à-coup
+    attendre(500).then(() => { if (!halo.isConnected) return; anim(halo, [{ opacity: 1 }, { opacity: 0 }], { duration: 2200, easing: 'ease-in-out' }).finished.then(() => halo.remove()); });
     const faces = [...table.querySelectorAll('.bo-place .cs-carte')];
     surChoix(faces, cartes);
   };
