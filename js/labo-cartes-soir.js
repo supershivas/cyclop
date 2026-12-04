@@ -4,10 +4,11 @@
 // s'expliquent au survol (la bulle et la place de son image : le glossaire du document).
 // Trois façons de dessiner le paquet, trois ouvertures, trois façons de dessiner la carte. Couleurs : la palette du jeu, plus celles des raretés
 // (l'exception des objets parachutés, RARETES_COULEURS) et la brillance du mythique. `prefers-reduced-motion` : tout est posé d'un coup.
-import { PALETTE as P, RARETES_COULEURS as RC, RARETES_BRILLANCE, REFLETS_BRILLANT as RB } from './palette.js?v=0.177.0';
-import { RARETES } from './data/largages.js?v=0.177.0';
-import { IMAGES_CARTES, ROTATIONS_CARTES, VUES_ROTATION } from './data/cartes-images.js?v=0.177.0';
-import { CARTES as CARTES_JEU, FAMILLES_CARTES, GLOSSAIRE_CARTES, ORDRE_RARETES_CARTES, RARETES_CARTES } from './data/cartes.js?v=0.177.0';
+import { PALETTE as P, RARETES_COULEURS as RC, RARETES_BRILLANCE, REFLETS_BRILLANT as RB } from './palette.js?v=0.177.1';
+import { RARETES } from './data/largages.js?v=0.177.1';
+import { typographie } from './hud/infobulle.js?v=0.177.1';
+import { IMAGES_CARTES, ROTATIONS_CARTES, VUES_ROTATION } from './data/cartes-images.js?v=0.177.1';
+import { CARTES as CARTES_JEU, FAMILLES_CARTES, GLOSSAIRE_CARTES, ORDRE_RARETES_CARTES, RARETES_CARTES } from './data/cartes.js?v=0.177.1';
 
 const reduit = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 const el = (tag, cls = '', ...kids) => { const e = document.createElement(tag); if (cls) e.className = cls; e.append(...kids.flat().filter(k => k != null)); return e; };
@@ -410,7 +411,7 @@ export function brancherBulles(racine) {
   const bulle = el('div', 'cs-bulle'); bulle.hidden = true; racine.append(bulle);
   const montrer = (t, x, y) => {
     const g = GLOSSAIRE[t]; if (!g) return;
-    bulle.replaceChildren(el('div', 'cs-img', `image : ${g[1]}`), el('b', '', t), g[0]);
+    bulle.replaceChildren(el('div', 'cs-img', `image : ${g[1]}`), el('b', '', t), g[0]); typographier(bulle);
     bulle.hidden = false;
     const w = 270, h = bulle.offsetHeight;
     bulle.style.left = `${Math.min(innerWidth - w - 8, x + 12)}px`;
@@ -421,12 +422,21 @@ export function brancherBulles(racine) {
   racine.addEventListener('focusin', e => { const u = e.target.closest?.('.cs-terme'); if (u) { const r = u.getBoundingClientRect(); montrer(u.dataset.terme, r.left, r.bottom); } });
   racine.addEventListener('focusout', () => { bulle.hidden = true; });
 }
+// La typographie (Jérôme, 4 déc. : « des points-virgules en début de ligne ») : la règle des bulles du jeu (une insécable avant « : ; ! ? », dans les guillemets),
+// et un nombre ne quitte pas son unité (« 3 h », « 40 hommes », « 50 m »). `typographier` la pose sur tous les textes d'un nœud déjà construit (sans effet la seconde fois).
+const NBSP = '\u00a0';      // (un terme souligné suivi de « ; » : le texte qui suit commence par l'espace, l'insécable le tient au terme)
+export const typo = t => typographie(t).replace(/(\d) (?=[^\s\d])/g, `$1${NBSP}`);
+export function typographier(n) {
+  const w = document.createTreeWalker(n, NodeFilter.SHOW_TEXT, { acceptNode: t => t.parentNode?.nodeName === 'STYLE' ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT });      // (jamais une feuille de style)
+  for (let t = w.nextNode(); t; t = w.nextNode()) { const v = typo(t.data); if (v !== t.data) t.data = v; }
+  return n;
+}
 // « Chaque matin, une [[salve de 75]] » → du texte et des termes soulignés (focalisables au clavier)
 function texte(s) {
   const f = document.createDocumentFragment();
   s.split(/(\[\[[^\]]+\]\])/).forEach(m => {
-    if (!m.startsWith('[[')) { f.append(m); return; }
-    const [t, vu = t] = m.slice(2, -2).split('|'), u = el('u', 'cs-terme', vu); u.dataset.terme = t; u.tabIndex = 0; f.append(u);
+    if (!m.startsWith('[[')) { f.append(typo(m)); return; }
+    const [t, vu = t] = m.slice(2, -2).split('|'), u = el('u', 'cs-terme', typo(vu)); u.dataset.terme = t; u.tabIndex = 0; f.append(u);
   });
   return f;
 }
@@ -502,11 +512,11 @@ export function carte(id, tier, style = 'a') {
   if (tier === 'legendaire' || tier === 'relique') c.append(el('div', 'cs-lustre'));
   c.append(el('div', 'cs-reflet'));
   if (tier === 'relique') c.append(etincelles());
-  return inclinable(c, 22, { balance: haute ? 9 : 0 });      // (les hautes raretés se balancent au repos ; le relief se voit quand elle penche)
+  return inclinable(typographier(c), 22, { balance: haute ? 9 : 0 });      // (les hautes raretés se balancent au repos ; le relief se voit quand elle penche)
 }
 
 function cadre(stage, titre, sous) {
-  const st = el('style', '', CSS_CARTES), r = el('div', 'cs', st, el('h3', '', titre), el('p', 'cs-sous', sous));
+  const st = el('style', '', CSS_CARTES), r = el('div', 'cs', st, el('h3', '', typo(titre)), el('p', 'cs-sous', typo(sous)));
   stage.append(r); brancherBulles(r);
   return r;
 }

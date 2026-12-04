@@ -42,7 +42,7 @@ export const MODELES = {
   roulant: { objet: 'barrageRoulant', site: 0.4 },
   obusDeTous: { objet: 'tirLourd', site: 0.4 },
   revenant: { foule: 1, vit: 0, tir: 1, cap: 1.2, site: 0.2, tourne: true },      // (debout, il épaule ; la caméra tourne autour de lui)
-  coureurs: { objet: 'brodequins', site: 0.4 },
+  coureurs: { foule: 1, course: true, cap: 1.57, site: 0.2 },      // (Jérôme, 4 déc. : « un homme qui court » ; le jeu n'a pas d'allure de course : `course` la fait ici)
   piloteAmi: { avion: true, site: 0.35 },
   cheddite: { objet: 'cheddite', site: 0.4 },
   mecano: { objet: 'outils', site: 0.4 },
@@ -70,7 +70,7 @@ for (const id of ids) {
   if (!M) { console.log(`✗ ${id} : pas de modèle`); continue; }
   const png = await page.evaluate(async ({ base, V, M, F, VUES, HAUT_VU }) => {
     const imp = f => import(`${base}js/${f}.js?v=${V}`);
-    const [{ loadThree }, lm, dl, eng, avm, cap, pal, sa, asp] = await Promise.all(['three-lib', 'rendu/largages-modeles', 'data/largages', 'rendu/engins', 'rendu/avions-modeles', 'rendu/caprices', 'palette', 'rendu/soldat-articule', 'aspect-soldat'].map(imp));
+    const [{ loadThree }, lm, dl, eng, avm, cap, pal, sa, asp, ps, am] = await Promise.all(['three-lib', 'rendu/largages-modeles', 'data/largages', 'rendu/engins', 'rendu/avions-modeles', 'rendu/caprices', 'palette', 'rendu/soldat-articule', 'aspect-soldat', 'pose-soldat', 'anim-modeles'].map(imp));
     const THREE = await loadThree(), P = pal.PALETTE;
     const l = F.l / 2, h = F.h / 2;      // (le pixel du jeu : la moitié, agrandie sans lissage)
     const toile = document.createElement('canvas'); toile.width = l; toile.height = h;
@@ -117,6 +117,19 @@ for (const id of ids) {
     r.dispose();
     return bande.toDataURL('image/png');
 
+    // la course : la marche du jeu, amplifiée (de grandes foulées, le genou haut derrière, le buste penché, le corps qui monte à chaque appui), le fusil tenu à deux mains
+    function course(ph) {
+      const m = ps.poseDe({ vit: 1, phase: ph }), sn = Math.sin(ph), cs = Math.cos(ph);
+      const p = { ...m };
+      for (const [g, sg] of [['G', 1], ['D', -1]]) {
+        p['hanche' + g] = sg * sn * 1.05 + 0.15;
+        p['genou' + g] = 0.25 + 1.9 * Math.max(0, -sg * cs) ** 1.4 + 0.3 * Math.max(0, sg * sn);
+        p['cheville' + g] = (p['genou' + g] - p['hanche' + g]) * 0.5;
+      }
+      p.buste = 0.32; p.tete = -0.18; p.descente = -0.06 * Math.abs(Math.cos(ph));
+      return am.porterArme(p);
+    }
+
     // une foule d'hommes du jeu : le nuanceur pose chaque homme lui-même (il ignore la matrice de l'objet) : la caméra tourne, pas la foule
     function foule() {
       const n = M.foule, col = c => new THREE.Color(P[c]);
@@ -152,6 +165,7 @@ for (const id of ids) {
         const temps = k / VUES * periode * cycles;
         if (M.tourne) { lacet = 0.75 + k / VUES * Math.PI * 2; poserCam(d); }
         rangs.forEach((hh, i) => lot.ecrire(i, { x: hh.x, y: 0, z: hh.z, camp: 0, vit: M.vit, tir: M.tir ?? 0, tapi: 0, couche: 0, blessure: 0, cap: M.cap ?? -Math.PI / 2, temps: temps - (hh.x * 1.7 + hh.z * 1.3) / 8 + hache(i + 7) * 0.3, aspect: aspects[i] }));
+        if (M.course) sa.poserLibre(S.materiel, course(k / VUES * Math.PI * 2 * 4));
         lot.envoyer(n);
         r.render(scene, cam);
         g.drawImage(toile, 0, 0, l, h, k * F.l, 0, F.l, F.h);

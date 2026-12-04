@@ -3,17 +3,17 @@
    (js/labo-cartes-soir.js : `booster`, `carte`, `deroulerOuverture`) ; la règle est celle de cartes.js (`offrirCartes`, `ouvrirPaquet`, `garderCarte`), qui dit ses refus.
    Reprise : une partie relue le soir retrouve son offre (`etat.cartes.offre`) ; un paquet déjà ouvert se rejoue d'un clic, une carte déjà gardée se montre avec « Continuer ».
    `ctx` : { $, bataille, passer, sauvegarder, dire, bruit (un son de l'interface : 'papier', 'dechire') }. Même forme que la soirée (`montrer`, `fermer`) : nuit.js choisit l'écran du soir selon l'édition. */
-import { el, bouton, info } from './papier-nuit.js?v=0.177.0';
-import { booster, carte, brancherBulles, deroulerOuverture, miseEnScene, alea, CSS_CARTES } from '../labo-cartes-soir.js?v=0.177.0';
-import { offrirCartes, ouvrirPaquet, garderCarte } from '../cartes.js?v=0.177.0';
-import { CARTES, FAMILLES_CARTES, PAQUETS } from '../data/cartes.js?v=0.177.0';
-import { RARETES } from '../data/largages.js?v=0.177.0';
-import { t } from '../textes.js?v=0.177.0';
-import { PALETTE as P } from '../palette.js?v=0.177.0';
+import { el, bouton, info } from './papier-nuit.js?v=0.177.1';
+import { booster, carte, brancherBulles, deroulerOuverture, miseEnScene, alea, typographier, CSS_CARTES } from '../labo-cartes-soir.js?v=0.177.1';
+import { offrirCartes, ouvrirPaquet, garderCarte } from '../cartes.js?v=0.177.1';
+import { CARTES, FAMILLES_CARTES, PAQUETS } from '../data/cartes.js?v=0.177.1';
+import { RARETES } from '../data/largages.js?v=0.177.1';
+import { t } from '../textes.js?v=0.177.1';
+import { PALETTE as P } from '../palette.js?v=0.177.1';
 
 export function creerCartesSoir(ctx) {
   const { $, bataille, passer, sauvegarder, dire, bruit = () => {} } = ctx, p = $('cartes-soir');
-  let jeton = 0;      // chaque ouverture de l'écran (ou départ de l'écran) arrête les animations de la précédente
+  let jeton = 0, garde_ = null;      // chaque ouverture de l'écran (ou départ de l'écran) arrête les animations de la précédente
 
   function montrer() {
     const B = bataille(), e = B.etat, K = e.cartes, vivant = (ce => () => ce === jeton)(++jeton);
@@ -22,6 +22,9 @@ export function creerCartesSoir(ctx) {
     const bas = el('footer', 'ps-bas cs-soir-bas', dit, cta);
     racine.append(el('style', '', CSS_CARTES + CSS_SOIR), titre, sous, scene, bas);
     p.replaceChildren(racine); brancherBulles(racine); p.hidden = false;
+    // la typographie sur tout ce qui s'écrit ici (les titres, les légendes, le bouton, les cartes) : la règle des bulles du jeu, un nombre tenu à son unité
+    if (garde_) garde_.disconnect();
+    typographier(racine); garde_ = new MutationObserver(() => typographier(racine)); garde_.observe(racine, { childList: true, subtree: true, characterData: true });
 
     const continuer = (texte, aide, faire) => { cta.textContent = texte; cta.disabled = !faire; cta.onclick = faire; info(cta, aide); };
     const garde = (id, rarete) => {      // la carte est tenue : on la montre, la nuit peut commencer
@@ -81,7 +84,7 @@ export function creerCartesSoir(ctx) {
     scene.replaceChildren(rang);
     miseEnScene([...rang.children], { bruit });      // (ils tombent sur la table, puis flottent au-dessus du halo de leur rareté)
   }
-  const fermer = () => { jeton++; p.hidden = true; p.replaceChildren(); };
+  const fermer = () => { garde_?.disconnect(); garde_ = null; jeton++; p.hidden = true; p.replaceChildren(); };
   return { montrer, fermer };
 }
 

@@ -1,5 +1,9 @@
 # Journal des versions
 
+## 0.177.1 — 2026-12-04
+- La carte des coureurs montre un poilu qui court, le fusil à deux mains
+- Les textes des cartes ne coupent plus une ligne devant un point-virgule ou un deux-points, et un nombre reste avec son unité
+
 ## 0.177.0 — 2026-12-04
 - Le clic sur une carte la garde : le paquet, les rayons et les autres cartes s'éparpillent, la carte choisie vient au milieu
 - Les cartes montrent ce qu'elles donnent : une foule qui grandit avec la rareté pour les renforts, les caisses, obus et engins du jeu

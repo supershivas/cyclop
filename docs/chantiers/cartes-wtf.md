@@ -352,3 +352,14 @@ Un paquet tire ses cartes **sans remise** (`tirerOffre` de cartes.js) : s'il y a
   (la hauteur du texte ne bouge pas : mesuré, aucun texte ne sort de plus de 6 px, comme le commun) avec le relief `PIN` ; une scène s'y fond par ses bords.
 - **Le labo** : « Toutes les cartes » (sujet « Les cartes du soir », A) montre chaque carte par famille à la rareté choisie ; les 38 variantes anciennes et deux
   sujets vides sont archivés (`docs/archives/labo-archive.md`, « Le nettoyage du 4 décembre »).
+
+## Le coureur et la typographie (Jérôme, 4 déc., v0.177.1)
+
+- **« Montre un homme qui court pour les coureurs »** : le jeu n'a pas d'allure de course (la marche seule, `poseDe` de pose-soldat.js). `cartes-rotations.mjs`
+  la fait pour l'image (`course` : la marche amplifiée, de grandes foulées, le genou haut derrière, le buste penché de 0,32 rad, le corps qui monte à chaque
+  appui, le fusil à deux mains par `porterArme`), posée image par image par `poserLibre` (la pose libre de l'atelier d'animation). Les brodequins sont retirés.
+- **La typographie des cartes** (« des points-virgules en début de ligne, etc. ») : la règle des bulles du jeu (`typographie` de hud/infobulle.js : une
+  insécable avant « : ; ! ? », dans les guillemets), plus un nombre qui ne quitte pas son unité (« 3 h », « 40 hommes ») : `typo` et `typographier` de
+  labo-cartes-soir.js, sur le texte des cartes, les termes, leur bulle ; l'écran du soir de l'édition itch la pose sur tout ce qui s'y écrit (un
+  `MutationObserver`, jamais sur une feuille de style). Mesuré sur les 175 cartes des cinq raretés (la place de chaque caractère) : avant, deux lignes
+  commençaient par « ; » (l'escadrille et les obus de tout le monde, en mythique) ; après, aucune.
