@@ -42,7 +42,7 @@ immersion ; ton : la danse macabre. L'intention est dans `DESIGN.md`.
 
 ### Palette « Boue et ciel bas » (js/palette.js, variables --jeu-*)
 
-Choisie par Jérôme (v0.1.0). Lettres : `t s b g h e r o` (terre, boue, glaise, herbe morte, eau, brume, os), `n` bleu horizon (nous), `x` vert kaki clair (en face), `v w` (herbe qui reprend). **Aucune autre couleur dans le jeu**, hors les exceptions listées (alertes de l'interface, feuilles d'automne et de printemps, verts d'été par essence d'arbre (v0.138.0), le feu (v0.139.0), le sang (v0.140.2), raretés des objets parachutés (v0.161.0), reflets du brillant (v0.176.14), ciels (v0.135.1), fuselage sombre des avions, fondus continus, fond des dialogues, voile de nuit). Valeurs, rôles, exceptions datées et mesures de lisibilité : `docs/domaines/rendu.md`, « Palette ». Toute couleur nouvelle se vérifie avec `outils/lisibilite.mjs`.
+Choisie par Jérôme (v0.1.0). Lettres : `t s b g h e r o` (terre, boue, glaise, herbe morte, eau, brume, os), `n` bleu horizon (nous), `x` vert kaki clair (en face), `v w` (herbe qui reprend). **Palette libre hors de l'interface de base** (Jérôme, 4 déc. 2026, pour les bâtiments) ; avant, aucune autre couleur, hors les exceptions (alertes de l'interface, feuilles d'automne et de printemps, verts d'été par essence d'arbre (v0.138.0), le feu (v0.139.0), le sang (v0.140.2), raretés des objets parachutés (v0.161.0), reflets du brillant (v0.176.14), ciels (v0.135.1), fuselage sombre des avions, fondus continus, fond des dialogues, voile de nuit). Valeurs, rôles, exceptions datées et mesures de lisibilité : `docs/domaines/rendu.md`, « Palette ». Toute couleur nouvelle se vérifie avec `outils/lisibilite.mjs`.
 
 ### Échelle
 

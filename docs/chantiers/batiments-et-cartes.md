@@ -1,0 +1,267 @@
+# Des bâtiments sur le champ, des cartes qui se distinguent, un faux terrain qui prolonge le vrai
+
+Proposition (4 déc. 2026), **rien n'est construit**. Jérôme : « les cartes sont trop similaires ; une manière de les
+différencier : des bâtiments sur le champ de bataille (maisons, fermes, églises) destructibles de manière réaliste ».
+Trois parties : (A) les bâtiments, (B) d'autres moyens de différencier les cartes, (C) le faux terrain.
+
+À ne pas confondre : les **bâtiments du camp** (`data/batiments.js`, `rendu/camp-modeles.js`, dans la marge arrière,
+indestructibles) restent ce qu'ils sont. Ici, ce sont les **bâtiments du champ** : un nouveau système, donc un module
+à lui (garde-fou de `ROADMAP.md`).
+
+**Décisions (Jérôme, 4 déc. 2026)** : (1) **la palette n'est plus limitée hors de l'interface de base** : les
+bâtiments prennent leurs vraies couleurs (brique, tuile, ardoise, crépi) ; chaque couleur nouvelle passe encore par
+`outils/lisibilite.mjs` ; (2) on commence par **le labo des bâtiments (B0)** ; (3) **pas de corvée de plus** : le génie
+ne fortifie ni ne déblaie les maisons, les bâtiments servent de couvert, d'abri et d'observatoire tels quels.
+
+---
+
+## A. Les bâtiments du champ
+
+### A1. Ce sur quoi on s'appuie (ce qui existe déjà)
+
+| Besoin | Déjà dans le jeu | Ce qu'on en reprend |
+|---|---|---|
+| Un ouvrage qui perd des points sous les obus, refait par le rejeu | les ponts (`abimerPont`, `PONTS_PV`, `PONTS_DEGATS` ; « refaits par le rejeu des impacts, rien de plus n'est sauvegardé ») | **le même principe** : l'état d'un bâtiment = graine + impacts rejoués ; la sauvegarde ne grossit pas |
+| Des ruines dessinées depuis le vrai modèle | `ruine` de `rendu/ponts.js` (le modèle entier, coupé par des plans) | les ruines d'un bâtiment sont ses pièces restées debout, pas un modèle à part |
+| Une case couverte | `terrain.toit` (les toits de bois des tranchées : le dessin et le tir le lisent) | une case sous un plancher ou une voûte de cave est couverte |
+| La terre jetée | `levreJetee` de `cratere.js`, le `diff` du terrain | **les gravats** sont de la terre jetée : le sol monte, il ralentit, il couvre |
+| Des coûts de marche | `champs.js` | un mur debout = un mur ; une porte, une fenêtre basse, une brèche = un passage |
+| Le feu | les flammes (v0.139.0, `rendu/flammes.js`) | charpente, chaume, grange de foin brûlent |
+| Un tirage stable par objet | `hash2(x, y, graine)` partout | chaque bâtiment est tiré de `hash2(id, graine)` : même graine, même village, au jeu à deux aussi |
+
+### A2. Le modèle : un bâtiment est fait de **pièces**
+
+Un bâtiment n'est ni un bloc ni des voxels de 10 cm : c'est une liste de **pièces** d'une taille qui tient dans la
+grille du jeu (1 m, quarts de 25 cm).
+
+- **Pan de mur** : 1 m de large × la hauteur d'un étage (2,5 à 3 m) × l'épaisseur du matériau (pierre 50 cm, brique
+  35, torchis 20, planches 5). Il porte : rien, une fenêtre, une porte, une porte cochère (2 pans), un soupirail.
+- **Chaînage / pilier d'angle** : un pan plus solide aux coins ; c'est souvent ce qui reste debout (l'image classique
+  du pignon seul).
+- **Plancher** : une dalle de 1 × 1 m par étage (bois sur solives ; voûte de pierre pour une cave ou une église).
+- **Pan de toit** : 1 m le long du faîtage × un versant (tuiles, ardoise, chaume, tôle), sur une **ferme** de charpente
+  tous les 3 à 4 m.
+- **Cheminée, clocher, lucarne** : des pièces à part, qui tombent d'un bloc.
+- **Mobilier** : des objets posés sur un plancher, sans rôle de structure (voir A4).
+
+Ordre de grandeur : une maison de village de 10 × 7 m à un étage ≈ 70 pans de mur, 70 dalles, 40 pans de toit, 15 à 30
+meubles, soit **~200 pièces** ; une église ≈ 600 ; une ferme à cour ≈ 800. Un village de 20 bâtiments ≈ 6 000 pièces :
+dessinées en **instances** (un `InstancedMesh` par sorte de pièce et par état), c'est l'ordre des 8 000 soldats, pas
+au-delà. À mesurer avant tout (`scripts/mesure.mjs`).
+
+**Pourquoi des pans et pas des voxels** : en voxels de 25 cm, une maison fait 20 000 cubes ; le rendu logiciel du
+conteneur et la sauvegarde rejouée ne le tiennent pas. Les pans de 1 m suffisent pour l'image que l'on voit à 4 à 16
+px/m ; **le détail du dégât est dans le dessin du pan**, pas dans la logique (A3).
+
+### A3. La destruction « réaliste » : solidité, appuis, effondrement, gravats
+
+Logique pure, testée dans Node (`js/bati.js`, données `js/data/bati.js`) :
+
+1. **Le coup** : un obus (le même `impact` que le terrain) ôte des points aux pièces dans son rayon, selon le calibre
+   (75 : peu, 155 : beaucoup, 220 : tout), la distance, et la **résistance du matériau** (planches < torchis < brique <
+   pierre < béton). Un tir de fusil ne fait rien ; une mitrailleuse écorne (dessin seulement) ; un char qui force
+   abat les pans qu'il touche (comme il fait céder un pont).
+2. **Quatre états par pan** : intact, **ébréché** (le crépi tombe, la brique se voit), **troué** (un trou à travers :
+   on y tire, on y voit), **effondré** (la pièce part en gravats). Chaque état a ses variantes de dessin tirées du
+   hachage de la pièce : deux pans troués ne se ressemblent pas.
+3. **Les appuis** : chaque pièce sait ce qui la porte (un pan d'étage : le pan du dessous ; une dalle : deux murs
+   ou des solives ; une ferme : deux murs ; un pan de toit : deux fermes). Après chaque coup, une passe tombe tout ce
+   qui n'est plus porté, **en cascade** : un pan de rez-de-chaussée crevé emporte le pan d'étage au-dessus, deux
+   murs perdus emportent la ferme, la ferme emporte ses pans de toit, le toit crève le plancher s'il pèse assez.
+   C'est ce qui rend la ruine crédible : **ce qui reste debout est ce qui était porté** (le pignon, les angles, le mur
+   de refend, la cave voûtée).
+4. **Les gravats** : une pièce effondrée jette son volume en terre (`diff`) au pied du mur, du côté où elle tombe
+   (opposé au souffle). Les décombres font une **pente praticable**, lente, et un couvert ; à terme, un tas de pierres
+   et de poutres dans la boue, comme le reste du champ.
+5. **Le feu** : chaume, charpente, grange de foin, mobilier de bois prennent sous un obus (chance par matériau, plus
+   forte par temps sec), brûlent quelques heures de jeu, la fumée monte (les flammes et la fumée existent) ; le feu
+   ronge les planchers et les fermes, donc fait tomber le toit sans obus de plus.
+6. **Le rejeu** : rien de plus dans la sauvegarde que les impacts déjà écrits ; `etapesRejouer` refait les dégâts,
+   comme pour les ponts. Le test « relue au milieu » doit tenir. Le feu suit le générateur de la bataille (`fork`).
+
+Côté dessin (`js/rendu/bati.js`) : une pièce qui tombe bascule en 0,6 à 1,5 s (comme l'arbre abattu, le temps du
+dessin, aucun hasard), un nuage de poussière (la fumée existante, couleur brume), puis le tas de gravats du sol la
+remplace. Le toit parti, **on voit l'intérieur d'en haut** : les planchers, les meubles renversés ; c'est la caméra
+plongeante du jeu qui en fait un spectacle.
+
+### A4. Ce que les bâtiments changent pour le joueur
+
+- **Couvert** : un homme derrière un pan intact n'est pas visé ; derrière un pan troué, il tire par l'ouverture, à
+  moitié couvert ; dans les gravats, couvert comme dans un trou d'obus.
+- **Abri** : une cave voûtée est un abri (cases couvertes, comme les toits de bois) : les hommes y tiennent sous le
+  barrage, jusqu'à ce que la voûte cède (un 220 dessus).
+- **Observation** : un clocher, un moulin, un château d'eau voient loin ; un camp qui tient un observatoire debout
+  règle mieux son artillerie (dispersion réduite dans un rayon). Le clocher est donc **la première cible** de l'autre
+  camp : sa chute est un moment (« le clocher de … est tombé », au carnet et au papier de la nuit).
+- **Point d'appui** : une ferme à cour fermée tenue par une mitrailleuse est un fortin ; la prendre est une mission
+  (la « ferme fortifiée » des particularités de la campagne, `DESIGN.md`).
+- **Marche** : les murs bloquent (`champs.js`), les portes et les brèches passent ; un village intact canalise, un
+  village en ruines se traverse lentement partout.
+- **Le pillage des largages** : une cave ou une église peut cacher un objet (une variante des largages), pour
+  donner une raison d'y aller.
+
+### A5. Le plan d'intégration, par lots
+
+Chaque lot se livre seul ; le labo pour le visuel, le moteur vérifié dans les deux éditions (ROADMAP, garde-fous).
+
+| Lot | Contenu | Où | Vérification |
+|---|---|---|---|
+| **B0. Le labo** | un sujet « Bâtiments du champ » : le générateur (A6) dessine une maison, une ferme, une église à la graine qu'on choisit ; un bouton « obus » (75/155/220) au clic ; trois variantes de dessin des dégâts côte à côte. **Rien en jeu.** | `js/labo-bati.js` | Jérôme choisit le rendu |
+| **B1. La règle** | `js/bati.js` (pur) : génération des pièces, `abimerBati(B, impact)`, appuis et cascade, gravats dans `diff`, rejeu ; `data/bati.js` (matériaux, points, calibres) | logique | `test/bati.test.mjs` : même graine même village ; cascade (un pan d'angle crevé fait tomber le toit) ; relue au milieu = même ruine ; rien ne bouge sans impact |
+| **B2. En jeu, sans effet sur les hommes** | un hameau dans 2 secteurs (`objets: [{ o: 'bati', … }]` de `data/secteur.js`), dessiné, détruit par les obus ; arbres et tranchées écartés de l'emprise (comme `terrainsDeBase`) | `rendu/bati.js`, `terrain.js` | `rendu-empreinte` (images nouvelles), `scripts/mesure.mjs` (8 000 soldats + village), `fumee` |
+| **B3. Les hommes** | couvert, marche (murs, portes, brèches), caves-abris, gravats | `army.js`, `champs.js` | `armee.test`, `bataille.test` ; mesure : pertes d'une attaque sur un village contre en plaine |
+| **B4. Le sens** | observatoires, ferme fortifiée (mission), clocher au carnet et au papier de la nuit, bulle de survol (nom, solidité, comme les ponts) | `bataille.js`, `hud/` | `fumee`, `fumee-itch` |
+| **B5. Le générateur** | villages tirés dans `generateur.js` (un bourg sur une route, des fermes isolées, une église sur la hauteur) ; « ville en ruines » du carrefour de la campagne | `generateur.js`, `data/generateur.js` | 3 000 graines : jamais de bâtiment sur une tranchée, ni à moins de 20 m de l'eau |
+| **B6. Le feu** | incendies (pas de corvée de génie : décision du 4 déc.) | `bati.js`, `rendu/flammes.js` | rejeu du feu, `rendu-empreinte` |
+
+`VERSION` de bataille.js monte en B1 (les sauvegardes d'avant peuvent casser : exception du `CLAUDE.md`).
+
+**La palette** (décision du 4 déc.) : brique, tuile, ardoise et crépi dans leurs couleurs, déclarées dans `palette.js`
+(une table à part des matériaux), chacune mesurée avec `outils/lisibilite.mjs` contre la boue et les deux camps.
+
+### A6. Que chaque bâtiment soit différent : une grammaire tirée de la graine
+
+Un bâtiment = une **sorte** (A7) + des paramètres tirés de `hash2(id, graine, k)` dans les fourchettes de sa sorte
+(données, pas de code par bâtiment). Les étages de la grammaire, dans l'ordre :
+
+1. **Le plan** : rectangle, en L, en U, cour fermée (ferme), avec ou sans appentis, annexe, porche ; longueur et
+   profondeur en mètres entiers ; **orienté sur la route ou la rue** quand il y en a une (pignon ou long pan sur rue,
+   par région).
+2. **Les niveaux** : cave (voûtée ou non, soupirail), rez-de-chaussée, 0 à 2 étages, comble ; hauteur sous plafond.
+3. **Le matériau** : pierre de taille, moellons crépis, brique, torchis à colombages (le pan de bois se dessine), planches
+   (granges, baraques), béton (blockhaus) ; un **soubassement** et des **chaînes d'angle** d'un autre matériau.
+4. **La façade** : un rythme de **travées** (3 à 7), la porte au milieu ou de côté, une porte cochère, des fenêtres
+   alignées ou non, une **imposte**, des **volets** (fermés, ouverts, un battant arraché, absents), un **œil-de-bœuf**,
+   une enseigne peinte (café, épicerie : un mot du lexique), un banc, un tas de fagots contre le mur.
+5. **Le toit** : deux pans, croupes, demi-croupes, mansarde, appentis ; pente (30° à 55° selon le matériau) ; tuiles,
+   ardoise, chaume, tôle ondulée ; **lucarnes** (0 à 3), **cheminées** (1 à 3, sur pignon ou sur faîtage),
+   girouette, **coq** du clocher.
+6. **L'intérieur** : une **distribution** en pièces (cuisine, salle, chambres, étable, grenier) tirée selon la sorte ;
+   chaque pièce reçoit son **mobilier** dans une liste de la donnée : table, chaises, buffet, poêle, lit, armoire,
+   horloge, crucifix, tonneaux, charrette, râteliers, bottes de foin, comptoir et tables du café, bancs et autel de
+   l'église, pupitres de l'école ; posés le long des murs sans couvrir une porte (règle simple et testée).
+7. **L'usure d'avant la bataille** : un secteur qui a déjà vu la guerre (selon la carte, ou le jour où on y entre en
+   campagne) commence avec des pans déjà ébréchés, un toit déjà crevé, une façade tombée, des meubles dehors :
+   **les mêmes règles appliquées à des impacts de décor** tirés de la graine (pas de modèle « ruine » à part).
+8. **Les abords** : un mur de clôture, une haie, un puits, un tas de fumier, un verger, un potager, une croix, un
+   chien de garde mort ; tirés comme les buissons (`objets.js`).
+
+Tout est **donnée** (`data/bati.js` : les sortes, leurs fourchettes, leurs meubles) ; le code ne connaît pas les noms
+(section 12). Un bâtiment peut aussi être **dessiné à la main à l'atelier** (posé comme un arbre : sorte + graine +
+orientation), comme les objets des secteurs aujourd'hui.
+
+### A7. La liste des bâtiments proposés (Nord-Est de la France, 1914-18)
+
+| Sorte | Taille | Ce qu'elle apporte au jeu |
+|---|---|---|
+| Maison de village (longère, rez + comble) | 10–16 × 6–8 m | le grain du village ; cave-abri |
+| Maison de bourg (un ou deux étages, sur rue) | 7–10 × 8–10 m | des rues, des fenêtres d'étage pour tirer |
+| Ferme à cour fermée (logis, grange, étable, porche) | 30–45 × 25–40 m | **le fortin** : une mission « prendre la ferme » |
+| Grange isolée, hangar | 15–25 × 8–12 m | brûle (foin) ; un abri contre la vue, pas contre les obus |
+| Église et clocher | 25–40 × 12–18 m, clocher 20–35 m | **l'observatoire** ; la chute du clocher est un moment ; voûtes ; cimetière autour |
+| Chapelle, calvaire | 5–8 m ; une croix | repère, petit couvert |
+| Mairie-école (avec préau) | 15–20 × 9 m | une grande salle, un drapeau |
+| Café-estaminet | 9 × 8 m | une enseigne, un comptoir ; QG d'un régiment (idée) |
+| Moulin à vent | tour 6 m de diamètre, 12 m | observatoire, ailes qui tournent puis qui tombent |
+| Moulin à eau / lavoir | sur un ruisseau | lie les bâtiments aux eaux (`eaux.js`) |
+| Gare de campagne et quai, maison de garde-barrière | 12–20 m | va avec une voie ferrée (B ci-dessous) |
+| Sucrerie, brasserie (cheminée de brique 25–35 m) | 40–60 m | un repère qu'on voit de partout ; un grand champ de ruines |
+| Château ou manoir, son parc et son mur | 25–30 m + parc | QG, caves profondes, mur d'enceinte à brèches |
+| Fort (casemates enterrées, fossé) | 80–150 m | une carte entière autour (cf. B) |
+| Blockhaus de béton | 5–8 m | presque indestructible, sauf au 220 ; en face surtout |
+| Poste de secours (dans une cave, un drapeau à croix) | — | lien avec l'hôpital et les blessés |
+| Ruines anciennes (abbaye, murs) | — | du couvert sans toit dès le premier jour |
+
+Pour le lot B2, trois suffisent : **maison de village, ferme à cour, église**.
+
+---
+
+## B. D'autres moyens de différencier les cartes
+
+Classés du moins cher (données dans `data/secteur.js` et `generateur.js`) au plus cher.
+
+1. **Des régions, pas seulement des secteurs** : un jeu de paramètres par région qui tire tout le reste : Flandres
+   (plat, nappe haute, saules, polders, fermes de brique, moulins), Artois (crassiers, corons, puits de mine), Somme
+   (craie, champs ouverts, villages groupés, bois en bosquets), Champagne (craie blanche, sapins plantés, pas d'eau),
+   Argonne (forêt dense, ravins), Verdun (côtes, forts, bois rasés), Vosges (montagne, neige tôt, sapins, rochers).
+   **Le sol de craie** est la différence la plus forte à l'œil : des trous blancs dans la boue (un ton de la palette :
+   os `o`, ou un mélange os–brume).
+2. **Des routes et des chemins** : une route pavée bordée de platanes (les arbres alignés se lisent de loin), un chemin
+   creux (un fossé naturel qui sert de tranchée), un carrefour ; ils orientent les villages (A6) et la marche (un peu
+   plus rapide sur route). Les « routes » sont dans les « non fait » du générateur.
+3. **Les cultures** : champs de blé, de betteraves, prairies, vergers, vignes (Champagne), houblonnières (Flandres) ;
+   un parcellaire (bandes de 20 à 60 m, des tons qui changent de l'un à l'autre) que les obus effacent jour après
+   jour : **on voit la campagne mourir**. Selon la saison (blé haut en été, labours en automne).
+4. **Une voie ferrée** (talus, ballast, gare, wagons renversés) ou une **voie de 60** (wagonnets de ravitaillement
+   derrière nos lignes) : une ligne droite qui coupe la carte, un remblai qui couvre.
+5. **Un canal** avec écluse et chemin de halage (droit, à berges hautes : l'inverse d'un fleuve), et **l'inondation
+   tendue** (l'Yser : une plaine noyée qu'on ne traverse que sur des digues).
+6. **Le passé du secteur** : un secteur « ancien » commence déjà labouré (champ de cratères de décor tiré de la
+   graine), avec d'anciennes tranchées abandonnées, des réseaux de barbelés rouillés, des tombes ; un secteur « neuf »
+   commence vert et intact. **Le même terrain, deux histoires** : c'est la différenciation la plus forte et la moins
+   chère (les impacts de décor existent déjà pour l'écran titre).
+7. **Le dessous** : des carrières et des creutes (Chemin des Dames : des abris immenses sous le plateau), des
+   entonnoirs de mines (Les Éparges, la Boisselle : des cratères de 30 à 50 m pré-creusés, et la guerre des mines comme
+   caprice ou mission).
+8. **Des repères de l'horizon** : une saucisse (ballon captif) de chaque côté, la cheminée d'une sucrerie, un clocher,
+   un crassier, un fort sur la hauteur : on reconnaît la carte à sa silhouette (voir C5).
+9. **Le nom** : chaque carte tirée a un nom de lieu (« Bois de … », « Ferme de la … », « Cote 304 ») tiré de
+   `data/noms.js`, une **carte d'état-major** au premier matin (les courbes, le village, l'église : le briefing),
+   et les bâtiments ont un nom (« la ferme Navarin ») dans la bulle, comme les ponts.
+10. **Une asymétrie forte** : l'un tient la hauteur, l'autre le village ; un fleuve derrière une seule ligne ; un front
+    en coude (le saillant existe). Une carte = **une question tactique** dite en une phrase dans son résumé.
+11. **L'objectif posé dans le terrain** : un fort, une cote, une ferme, un pont, un observatoire à prendre ou tenir ;
+    la mission tire sa cible des bâtiments (A4).
+
+Recommandation : **6 (le passé du secteur) et 2 (routes)** avec les bâtiments, puis 1 (régions) qui les assemble.
+
+---
+
+## C. Mieux intégrer le faux terrain au terrain jouable
+
+**Aujourd'hui** (`rendu3d.js`, bord `faux-ciel`) : le terrain réel fait 840 × 640 m (le secteur et ses marges, en
+cases de 1 m, avec relief, arbres, eau) ; au-delà, un **plan immense et plat**, de plaques couleur du sol, posé juste
+sous le terrain, qui se perd dans la couleur du ciel. Ce qui se voit : une **marche** au bord (le relief s'arrête net
+sur un sol plat), **plus d'arbres, plus de cratères, plus d'eau**, une couleur uniforme, et une ligne où le jeu finit.
+
+Propositions, de la moins chère à la plus chère :
+
+1. **Le relief continue** : le faux terrain devient une grille grossière (cases de 4 m près du bord, 16 m plus loin, en
+   anneaux) dont la hauteur est **le même bruit** que le terrain (`bruit` de `terrain.js`, mêmes échelles, même graine),
+   lissé. Sur une bande de 20 à 40 m le long du bord, le vrai terrain et le faux se **fondent** (le bord du vrai
+   terrain recolle exactement à la première rangée du faux) : plus de marche. Les collines et montagnes du générateur,
+   tirées hors du secteur, continuent pour de vrai.
+2. **Le sol continue** : même nuanceur que le sol (grain, verdure, saison, humidité moyenne, ombre des nuages, voile
+   de nuit), lisant une texture basse résolution des états moyens ; les cultures (B3) et les routes (B2) s'y
+   prolongent.
+3. **La végétation continue** : des bois en masses (un volume par bois, pas par arbre), des arbres isolés en impostures
+   d'une boîte, des haies en bandes ; tirés de la même graine que ceux des marges, avec la même densité près du bord.
+4. **L'eau continue** : un fleuve, un canal, une côte qui sortent du terrain se prolongent dans le faux terrain (un
+   ruban plat) ; aujourd'hui le fleuve dépasse de 320 m puis s'arrête.
+5. **La guerre continue** : la ligne de front ne s'arrête pas au bord. Les **tranchées des secteurs voisins**
+   (dessinées en sillons simples, sans hommes ou avec des points), des **cratères de décor** de plus en plus denses
+   vers le no man's land, des **lueurs d'obus et des fusées au loin** la nuit, des fumées de jour, le grondement (le
+   son existe). C'est la promesse « destruction, folie, immersion » : on n'est qu'un secteur d'un front de 700 km.
+6. **L'horizon** : une bande de silhouettes (collines, clochers, la cheminée de la sucrerie, une saucisse) peinte sur
+   le ciel (`rendu/ciel.js`), tirée de la région ; la brume monte avec la distance **et baisse avec la hauteur**
+   (un fond de vallée noyé, des crêtes qui en sortent) au lieu d'un fondu fixe à 500 m.
+7. **La limite dite par le monde** : la frontière des ordres (le bord du secteur) se lit dans le terrain plutôt que par
+   une coupure : piquets de secteur, une route de ravitaillement, un boyau de liaison ; et quand un ordre vise dehors,
+   la zone se voile un instant (la règle existe : « les ordres n'y vont pas »).
+8. **Les marges vivent** : convois sur les routes de l'arrière, batteries de décor qui tirent (lueurs de départ), un
+   village de cantonnement, des ambulances ; elles existent déjà en partie avec le camp.
+
+Mesure à tenir : le faux terrain doit coûter peu (une grille de ~20 000 triangles en anneaux, une seule géométrie
+refaite au changement de carte) ; `scripts/mesure.mjs` au zoom 1 (tout dézoomé, là où on le voit le plus) avant et
+après. Recommandation : **1 + 2 + 5** d'abord (le relief qui continue, le sol qui continue, le front qui continue),
+au labo (sujet « Le bord de la carte », qui existe), puis en jeu.
+
+---
+
+## Ordre proposé
+
+1. **B0** : le labo des bâtiments (choisi par Jérôme le 4 déc.).
+2. **C1–C2** au labo puis en jeu (petit, très visible, sans risque pour les règles).
+3. **B1 → B3** (la règle, le jeu sans effet, puis les hommes), avec **B.6** (le passé du secteur) qui réutilise les
+   impacts de décor pour l'usure des bâtiments.
+4. **B4–B5**, puis les routes, les régions, le front qui continue (C5).
