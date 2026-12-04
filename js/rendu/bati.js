@@ -1,0 +1,334 @@
+// Le dessin des bâtiments du champ (labo, sujet « Les bâtiments du champ » ; la règle : js/bati.js). Le rendu ne modifie jamais l'état.
+// `boitesPiece` (pur, sans THREE) décompose une pièce en boîtes selon son état et le STYLE des dégâts : `bloc` null (A : un pan d'un mètre, le trou
+// en cadre), 0.5 (B : blocs de 50 cm) ou 0.25 (C : blocs de 25 cm) ; les blocs voisins de même couleur d'un rang sont fusionnés. `monterBati` (THREE)
+// pose les boîtes en instances (une par couleur), fait basculer les pièces qui tombent, puis dessine leurs gravats au sol.
+import { COULEURS_BATI as K } from '../palette.js?v=0.178.0';
+import { MATERIAUX } from '../data/bati.js?v=0.178.0';
+import { etatPiece } from '../bati.js?v=0.178.0';
+import { hash2 } from '../lib/rng.js?v=0.178.0';
+
+const coul = c => (c && c[0] === '#') ? c : (K[c] ?? K[{ plancher: 'boisClair', cheminee: 'brique' }[c]] ?? '#ff00ff');
+const FACE_N = { S: [0, -1], N: [0, 1], O: [-1, 0], E: [1, 0] };
+
+// l'ouverture d'un pan : [u0, u1, v0, v1] (u le long du mur, 0 à 1 ; v la hauteur, 0 à h)
+function ouverture(o, h) {
+  switch (o) {
+    case 'fenetre': { const v0 = Math.max(0.85, 0.32 * h); return [0.18, 0.82, v0, Math.min(h - 0.3, v0 + 1.35)]; }
+    case 'porte': return [0.12, 0.88, 0, Math.min(2.15, h - 0.3)];
+    case 'grande': return [0, 1, 0, Math.min(h - 0.5, 3.6)];
+    case 'baieBas': return [0.22, 0.78, Math.min(1.3, h * 0.35), h];
+    case 'baieHaut': return [0.22, 0.78, 0, h - 0.7];
+    case 'abat': return [0.12, 0.88, 0.6, h - 0.4];
+    case 'jour': return [0.36, 0.64, h * 0.5 - 0.3, h * 0.5 + 0.3];
+    default: return null;
+  }
+}
+
+// le trou d'un obus dans un pan troué : un centre et un rayon tirés de la pièce (le côté du coup n'est pas encore lu)
+const trou = (p, h) => ({ uc: 0.25 + 0.5 * hash2(p.k, 1, 61), vc: h * (0.22 + 0.56 * hash2(p.k, 2, 61)), r: 0.32 + 0.3 * hash2(p.k, 3, 61) });
+
+/* Une pièce en boîtes : { x, y, z, w, h, d, rx, ry, c }, dans le repère de son corps. `style` : { bloc, coupe }. */
+export function boitesPiece(b, p, style) {
+  const C = b.corps[p.c], e = etatPiece(p), out = [];
+  if (e === 3) return out;
+  const B = (x, y, z, w, h, d, c, rx = 0, ry = 0) => { if (w > 0.005 && h > 0.005 && d > 0.005) out.push({ x, y, z, w, h, d, c: coul(c), rx, ry }); };
+  switch (p.type) {
+    case 'mur': case 'pignon': murEnBoites(b, C, p, e, style, B); break;
+    case 'plancher': plancherEnBoites(b, C, p, e, style, B); break;
+    case 'toit': toitEnBoites(b, C, p, e, style, B); break;
+    case 'ferme': {
+      const T = C.toit, P = C.P, lh = Math.hypot(P / 2, T.hr);
+      B(p.x, T.y0 + 0.11, P / 2, 0.2, 0.22, P, 'bois');
+      for (const s of [1, -1]) B(p.x, T.y0 + T.hr / 2 + 0.05, s > 0 ? P / 4 : 3 * P / 4, 0.18, 0.2, lh, 'bois', -s * T.pente);
+      if (e < 2) B(p.x, T.y0 + T.hr / 2, P / 2, 0.16, T.hr, 0.16, 'bois');
+      break;
+    }
+    case 'lucarne': {
+      const c = MATERIAUX[C.mat].couleur, t = MATERIAUX[C.toitMat]?.couleur ?? 'tuile';
+      B(p.x, p.y, p.z, 0.95, 1.1, 1.0, c);
+      if (e < 2) B(p.x, p.y + 0.05, p.z - 0.51, 0.5, 0.65, 0.04, 'vitre');
+      B(p.x, p.y + 0.62, p.z + 0.05, 1.2, 0.14, 1.25, t);
+      break;
+    }
+    case 'cheminee': {
+      const hc = e === 2 ? p.h * 0.72 : e === 1 ? p.h * 0.9 : p.h, y0 = p.y - p.h / 2, c = p.couleur ?? 'brique';
+      B(p.x, y0 + hc / 2, p.z, p.w, hc, p.d, c);
+      if (e === 0) { B(p.x, y0 + hc + 0.05, p.z, p.w + 0.12, 0.1, p.d + 0.12, c === 'brique' ? 'briqueSombre' : 'pierreSombre'); B(p.x, y0 + hc + 0.11, p.z, p.w - 0.3, 0.04, p.d - 0.3, 'vitre'); }
+      break;
+    }
+    case 'fleche': {
+      const c = MATERIAUX[p.mat].couleur, d = MATERIAUX[p.mat].dessous;
+      const k = Math.max(1, Math.round(p.h / 0.5)), hh = p.h / k;            // des marches de 50 cm : la flèche se lit pointue
+      for (let q = 0; q < k; q++) { const cote = p.w - (q / k) * (p.w / p.segments) * (p.q === p.segments - 1 ? p.segments : 1); B(p.x, p.y - p.h / 2 + hh * (q + 0.5), p.z, Math.max(0.15, cote), hh, Math.max(0.15, cote), e >= 1 && hash2(p.k, q, 9) < 0.4 ? d : c); }
+      if (p.q === p.segments - 1 && e === 0) { B(p.x, p.y + p.h / 2 + 0.9, p.z, 0.08, 1.8, 0.08, 'fer'); B(p.x, p.y + p.h / 2 + 1.25, p.z, 0.7, 0.08, 0.08, 'fer'); B(p.x, p.y + p.h / 2 + 1.9, p.z, 0.3, 0.25, 0.08, 'bronze'); }
+      break;
+    }
+    case 'meuble': meubleEnBoites(p, B); break;
+  }
+  return out;
+}
+
+// ─── Un pan de mur (ou de pignon) ───
+function murEnBoites(b, C, p, e, style, B) {
+  const M = MATERIAUX[p.mat], ep = p.type === 'pignon' ? p.w === 1 ? p.d : p.w : (p.face === 'S' || p.face === 'N' ? p.d : p.w);
+  const long = p.face === 'S' || p.face === 'N', h = p.h, y0 = p.y - h / 2, [nx, nz] = FACE_N[p.face];
+  // un point du pan (u le long, v en hauteur, o vers l'extérieur) → le repère du corps
+  const pt = (u, v, o) => long ? [p.x - 0.5 + u, y0 + v, p.z + nz * o] : [p.x + nx * o, y0 + v, p.z - 0.5 + u];
+  const boite = (u0, u1, v0, v1, c, o = 0, ep2 = ep) => { const [x, y, z] = pt((u0 + u1) / 2, (v0 + v1) / 2, o); B(x, y, z, long ? u1 - u0 : ep2, v1 - v0, long ? ep2 : u1 - u0, c); };
+  const ouv = ouverture(p.ouv, h), tr = e >= 2 ? trou(p, h) : null;
+  const face = M.couleur, dessous = M.dessous;
+  // la ligne du toit d'un pignon (les blocs au-dessus sont coupés)
+  const T = C.toit, ligne = p.type === 'pignon' ? (u => { const z = p.z - 0.5 + u; return T.hr * (1 - Math.abs(z - C.P / 2) / (C.P / 2)); }) : null;
+  const sansDessus = p.type === 'pignon' || e >= 1;
+  if (!style.bloc) {
+    // A : le pan entier ; l'ouverture et le trou découpent un cadre ; ébréché : une plaque de l'appareil sous l'enduit
+    let hh = h;
+    if (e >= 2) hh = h * (0.7 + 0.3 * hash2(p.k, 4, 61));
+    const R = [];
+    if (ouv) R.push(ouv);
+    if (tr) R.push([Math.max(0, tr.uc - tr.r), Math.min(1, tr.uc + tr.r), Math.max(0, tr.vc - tr.r * 1.25), Math.min(hh, tr.vc + tr.r * 1.25)]);
+    const cF = e >= 2 ? dessous : face;
+    if (!R.length) boite(0, 1, 0, hh, cF);
+    else {
+      const [u0, u1, v0, v1] = R.reduce((a, r) => [Math.min(a[0], r[0]), Math.max(a[1], r[1]), Math.min(a[2], r[2]), Math.max(a[3], r[3])]);
+      boite(0, u0, 0, hh, cF); boite(u1, 1, 0, hh, cF); boite(u0, u1, 0, v0, cF); boite(u0, u1, Math.min(v1, hh), hh, cF);
+    }
+    if (e === 1) { const u = 0.15 + 0.5 * hash2(p.k, 5, 61), v = h * (0.2 + 0.5 * hash2(p.k, 6, 61)); boite(u, u + 0.35, v, v + 0.45, dessous, 0.02, ep); }
+    if (p.soubassement && e < 2) boite(0, 1, 0, Math.min(0.6, ouv ? (ouv[2] || 0.6) : 0.6), 'pierreSombre', 0.03, ep + 0.04);
+    if (p.chainage) boite(p.i === 0 ? 0 : 0.7, p.i === 0 ? 0.3 : 1, 0, hh, 'pierre', 0.03, ep + 0.04);
+    if (M.pans && e < 2) { boite(0, 0.12, 0, hh, M.pans, 0.03, ep + 0.04); boite(0, 1, hh - 0.14, hh, M.pans, 0.03, ep + 0.04); }
+  } else {
+    // B, C : des blocs ; enlevés par l'ouverture et le trou (au bord dentelé), écaillés par plaques, le haut d'un pan abîmé déchiqueté
+    const s = style.bloc, nu = Math.round(1 / s), nv = Math.ceil(h / s - 1e-6);
+    for (let j = 0; j < nv; j++) {
+      const v0 = j * s, v1 = Math.min(h, v0 + s), vm = (v0 + v1) / 2;
+      let run = null;
+      const fermer = () => { if (run) { boite(run.u0, run.u1, v0, v1, run.c); run = null; } };
+      for (let i = 0; i < nu; i++) {
+        const u0 = i * s, u1 = u0 + s, um = (u0 + u1) / 2;
+        let garde = true;
+        if (ouv && um > ouv[0] && um < ouv[1] && vm > ouv[2] && vm < ouv[3]) garde = false;
+        if (garde && tr) { const dd = Math.hypot(um - tr.uc, (vm - tr.vc) / 1.25) / tr.r; if (dd < 1 + 0.45 * (hash2(p.k * 64 + i, j, 62) - 0.5)) garde = false; }
+        if (garde && ligne && vm > ligne(um)) garde = false;
+        if (garde && sansDessus && e >= 1 && !ligne && j >= nv - Math.ceil(0.9 / s)) { const prof = (nv - j) * s; if (hash2(p.k * 64 + i, j, 63) < (e === 2 ? 0.55 : 0.15) * (1 - prof / 1.2)) garde = false; }
+        if (garde && e >= 2 && j === nv - 1 && hash2(p.k, i, 64) < 0.5) garde = false;
+        let c = face;
+        if (garde) {
+          const plaque = hash2(p.k * 7 + Math.floor(um / 0.5), Math.floor(vm / 0.5), 91);
+          if (e >= 1 && plaque < (e === 2 ? 0.45 : 0.25)) c = dessous;
+          if (tr && Math.hypot(um - tr.uc, (vm - tr.vc) / 1.25) < tr.r * 1.45) c = dessous;
+          if (p.soubassement && vm < 0.6) c = 'pierreSombre';
+          if (p.chainage && (p.i === 0 ? um < 0.3 + 0.2 * (j % 2) : um > 0.7 - 0.2 * (j % 2))) c = 'pierre';
+          if (M.pans && (um < 0.12 || vm > h - 0.14 || Math.abs(um - vm / h) < s * 0.6)) c = M.pans;
+          if (M.couleur === 'brique' && c === face && (j + i) % 5 === 0) c = 'briqueSombre';
+        }
+        if (!garde) { fermer(); continue; }
+        if (run && run.c === c) run.u1 = u1; else { fermer(); run = { u0, u1, c }; }
+      }
+      fermer();
+    }
+  }
+  // les menuiseries : vitre, volets, porte, abat-sons (rien sur un pan troué)
+  if (!ouv || e >= 2) return;
+  const [u0, u1, v0, v1] = ouv, vol = K.volets[(C.voletCouleur ?? 0) % K.volets.length], porte = K.volets[(C.porteCouleur ?? 1) % K.volets.length];
+  if (p.ouv === 'fenetre' || p.ouv === 'jour' || p.ouv === 'baieBas' || p.ouv === 'baieHaut') {
+    if (e === 0) boite(u0, u1, v0, v1, 'vitre', 0, 0.04);
+    if (p.ouv === 'fenetre') {
+      const etat = C.volets ?? 'ouverts', lw = (u1 - u0) / 2, o = ep / 2 + 0.03;
+      if (etat === 'fermes' && e === 0) { boite(u0, u0 + lw - 0.01, v0, v1, vol, o, 0.05); boite(u1 - lw + 0.01, u1, v0, v1, vol, o, 0.05); }
+      else if (etat === 'ouverts') { boite(u0 - lw, u0, v0, v1, vol, o, 0.05); if (e === 0) boite(u1, u1 + lw, v0, v1, vol, o, 0.05); }
+      else if (etat === 'arraches' && e === 0) boite(u1, u1 + lw, v0 + 0.15, v1 - 0.1, vol, o, 0.05);
+      boite(u0 - 0.04, u1 + 0.04, v0 - 0.08, v0, 'pierre', ep / 2 + 0.01, 0.08);     // l'appui de fenêtre
+    }
+  } else if (p.ouv === 'porte') {
+    if (hash2(p.k, 8, 61) < 0.55) boite(u0, u1, v0, v1, porte, -ep / 4, 0.06);
+    boite(u0 - 0.06, u1 + 0.06, v1, v1 + 0.16, 'pierre', ep / 2 + 0.01, 0.06);         // le linteau
+  } else if (p.ouv === 'grande') {
+    if (hash2(p.c, 9, 61) < 0.5) boite(0.02, 0.98, 0, v1, 'planche', -ep / 4, 0.07);
+  } else if (p.ouv === 'abat') {
+    for (let q = 0; q < 4; q++) { const v = v0 + 0.2 + q * (v1 - v0 - 0.3) / 4; const [x, y, z] = pt((u0 + u1) / 2, v, 0); B(x, y, z, long ? u1 - u0 : 0.3, 0.05, long ? 0.3 : u1 - u0, 'bois', long ? -nz * 0.6 : 0, 0); }
+  }
+}
+
+// ─── Un plancher : une bande d'un mètre ; des planches en B et C ; il pend quand un des deux murs qui le portent est tombé ───
+function plancherEnBoites(b, C, p, e, style, B) {
+  const th = p.pend ? p.pend * 0.38 : 0, zp = p.pend > 0 ? p.z - p.d / 2 : p.z + p.d / 2, yp = p.y + 0.1;
+  const tourner = (y, z) => th ? [yp + (y - yp) * Math.cos(th) - (z - zp) * Math.sin(th), zp + (y - yp) * Math.sin(th) + (z - zp) * Math.cos(th)] : [y, z];
+  const pose = (x, y, z, w, h, d, c) => { const [y2, z2] = tourner(y, z); B(x, y2, z2, w, h, d, c, th); };
+  const s = style.bloc ?? 0.5, n = Math.round(1 / s), tr = e >= 2 ? { zc: p.z - p.d / 2 + p.d * (0.2 + 0.6 * hash2(p.k, 1, 71)), r: 0.6 + 0.6 * hash2(p.k, 2, 71) } : null;
+  if (!style.bloc && !tr) { pose(p.x, p.y, p.z, 1, 0.2, p.d, 'boisClair'); return; }
+  for (let i = 0; i < n; i++) {
+    const x = p.x - 0.5 + (i + 0.5) * s;
+    if (!tr) { pose(x, p.y, p.z, s - 0.02, 0.2, p.d, (i + p.i) % 3 ? 'boisClair' : 'planche'); continue; }
+    const z0 = p.z - p.d / 2, z1 = p.z + p.d / 2, a = tr.zc - tr.r * (0.7 + 0.6 * hash2(p.k, i, 72)), c = tr.zc + tr.r * (0.7 + 0.6 * hash2(p.k, i, 73));
+    if (a > z0) pose(x, p.y, (z0 + a) / 2, s - 0.02, 0.2, a - z0, 'boisClair');
+    if (c < z1) pose(x, p.y, (c + z1) / 2, s - 0.02, 0.2, z1 - c, 'boisClair');
+  }
+}
+
+// ─── Un pan de toit : des rangs de tuiles (ou d'ardoises, de chaume), un chevron dessous ; troué, il laisse voir les lattes ───
+function toitEnBoites(b, C, p, e, style, B) {
+  const M = MATERIAUX[p.mat], T = C.toit, l = p.d, sz = -Math.sin(p.rx), cz = Math.cos(p.rx), ny = Math.cos(p.rx), nz = Math.sin(p.rx);
+  const au = (u, t, o = 0) => [p.x - 0.5 + u, p.y + t * sz + o * ny, p.z + t * cz + o * nz];
+  const tuile = (u0, u1, t0, t1, c, o = 0, hh = p.h) => { const [x, y, z] = au((u0 + u1) / 2, (t0 + t1) / 2, o); B(x, y, z, u1 - u0, hh, t1 - t0, c, p.rx); };
+  const tr = e >= 2 ? { tc: l * (hash2(p.k, 1, 81) - 0.5) * 0.7, r: 0.45 + 0.4 * hash2(p.k, 2, 81) } : null;
+  // dessous : le chevron, et les lattes quand la couverture est crevée
+  tuile(0, 0.08, -l / 2, l / 2, 'bois', -p.h / 2 - 0.07, 0.12);
+  if (tr) for (let t = -l / 2 + 0.2; t < l / 2; t += 0.35) tuile(0, 1, t, t + 0.04, 'boisClair', -p.h / 2 - 0.02, 0.03);
+  const s = style.bloc, rang = s ?? l, n = Math.max(1, Math.round(l / rang)), lr = l / n, nu = s ? (s <= 0.25 ? 2 : 1) : 1;
+  for (let q = 0; q < n; q++) {
+    const t0 = -l / 2 + q * lr, t1 = t0 + lr, tm = (t0 + t1) / 2;
+    for (let a = 0; a < nu; a++) {
+      const u0 = a / nu, u1 = (a + 1) / nu;
+      if (tr) { if (!s) { if (tr.tc - tr.r > t0) tuile(u0, u1, t0, tr.tc - tr.r, M.dessous); if (tr.tc + tr.r < t1) tuile(u0, u1, tr.tc + tr.r, t1, M.couleur); continue; }
+        if (Math.abs(tm - tr.tc) / tr.r < 1 + 0.5 * (hash2(p.k * 8 + a, q, 82) - 0.5)) continue; }
+      const sombre = hash2(p.k * 8 + a, q, 83) < (e >= 1 ? 0.4 : 0.15);
+      tuile(u0, u1, t0 + 0.01, t1 - 0.01, sombre ? M.dessous : M.couleur);
+    }
+  }
+  if (p.versant === 'S' && e === 0) { const [x, , z] = au(0.5, l / 2); B(x, T.y0 + T.hr + p.h + 0.05, C.P / 2, 1, 0.18, 0.3, M.dessous); void z; }
+}
+
+// ─── Les meubles : des boîtes autour de leur base ; tournés de `ry` ; renversés sur un flanc par le souffle ───
+const DESSINS = {
+  table: [[0, .77, 0, 1.6, .06, .9, 'boisClair'], [-.72, .37, -.38, .07, .74, .07, 'bois'], [.72, .37, -.38, .07, .74, .07, 'bois'], [-.72, .37, .38, .07, .74, .07, 'bois'], [.72, .37, .38, .07, .74, .07, 'bois']],
+  chaise: [[0, .45, 0, .42, .05, .42, 'boisClair'], [0, .72, -.19, .42, .5, .05, 'bois'], [-.18, .22, -.18, .05, .44, .05, 'bois'], [.18, .22, -.18, .05, .44, .05, 'bois'], [-.18, .22, .18, .05, .44, .05, 'bois'], [.18, .22, .18, .05, .44, .05, 'bois']],
+  buffet: [[0, .45, 0, 1.4, .9, .5, 'bois'], [0, 1.4, -.08, 1.3, .95, .32, 'boisClair'], [0, .92, 0, 1.45, .05, .55, 'bois']],
+  armoire: [[0, 1, 0, 1.2, 2, .6, 'bois'], [0, 2.03, 0, 1.3, .08, .66, 'boisClair']],
+  lit: [[0, .25, 0, 1.95, .3, 1.4, 'bois'], [.05, .47, 0, 1.8, .16, 1.32, 'drap'], [-.95, .55, 0, .08, 1.0, 1.4, 'bois'], [.6, .58, 0, .5, .1, 1.1, 'drap']],
+  poele: [[0, .4, 0, .6, .8, .6, 'fer'], [0, 1.6, -.15, .12, 1.6, .12, 'fer']],
+  horloge: [[0, 1, 0, .45, 2, .35, 'bois'], [0, 1.65, .18, .25, .25, .02, 'drap']],
+  coffre: [[0, .25, 0, .9, .5, .5, 'bois'], [0, .52, 0, .92, .05, .52, 'fer']],
+  tonneau: [[0, .45, 0, .62, .9, .62, 'boisClair'], [0, .2, 0, .66, .05, .66, 'fer'], [0, .72, 0, .66, .05, .66, 'fer']],
+  foin: [[0, .5, 0, 1, 1, 1, 'paille']],
+  charrette: [[0, .75, 0, 2.2, .12, 1.3, 'boisClair'], [0, 1, .62, 2.2, .4, .06, 'bois'], [0, 1, -.62, 2.2, .4, .06, 'bois'], [-.2, .6, .75, 1.2, 1.2, .08, 'bois'], [-.2, .6, -.75, 1.2, 1.2, .08, 'bois'], [1.6, .7, .4, 1.6, .08, .08, 'bois'], [1.6, .7, -.4, 1.6, .08, .08, 'bois']],
+  mangeoire: [[0, .3, 0, 3, .6, .6, 'bois'], [0, .55, 0, 2.9, .1, .45, 'paille']],
+  banc: [[0, .45, 0, 2.6, .06, .4, 'boisClair'], [0, .75, .18, 2.6, .5, .05, 'bois'], [-1.2, .22, 0, .06, .44, .38, 'bois'], [1.2, .22, 0, .06, .44, .38, 'bois']],
+  autel: [[0, .08, 0, 3, .16, 1.6, 'pierreSombre'], [0, .6, 0, 2.4, .9, 1.0, 'pierre'], [0, 1.07, 0, 2.3, .04, .9, 'drap'], [0, 1.4, -.3, .08, .6, .08, 'bronze'], [0, 1.55, -.3, .35, .06, .06, 'bronze']],
+  chaire: [[0, .5, 0, .3, 1, .3, 'bois'], [0, 1.4, 0, 1.0, .9, 1.0, 'boisClair'], [0, 2.2, 0, 1.1, .08, 1.1, 'bois']],
+  cloche: [[0, .6, 0, .9, .9, .9, 'bronze'], [0, 1.1, 0, .6, .3, .6, 'bronze'], [0, 1.3, 0, 1.6, .15, .15, 'bois']],
+  etabli: [[0, .85, 0, 2, .08, .7, 'boisClair'], [-.9, .42, 0, .08, .84, .6, 'bois'], [.9, .42, 0, .08, .84, .6, 'bois']],
+  comptoir: [[0, .55, 0, 3, 1.1, .6, 'bois']],
+};
+function meubleEnBoites(p, B) {
+  const D = DESSINS[p.meuble] ?? [[0, p.h / 2, 0, p.w, p.h, p.d, 'bois']];
+  const y0 = p.y - p.h / 2, r = p.renverse, roll = r === 1 ? Math.PI / 2 : r === 2 ? -Math.PI / 2 : r === 3 ? 0.35 : 0, ry = p.ry + (r === 4 ? 0.6 : 0);
+  const prof = (p.meuble === 'lit' || p.meuble === 'charrette' || p.meuble === 'table') ? 0.7 : 0.3, zp = roll > 0 ? prof : -prof;
+  const c = Math.cos(ry), s = Math.sin(ry);
+  const deux = p.meuble === 'foin' && p.var > 0.5;
+  for (const [lx, ly, lz, w, h, d, col] of deux ? [...D, [0.03, 1.5, 0.02, 0.95, 1, 0.95, 'paille']] : D) {
+    let y = ly, z = lz;
+    if (roll) { const yy = ly * Math.cos(roll) - (lz - zp) * Math.sin(roll), zz = zp + ly * Math.sin(roll) + (lz - zp) * Math.cos(roll); y = yy + (Math.abs(roll) > 1 ? prof : 0); z = zz; }
+    B(p.x + lx * c + z * s, y0 + y, p.z - lx * s + z * c, w, h, d, col, roll, ry);
+  }
+}
+
+// ─── Les gravats : un tas bas et des morceaux tirés du numéro de la pièce, autour de là où elle est tombée ; un pan entier couché, parfois.
+// Usés par les coups suivants (`g.usure`, js/bati.js) : plus de morceaux, plus petits, plus étalés, le tas plus plat, le pan couché brisé. ───
+export function boitesGravat(g, sol) {
+  const out = [], u = g.usure ?? 0, k = g.coups ?? 0, petit = 1 / (1 + 0.55 * u);
+  const n = Math.max(3, Math.min(30, Math.round(g.vol * 6 * (1 + 0.7 * u)))), rr = (0.45 + Math.sqrt(g.vol) * 0.6) * (1 + 0.45 * u);
+  if (g.vol > 0.3 && g.type !== 'meuble') {                       // le tas : bas, plus plat à chaque coup
+    const h = Math.min(0.55, 0.12 + g.vol * 0.09) * petit, a = hash2(g.n, k, 90) * Math.PI;
+    out.push({ x: g.x, y: sol(g.x, g.z) + h / 2 - 0.04, z: g.z, w: rr * 1.4, h, d: rr * 1.05, c: coul(g.dessous), rx: 0, ry: a });
+  }
+  for (let q = 0; q < n; q++) {
+    const a = hash2(g.n * 31 + k, q, 91) * Math.PI * 2, d = rr * Math.sqrt(hash2(g.n, q, 92)), t = (0.16 + 0.42 * hash2(g.n, q, 93)) * petit;
+    const x = g.x + Math.cos(a) * d, z = g.z + Math.sin(a) * d;
+    out.push({ x, y: sol(x, z) + t * 0.3 + 0.18 * hash2(g.n, q, 94) * petit, z, w: t * (1 + hash2(g.n, q, 95)), h: t * 0.7, d: t, c: coul(q % 3 ? g.couleur : g.dessous), rx: hash2(g.n + k, q, 96) - 0.5, ry: a });
+  }
+  if (g.dalle) {
+    const along = g.nb && Math.abs(g.nb[0]) > 0.5 ? 'z' : 'x', ep = Math.min(g.w, g.d);
+    const x = g.x, z = g.z;
+    out.push({ x, y: sol(x, z) + ep / 2 + 0.05, z, w: along === 'x' ? 1 : g.h * 0.75, h: ep, d: along === 'x' ? g.h * 0.75 : 1, c: coul(g.couleur), rx: (hash2(g.n, 1, 97) - 0.5) * 0.3, ry: (hash2(g.n, 2, 97) - 0.5) * 0.5 });
+  } else if (u >= 0.6 && g.type === 'mur') {                    // le pan couché, brisé : trois morceaux de travers
+    for (let q = 0; q < 3; q++) { const x = g.x + (hash2(g.n, q, 98) - 0.5) * rr, z = g.z + (hash2(g.n, q, 99) - 0.5) * rr, ep = Math.min(g.w, g.d);
+      out.push({ x, y: sol(x, z) + ep / 2 + 0.05, z, w: 0.5 * petit + 0.2, h: ep, d: 0.4 * petit + 0.2, c: coul(g.couleur), rx: (hash2(g.n, q, 100) - 0.5) * 0.8, ry: hash2(g.n, q, 101) * 3 }); }
+  }
+  if ((g.type === 'toit' || g.type === 'ferme' || g.type === 'plancher') && u < 2.5) {
+    const x = g.x + (hash2(g.n, 3, 97) - 0.5), z = g.z + (hash2(g.n, 4, 97) - 0.5), long = (2 + hash2(g.n, 5, 97) * 2) * (u >= 1 ? 0.5 : 1);
+    out.push({ x, y: sol(x, z) + 0.2, z, w: 0.14, h: 0.14, d: long, c: coul('bois'), rx: 0.3 * (hash2(g.n, 6, 97) - 0.3), ry: hash2(g.n, 7, 97) * Math.PI + k });
+  }
+  return out;
+}
+
+/* Le bâtiment dans la scène. `sol(bx, bz)` : la hauteur du sol (m) dans le repère du bâtiment, relative à sa base. Rend
+   { racine, maj(), tomber(res, t), animer(t), regler(style), pieces : nombre d'instances, chutesEnCours }. */
+export function monterBati(THREE, b, style0, sol) {
+  let style = { ...style0 };
+  const racine = new THREE.Group(), statique = new THREE.Group(), chutes = new THREE.Group();
+  racine.add(statique, chutes);
+  const geo = new THREE.BoxGeometry(1, 1, 1), mats = new Map();
+  const mat = c => { if (!mats.has(c)) mats.set(c, new THREE.MeshLambertMaterial({ color: new THREE.Color(c) })); return mats.get(c); };
+  const corpsM = b.corps.map(C => new THREE.Matrix4().compose(new THREE.Vector3(C.ox, 0, C.oz), new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), (C.rot & 3) * Math.PI / 2), new THREE.Vector3(1, 1, 1)));
+  const m4 = new THREE.Matrix4(), q4 = new THREE.Quaternion(), e3 = new THREE.Euler(0, 0, 0, 'YXZ'), v3 = new THREE.Vector3(), s3 = new THREE.Vector3();
+  const matriceBoite = (o, base) => { e3.set(o.rx, o.ry, 0); q4.setFromEuler(e3); m4.compose(v3.set(o.x, o.y, o.z), q4, s3.set(o.w, o.h, o.d)); return base ? m4.premultiply(base) : m4; };
+  const enChute = new Map();                                       // k → { t0, duree, groupe }
+  let instances = 0, sale = true;
+  const cache = (p) => style.coupe && (p.type === 'toit' || p.type === 'ferme' || p.type === 'lucarne' || p.type === 'fleche' || p.type === 'pignon' || (p.etage ?? 0) >= 1 || (p.type === 'cheminee' && p.y > 3));
+  // le socle sous chaque corps (le terrain n'est pas plat) et le sol intérieur
+  const socles = [];
+  for (const C of b.corps) {
+    if (C.role === 'mur') continue;
+    socles.push({ C, o: { x: C.L / 2, y: -1.2, z: C.P / 2, w: C.L + 0.1, h: 2.44, d: C.P + 0.1, c: coul(C.role === 'cour' ? '#6f6553' : 'pierreSombre'), rx: 0, ry: 0 } });
+    if (C.role !== 'cour') socles.push({ C, o: { x: C.L / 2, y: 0.03, z: C.P / 2, w: C.L - 0.2, h: 0.05, d: C.P - 0.2, c: coul(C.role === 'nef' || C.role === 'choeur' ? 'pierre' : 'interieur'), rx: 0, ry: 0 } });
+  }
+  function maj() {
+    const parCouleur = new Map();
+    const pousser = (c, m) => { if (!parCouleur.has(c)) parCouleur.set(c, []); parCouleur.get(c).push(m.clone()); };
+    for (const { C, o } of socles) pousser(o.c, matriceBoite(o, corpsM[b.corps.indexOf(C)]));
+    for (const p of b.pieces) {
+      if (p.tombe || cache(p)) continue;
+      for (const o of boitesPiece(b, p, style)) pousser(o.c, matriceBoite(o, corpsM[p.c]));
+    }
+    for (const g of b.gravats) {
+      if (enChute.has(g.n)) continue;
+      for (const o of boitesGravat(g, sol)) pousser(o.c, matriceBoite(o, null));
+    }
+    for (const m of statique.children) m.dispose?.();
+    statique.clear();
+    instances = 0;
+    for (const [c, liste] of parCouleur) {
+      const im = new THREE.InstancedMesh(geo, mat(c), liste.length);
+      liste.forEach((m, i) => im.setMatrixAt(i, m));
+      im.instanceMatrix.needsUpdate = true; im.frustumCulled = false;
+      statique.add(im); instances += liste.length;
+    }
+    sale = false;
+  }
+  // une pièce qui tombe : ses boîtes (de son dernier état) basculent autour du pied, du côté où elle part ; un plancher, un meuble descendent
+  function tomber(res, t) {
+    if (res.gravats) sale = true;
+    for (const { k, dir } of res.tombees) {
+      const p = b.pieces[k], avant = { ...p, tombe: false, pv: Math.max(1, p.pv0 * 0.3) };
+      if (cache(avant)) continue;
+      const g = new THREE.Group(), pivot = new THREE.Group(); pivot.add(g);
+      for (const o of boitesPiece(b, avant, style)) { const m = new THREE.Mesh(geo, mat(o.c)); matriceBoite(o, corpsM[p.c]).decompose(m.position, m.quaternion, m.scale); g.add(m); }
+      const tombe = p.type === 'mur' || p.type === 'pignon' || p.type === 'cheminee' || p.type === 'fleche' || p.type === 'toit' || p.type === 'lucarne';
+      const px = p.bx - dir[0] * 0.2, pz = p.bz - dir[1] * 0.2, py = p.by - p.h / 2;
+      pivot.position.set(px, py, pz); g.position.set(-px, -py, -pz);
+      chutes.add(pivot);
+      enChute.set(k, { t0: t, duree: tombe ? 1.1 + 0.2 * hash2(k, 1, 5) : 0.6, pivot, dir: Math.hypot(dir[0], dir[1]) > 0.1 ? dir : [hash2(k, 2, 5) - 0.5, hash2(k, 3, 5) - 0.5], tombe, haut: py - sol(p.bx, p.bz) });
+    }
+    sale = true;
+  }
+  const axe = new THREE.Vector3();
+  function animer(t) {
+    for (const [k, c] of enChute) {
+      const u = Math.min(1, (t - c.t0) / c.duree);
+      const [dx, dz] = c.dir, l = Math.hypot(dx, dz) || 1;
+      axe.set(dz / l, 0, -dx / l);
+      c.pivot.quaternion.setFromAxisAngle(axe, (c.tombe ? Math.PI / 2 : 0.5) * u * u);
+      c.pivot.position.y = (b.pieces[k].by - b.pieces[k].h / 2) - (c.tombe ? 0 : Math.min(c.haut, 4.9 * (u * c.duree) ** 2 * 3));
+      if (u >= 1) { chutes.remove(c.pivot); enChute.delete(k); sale = true; }
+    }
+    if (sale) maj();
+  }
+  maj();
+  return {
+    racine, maj, tomber, animer,
+    regler(s) { style = { ...style, ...s }; maj(); },
+    get instances() { return instances; }, get enChute() { return enChute.size; },
+    detruire() { geo.dispose(); for (const m of mats.values()) m.dispose(); },
+  };
+}

@@ -2,6 +2,10 @@
 // Une entrée par version qui touche au labo, la plus récente en haut. `ref` : « sujet-Lettre » (la lettre est celle de la variante,
 // A étant l'actuelle). À chaque changement du labo : une entrée ici, avec `depuis` sur les variantes ajoutées ou changées (labo.js).
 export const JOURNAL = [
+  { version: '0.178.0', date: '2026-12-04', items: [
+    { genre: 'nouveau', texte: 'Les bâtiments du champ : maison, ferme, église tirées de leur graine, un obus au clic, ce qui n\'est plus porté tombe ; trois façons de dessiner les dégâts, douze maisons', ref: 'bati-A' },
+    { genre: 'nouveau', texte: 'Les gravats restent et s\'usent sous les coups suivants ; une route pavée et un chemin de terre prennent leurs trous', ref: 'bati-B' },
+  ] },
   { version: '0.176.7', date: '2026-12-03', items: [
     { genre: 'mis-a-jour', texte: 'Le labo sur un téléphone : la note se replie (un toucher la déplie) et défile avec le sujet ; un sujet trop large se réduit ; les cartes du soir passent à deux par rangée, l\'éventail se resserre', ref: 'cartes-soir-B' },
   ] },

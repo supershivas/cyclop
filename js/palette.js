@@ -64,3 +64,16 @@ export const ROLES = {
   ebranle: ALERTES.orange,
   deroute: ALERTES.rouge,
 };
+
+// Les couleurs des bâtiments du champ (Jérôme, 4 déc. 2026 : « ne plus limiter la palette en dehors de l'interface basique ») : les vraies couleurs
+// des matériaux du Nord-Est (pierre calcaire, crépi, brique, torchis, tuile, ardoise, chaume, bois), du mobilier et des volets. Le labo seulement
+// (sujet « Les bâtiments du champ », js/labo-bati.js) ; ni dans `PALETTE`, ni dans `ORDRE` (les textures d'indices ne changent pas).
+export const COULEURS_BATI = {
+  pierre: '#b9ae96', pierreSombre: '#857b68', crepi: '#cbc1a8', moellon: '#9b8f77', brique: '#8f4b37', briqueSombre: '#673427',
+  torchis: '#c0ad86', bois: '#594532', boisClair: '#7c6549', planche: '#6f5b44', plancheGrise: '#7d776a',
+  tuile: '#9c5339', tuileSombre: '#74402e', ardoise: '#4b5159', ardoiseClaire: '#5f666e', chaume: '#8f7c4f', chaumeSombre: '#6c5d3a',
+  vitre: '#2a2f33', interieur: '#2d261e', fer: '#33363a', drap: '#cfc8b6', paille: '#b49e5d', bronze: '#7b6541', beton: '#9a978d',
+  pave: '#8a867b', paveSombre: '#6d695f', paveClair: '#a19c8f', bordure: '#b4ae9f', borneRouge: '#9c3b2e',
+  chemin: '#7d6c54', cheminClair: '#8e7c61', orniere: '#5b4d3b', herbeChemin: '#7a7850',
+  volets: ['#5d6b5a', '#6d5a48', '#56606e', '#7b7466', '#6a4a3c'],
+};

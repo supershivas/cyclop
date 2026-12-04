@@ -1,5 +1,9 @@
 # Journal des versions
 
+## 0.178.0 — 2026-12-04
+- Labo : les bâtiments du champ (maison, ferme, église) s'effondrent sous les obus, ce qui n'est plus porté tombe
+- Labo : les gravats restent et s'usent ; une route pavée et un chemin de terre se creusent de trous
+
 ## 0.177.2 — 2026-12-04
 - Les paquets tombent vers la table et s'y posent, sans plus remonter en glissant
 - La bulle d'un mot souligné s'ouvre juste sous lui

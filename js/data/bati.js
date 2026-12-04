@@ -1,0 +1,64 @@
+// Les bâtiments du champ (proposition du 4 déc. 2026, docs/chantiers/batiments-et-cartes.md ; au labo seulement, sujet « Les bâtiments du champ ») :
+// les matériaux, les sortes et leurs fourchettes, les dégâts des obus. Des propositions, non mesurées pour le jeu. La règle : js/bati.js.
+
+// pv : la solidité d'une pièce de ce matériau ; ep : l'épaisseur d'un mur (m) ; couleur : la face ; dessous : ce qu'on voit quand elle s'écaille (couleurs de COULEURS_BATI)
+export const MATERIAUX = {
+  pierre:    { pv: 260, ep: 0.55, couleur: 'pierre', dessous: 'pierreSombre', nom: 'pierre de taille' },
+  moellon:   { pv: 210, ep: 0.5, couleur: 'crepi', dessous: 'moellon', nom: 'moellons crépis' },
+  brique:    { pv: 170, ep: 0.35, couleur: 'brique', dessous: 'briqueSombre', nom: 'brique' },
+  colombage: { pv: 95, ep: 0.22, couleur: 'torchis', dessous: 'boisClair', pans: 'bois', nom: 'colombages et torchis' },
+  planches:  { pv: 55, ep: 0.1, couleur: 'planche', dessous: 'plancheGrise', nom: 'planches' },
+  beton:     { pv: 900, ep: 0.8, couleur: 'beton', dessous: 'pierreSombre', nom: 'béton' },
+  tuile:     { pv: 30, ep: 0.12, couleur: 'tuile', dessous: 'tuileSombre', nom: 'tuiles' },
+  ardoise:   { pv: 34, ep: 0.1, couleur: 'ardoise', dessous: 'ardoiseClaire', nom: 'ardoise' },
+  chaume:    { pv: 45, ep: 0.35, couleur: 'chaume', dessous: 'chaumeSombre', nom: 'chaume' },
+  charpente: { pv: 90, couleur: 'bois' },
+  plancher:  { pv: 75, ep: 0.2, couleur: 'plancher' },
+  meuble:    { pv: 25 },
+  cheminee:  { pv: 200 },
+};
+
+// Un obus : rayon (m) où il abîme encore, dégâts au point d'éclatement ; au-delà, la perte décroît en (1 − d/r)^1,5. Un 75 crève un toit et troue
+// un mur, un 155 abat les pans touchés et ce qu'ils portent, un 220 éventre la maison.
+export const DEGATS_BATI = { '75': { r: 3.2, d: 130 }, '155': { r: 5.5, d: 320 }, '220': { r: 8, d: 560 } };
+
+// Les gravats s'usent sous les coups suivants (Jérôme, 4 déc. : « les débris doivent rester visibles, se détériorer au fur et à mesure des destructions ») :
+// un obus à moins de `portee` × son rayon ajoute de l'usure (par calibre, au centre) et pousse le tas de `pousse` m au plus ; usé, un tas se brise
+// en morceaux plus petits et plus nombreux, s'étale et s'aplatit ; un pan couché se casse dès `casse`.
+export const USURE_GRAVATS = { '75': 0.6, '155': 1.2, '220': 2, portee: 1.3, pousse: 1.4, casse: 0.6 };
+
+// les états d'une pièce selon la part de pv qui lui reste : intact, ébréché, troué (0 : effondré)
+export const SEUILS_BATI = { ebreche: 0.8, troue: 0.45 };
+
+// Les meubles : leur encombrement (l × h × p, m) ; le dessin est dans rendu/bati.js
+export const MEUBLES = {
+  table: [1.6, 0.8, 0.9], chaise: [0.45, 0.95, 0.45], buffet: [1.4, 1.9, 0.5], armoire: [1.2, 2.0, 0.6], lit: [1.95, 1.0, 1.4], poele: [0.6, 0.8, 0.6],
+  horloge: [0.45, 2.0, 0.35], coffre: [0.9, 0.5, 0.5], tonneau: [0.65, 0.9, 0.65], foin: [1.0, 1.0, 1.0], charrette: [2.4, 1.3, 1.4], mangeoire: [3.0, 0.6, 0.6],
+  banc: [2.6, 0.9, 0.45], autel: [2.4, 1.2, 1.6], chaire: [1.1, 2.2, 1.1], cloche: [1.1, 1.2, 1.1], etabli: [2.0, 0.9, 0.7], comptoir: [3.0, 1.1, 0.6],
+};
+
+// Les sortes. Fourchettes [min, max] tirées de la graine ; un tableau de chaînes : un choix. `plan` dit comment les corps s'assemblent (bati.js).
+export const SORTES_BATI = {
+  maison: {
+    nom: 'Maison de village', plan: 'simple',
+    L: [8, 15], P: [6, 8], etages: [1, 2], hEtage: [2.6, 3.0], pente: [0.6, 0.9], debord: [0.25, 0.5],
+    mats: ['moellon', 'moellon', 'brique', 'colombage', 'pierre'], toits: ['tuile', 'tuile', 'ardoise', 'chaume'],
+    travees: [3, 5], volets: ['ouverts', 'ouverts', 'fermes', 'arraches', 'aucun'], cheminees: [1, 2], lucarnes: [0, 2], appentis: 0.45, chainage: 0.5, soubassement: 0.6,
+    meubles: { bas: ['table', 'chaise', 'chaise', 'chaise', 'buffet', 'poele', 'horloge', 'coffre'], haut: ['lit', 'lit', 'armoire', 'coffre', 'chaise'] },
+  },
+  ferme: {
+    nom: 'Ferme à cour fermée', plan: 'cour',
+    cour: [16, 26], profondeur: [16, 24],
+    logis: { P: [6, 8], etages: [1, 2], hEtage: [2.7, 3.0], mats: ['moellon', 'brique', 'pierre'], toits: ['tuile', 'ardoise'] },
+    grange: { P: [8, 11], hEtage: [4.5, 5.5], mats: ['brique', 'planches', 'colombage', 'moellon'], toits: ['tuile', 'chaume', 'ardoise'] },
+    etable: { P: [5, 7], hEtage: [2.6, 3.0], mats: ['brique', 'colombage', 'moellon'], toits: ['tuile', 'chaume'] },
+    pente: [0.6, 0.85], debord: [0.25, 0.45], volets: ['ouverts', 'fermes', 'arraches'], murCour: [2.0, 2.6],
+    meubles: { logis: ['table', 'chaise', 'chaise', 'buffet', 'poele', 'horloge', 'coffre'], haut: ['lit', 'armoire', 'lit'], grange: ['foin', 'foin', 'foin', 'foin', 'charrette', 'tonneau', 'tonneau'], etable: ['mangeoire', 'foin', 'tonneau'] },
+  },
+  eglise: {
+    nom: 'Église de village', plan: 'eglise',
+    L: [15, 22], P: [8, 11], hNef: [7, 9], pente: [0.85, 1.0], debord: [0.3, 0.5], mats: ['pierre', 'pierre', 'moellon', 'brique'], toits: ['ardoise', 'ardoise', 'tuile'],
+    choeur: { L: [4, 7], retrait: [1, 2] }, clocher: { cote: [4, 6], niveaux: [4, 6], hNiveau: [3.2, 3.8], fleche: [6, 11] },
+    meubles: { nef: ['banc'], choeur: ['autel', 'chaire'] },
+  },
+};

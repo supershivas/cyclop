@@ -17,6 +17,8 @@ ne fortifie ni ne déblaie les maisons, les bâtiments servent de couvert, d'abr
 
 ## A. Les bâtiments du champ
 
+**État (v0.178.0, 4 déc.)** : B0 au labo (`labo.html#bati-A` à `D`). La règle pure de B1 est déjà écrite pour le labo (`js/bati.js`, `test/bati.test.mjs`) : pièces, appuis, cascade, gravats qui **restent et s'usent** sous les coups suivants (Jérôme : « les débris doivent rester visibles, se détériorer au fur et à mesure »), rejouable par la liste des coups. Ajouté à la demande (Jérôme : « des chemins et/ou routes pavées ») : `js/routes.js` (route pavée, chemin de terre ; les trous arrachent, déchaussent et projettent les pavés). À trancher : le style de dégâts (A, B ou C).
+
 ### A1. Ce sur quoi on s'appuie (ce qui existe déjà)
 
 | Besoin | Déjà dans le jeu | Ce qu'on en reprend |
