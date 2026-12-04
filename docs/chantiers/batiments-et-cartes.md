@@ -268,7 +268,7 @@ au labo (sujet « Le bord de la carte », qui existe), puis en jeu.
 
 Sujet `bord` de la famille Terrain et engins (`vuesDuBord` de `js/labo.js`, le secteur de la crête), trois variantes :
 **A** le bord d'aujourd'hui (`faux-ciel`), **B** le relief et le sol continuent (`relief`), **C** et le front continue
-(`front`). Rien ne change en jeu tant que `main.js` garde `faux-ciel` (`rendu-empreinte` : 40 images identiques).
+(`front`). **En jeu depuis la v0.181.1** (Jérôme, 4 déc. : « C : relief + front ») : `main.js` et l'atelier de terrain posent `front` ; les sept images `z1` de `test/rendu.json` réécrites (seules à voir au-delà du bord). La caméra : hors du terrain, `sousCamera` lit aussi le relief tiré (+0,5 m) ; mesuré sur 800 vues (deux secteurs, 4 zooms, 4 inclinaisons, 5 directions, 5 points hors du terrain) : au moins 3,6 m au-dessus du sol. Le vide des marges reste (non tranché).
 
 - **Le relief** : `T.reliefLoin(i, j)` de `terrain.js` (m, coordonnées du terrain, valable dehors) refait le relief tiré
   (`naturel` : le bruit de la graine, la crête du secteur) et ses retouches (`formesEn` de `formes.js`, la même formule que

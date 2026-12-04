@@ -2,11 +2,11 @@
 // le vrai rendu du jeu sur une vraie bataille, et des curseurs pour l'heure (ou la nuit), la saison, le temps qu'il fait, le réglage « Éclairage »,
 // le zoom et la caméra (l'inclinaison va jusqu'à l'horizon, pour voir le ciel). Le temps peut passer (un jour de jeu en une minute) et des obus
 // tomber au centre de la vue (pour voir les éclairs, les incendies et les fusées la nuit). Le dessin seulement : aucune règle ne change.
-import { nouvelleBataille, avancer, regarderAu, ordonnerMarche, ordonnerBarrage } from './bataille.js?v=0.181.0';
-import { creerRendu, ZOOMS } from './rendu3d.js?v=0.181.0';
-import { METEO } from './data/meteo.js?v=0.181.0';
-import { SOLEIL_JEU } from './data/soleil.js?v=0.181.0';
-import { hash2 } from './lib/rng.js?v=0.181.0';
+import { nouvelleBataille, avancer, regarderAu, ordonnerMarche, ordonnerBarrage } from './bataille.js?v=0.181.1';
+import { creerRendu, ZOOMS } from './rendu3d.js?v=0.181.1';
+import { METEO } from './data/meteo.js?v=0.181.1';
+import { SOLEIL_JEU } from './data/soleil.js?v=0.181.1';
+import { hash2 } from './lib/rng.js?v=0.181.1';
 
 // les crans des curseurs (l'ordre est celui du curseur, de gauche à droite)
 const SAISONS = [['printemps', 'Printemps'], ['ete', 'Été'], ['automne', 'Automne'], ['hiver', 'Hiver']];
@@ -81,7 +81,7 @@ export function atelierTerrain(stage, R, el, { zoom = 3, saison = 2 } = {}) {
     if (fini) { rendu.detruire(); return; }
     rendu.redimensionner(); rendu.attacher(B);
     window.__atelier = { rendu, B, reglage };                     // (les scripts : outils et captures)
-    rendu.bord = 'faux-ciel'; rendu.ombresRelief = true; rendu.ombresNuages = true; rendu.soleilReglage = { ...SOLEIL_JEU };      // la lumière du jeu (main.js)
+    rendu.bord = 'front'; rendu.ombresRelief = true; rendu.ombresNuages = true; rendu.soleilReglage = { ...SOLEIL_JEU };      // la lumière du jeu (main.js)
     rendu.vue.cx = B.etat.marges.x + 200; rendu.vue.cz = B.etat.marges.y + 200;
     for (const k of ['saison', 'eclairage', 'zoom', 'tangage']) appliquer(k);
     let t = performance.now(), tReleve = 0, tObus = 0.5, kObus = 0;

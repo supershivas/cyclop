@@ -1,5 +1,8 @@
 # Journal des versions
 
+## 0.181.1 — 2026-12-04
+- Au-delà du bord de la carte, le relief continue sans marche, et le front des secteurs voisins (tranchées, cratères) se prolonge jusqu'à l'horizon
+
 ## 0.181.0 — 2026-12-04
 - Au labo : le bord de la carte, le relief et le sol qui continuent hors du champ, et le front des secteurs voisins (rien ne change encore en jeu)
 
