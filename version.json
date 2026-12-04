@@ -1,8 +1,9 @@
 {
-  "version": "0.177.1",
+  "version": "0.177.2",
   "date": "2026-12-04",
   "changes": [
-    "La carte des coureurs montre un poilu qui court, le fusil à deux mains",
-    "Les textes des cartes ne coupent plus une ligne devant un point-virgule ou un deux-points, et un nombre reste avec son unité"
+    "Les paquets tombent vers la table et s'y posent, sans plus remonter en glissant",
+    "La bulle d'un mot souligné s'ouvre juste sous lui",
+    "Les raretés se distinguent : liseré plus épais à chaque rang (aucun sur la commune), foil irisé mauve de l'épique, légendaire dorée partout"
   ]
 }

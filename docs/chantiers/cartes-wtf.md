@@ -363,3 +363,17 @@ Un paquet tire ses cartes **sans remise** (`tirerOffre` de cartes.js) : s'il y a
   labo-cartes-soir.js, sur le texte des cartes, les termes, leur bulle ; l'écran du soir de l'édition itch la pose sur tout ce qui s'y écrit (un
   `MutationObserver`, jamais sur une feuille de style). Mesuré sur les 175 cartes des cinq raretés (la place de chaque caractère) : avant, deux lignes
   commençaient par « ; » (l'escadrille et les obus de tout le monde, en mythique) ; après, aucune.
+
+## La chute, la bulle, les raretés lisibles (Jérôme, 4 déc., v0.177.2)
+
+- **« La chute des paquets est très laide, ils montent en glissant de bas en haut »** : le paquet partait de 520 px au-dessus, sous une courbe d'accélération
+  globale qui le gardait en haut presque toute la durée ; la scène du soir le coupe (`overflow: hidden`, pour l'éparpillement) : on ne voyait que la fin,
+  10 px trop bas, puis le rebond qui remontait. Maintenant (`miseEnScene`) il tombe vers la table depuis l'œil (grand ×1,6 et flou, puis à sa taille), reste
+  dans le cadre, s'écrase un instant au contact (×1,04 sur ×0,95) et se pose : aucun mouvement vers le haut.
+- **La bulle d'un terme au mauvais endroit** : elle était dans le papier du soir, dont un ancêtre est transformé : `position: fixed` prenait ce papier pour
+  repère. Une seule bulle, dans `<body>`. L'image à faire (« image : … ») ne s'y montre plus qu'au labo (`brancherBulles(r, { maquette: true })`).
+- **Les raretés** (« on a à nouveau du mal à distinguer les types de cartes ») : le liseré s'épaissit à chaque rang (`LISERE` : commune 0, rare 3, épique 4,
+  légendaire 5, mythique 6 px ; l'image lui cède sa place, pas le texte) ; l'épique a un foil irisé mauve (l'orange des raretés passe au mauve `RC.epique`,
+  avec les reflets bleu et rose), un halo mauve et un fond d'image mauve pâle ; la légendaire est dorée partout (le fond de la carte et de l'image, `OR`, un
+  reflet irisé qui suit le curseur, un grain de paillettes). Le mythique garde une image souple (un texte long lui reprend de la place). Mesuré : aucun texte
+  ne sort de la carte sur les 175 cartes.

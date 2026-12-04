@@ -1,5 +1,10 @@
 # Journal des versions
 
+## 0.177.2 — 2026-12-04
+- Les paquets tombent vers la table et s'y posent, sans plus remonter en glissant
+- La bulle d'un mot souligné s'ouvre juste sous lui
+- Les raretés se distinguent : liseré plus épais à chaque rang (aucun sur la commune), foil irisé mauve de l'épique, légendaire dorée partout
+
 ## 0.177.1 — 2026-12-04
 - La carte des coureurs montre un poilu qui court, le fusil à deux mains
 - Les textes des cartes ne coupent plus une ligne devant un point-virgule ou un deux-points, et un nombre reste avec son unité

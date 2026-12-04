@@ -4,11 +4,11 @@
 // s'expliquent au survol (la bulle et la place de son image : le glossaire du document).
 // Trois façons de dessiner le paquet, trois ouvertures, trois façons de dessiner la carte. Couleurs : la palette du jeu, plus celles des raretés
 // (l'exception des objets parachutés, RARETES_COULEURS) et la brillance du mythique. `prefers-reduced-motion` : tout est posé d'un coup.
-import { PALETTE as P, RARETES_COULEURS as RC, RARETES_BRILLANCE, REFLETS_BRILLANT as RB } from './palette.js?v=0.177.1';
-import { RARETES } from './data/largages.js?v=0.177.1';
-import { typographie } from './hud/infobulle.js?v=0.177.1';
-import { IMAGES_CARTES, ROTATIONS_CARTES, VUES_ROTATION } from './data/cartes-images.js?v=0.177.1';
-import { CARTES as CARTES_JEU, FAMILLES_CARTES, GLOSSAIRE_CARTES, ORDRE_RARETES_CARTES, RARETES_CARTES } from './data/cartes.js?v=0.177.1';
+import { PALETTE as P, RARETES_COULEURS as RC, RARETES_BRILLANCE, REFLETS_BRILLANT as RB } from './palette.js?v=0.177.2';
+import { RARETES } from './data/largages.js?v=0.177.2';
+import { typographie } from './hud/infobulle.js?v=0.177.2';
+import { IMAGES_CARTES, ROTATIONS_CARTES, VUES_ROTATION } from './data/cartes-images.js?v=0.177.2';
+import { CARTES as CARTES_JEU, FAMILLES_CARTES, GLOSSAIRE_CARTES, ORDRE_RARETES_CARTES, RARETES_CARTES } from './data/cartes.js?v=0.177.2';
 
 const reduit = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 const el = (tag, cls = '', ...kids) => { const e = document.createElement(tag); if (cls) e.className = cls; e.append(...kids.flat().filter(k => k != null)); return e; };
@@ -237,7 +237,7 @@ export const CSS_CARTES = `
 .cs-pied{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:6px}
 .cs-legende{text-align:center;color:${P.r};margin-top:8px;font-size:12px}
 .cs-terme{text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:2px;cursor:help}
-.cs-bulle{position:fixed;z-index:50;max-width:260px;background:${P.t};color:${P.o};border:1px solid ${P.g};padding:8px;font-size:12px;pointer-events:none;box-shadow:0 4px 0 rgba(0,0,0,.4)}
+.cs-bulle{position:fixed;z-index:1000;width:max-content;max-width:260px;font-family:var(--jeu-police,monospace);line-height:1.35;background:${P.t};color:${P.o};border:1px solid ${P.g};padding:8px;font-size:12px;pointer-events:none;box-shadow:0 4px 0 rgba(0,0,0,.4)}
 .cs-bulle b{display:block;margin-bottom:4px}
 .cs-bulle .cs-img{border:1px dashed ${P.g};color:${P.r};padding:14px 6px;margin-bottom:6px;text-align:center;font-size:11px;background:${P.s}}
 /* le paquet : un bouton (on le choisit) */
@@ -290,7 +290,7 @@ export const CSS_CARTES = `
 .cs-b .cs-image{margin-top:2px}
 .cs-b .cs-papier{background:${rgba(P.r, .35)};color:${P.t};flex:1;margin-bottom:18px;padding:6px;border-radius:2px}
 /* C · l'étiquette : le bandeau de rareté en haut, l'image en grand */
-.cs-c{background:${P.o};color:${P.t};border:2px solid var(--rc)}      /* le fond des cartes : de l'os (Jérôme, 4 déc. : plus aucun marron) */
+.cs-c{background:${P.o};color:${P.t};border:var(--ep) solid var(--rc)}      /* le fond des cartes : de l'os (Jérôme, 4 déc. : plus aucun marron) */
 .cs-c .cs-image{height:84px;margin:0;border:0;border-bottom:1px solid rgba(0,0,0,.25);border-radius:0;background:${P.r}}
 .cs-c .cs-image i{color:${P.o}}
 .cs-c .cs-corps{padding:7px 8px;display:flex;flex-direction:column;gap:5px}
@@ -301,8 +301,9 @@ export const CSS_CARTES = `
 .cs-carte>.cs-tex,.cs-carte>.cs-lustre,.cs-carte>.cs-reflet{position:absolute;inset:0;border-radius:inherit;pointer-events:none}
 .cs-carte>.cs-tex{z-index:1;background-position:0 0,var(--mx,50%) var(--my,50%),0 0;background-size:auto,260% 260%,auto}
 .t-rare>.cs-tex{background:${rgba(RC.rare, .07)}}
-.t-epique>.cs-tex{background:${rgba(P.r, .1)}}
-.t-legendaire>.cs-tex{background:${rgba(RC.legendaire, .08)}}
+.t-epique>.cs-tex{background:${rgba(RC.epique, .1)}}
+.t-legendaire>.cs-tex{background:linear-gradient(115deg,transparent 15%,${rgba(P.o, .45)} 32%,${rgba(RC.rare, .14)} 40%,${rgba(RC.relique, .14)} 46%,${rgba(P.o, .5)} 52%,transparent 70%) var(--mx,30%) var(--my,30%)/260% 260%,
+  radial-gradient(circle,${rgba(P.o, .35)} 0 .8px,transparent 1.2px) 0 0/5px 5px}      /* le doré partout : un reflet irisé qui suit le curseur, un grain de paillettes */
 /* le foil n'est pas partout (Jérôme, 2 déc.) : sur le cadre et le bandeau dès le rare, et sur une tache de l'image dès l'épique, à une place
    propre à chaque carte (--fx, --fy) ; le texte reste mat. Chaque zone porte son calque .cs-zf. */
 .cs-zf{position:absolute;inset:0;pointer-events:none;border-radius:inherit;mix-blend-mode:hard-light;opacity:.75}
@@ -316,7 +317,7 @@ export const CSS_CARTES = `
 .t-rare .cs-zf{background:repeating-linear-gradient(90deg,${rgba(RC.rare, .45)} 0 1px,transparent 1px 4px),
   linear-gradient(115deg,transparent 22%,${rgba(RC.rare, .6)} 40%,${rgba(P.o, .8)} 50%,${rgba(RC.rare, .6)} 60%,transparent 78%) var(--mx,30%) var(--my,30%)/260% 260%,${rgba(RC.rare, .25)}}
 .t-epique .cs-zf{background:repeating-linear-gradient(45deg,${rgba(P.o, .35)} 0 1px,transparent 1px 5px),
-  linear-gradient(115deg,transparent 20%,${rgba(P.r, .6)} 38%,${rgba(P.o, .85)} 50%,${rgba(P.e, .6)} 62%,transparent 80%) var(--mx,30%) var(--my,30%)/260% 260%,${IRIS(.22)},${rgba(P.r, .3)}}
+  linear-gradient(115deg,transparent 18%,${rgba(RC.epique, .75)} 34%,${rgba(P.o, .85)} 46%,${rgba(RC.rare, .55)} 54%,${rgba(RC.relique, .5)} 62%,${rgba(RC.epique, .7)} 72%,transparent 86%) var(--mx,30%) var(--my,30%)/260% 260%,${IRIS(.28)},${rgba(RC.epique, .4)}}      /* un foil irisé mauve (Jérôme, 4 déc.) */
 .t-legendaire .cs-zf{background:radial-gradient(circle,${rgba(P.o, .7)} 0 1px,transparent 1.6px) 0 0/6px 6px,
   linear-gradient(115deg,transparent 20%,${rgba(RC.legendaire, .6)} 38%,${rgba(P.o, .8)} 50%,${rgba(RC.legendaire, .6)} 62%,transparent 80%) var(--mx,30%) var(--my,30%)/260% 260%,${IRIS(.38)},${rgba(RC.legendaire, .3)}}
 .t-relique .cs-zf{background:radial-gradient(ellipse 40% 28% at 20% 25%,${rgba(P.o, .6)},transparent 70%) 0 0/200% 200%,radial-gradient(ellipse 45% 30% at 75% 40%,${rgba(M1, .8)},transparent 70%) 0 0/200% 200%,
@@ -355,12 +356,13 @@ export const CSS_CARTES = `
 @keyframes cs-rot{to{background-position-x:${(VUES_ROTATION / (VUES_ROTATION - 1) * 100).toFixed(4)}%}}
 @media (prefers-reduced-motion: reduce){.cs-rot{animation:none}}
 .cs-image>img{z-index:0;position:absolute;inset:0;width:100%;height:100%;object-fit:cover;image-rendering:pixelated;border-radius:inherit}
-.cs-c .cs-image{height:112px;border-radius:5px 5px 0 0}
+.cs-c .cs-image{height:calc(112px - 2 * var(--ep));border-radius:5px 5px 0 0}      /* (le liseré prend sa place à l'image, pas au texte) */
 /* le mythique (Jérôme, 4 déc.) : pas de cadre, l'image posée sur le rose de la carte, plus grande, en relief comme un pin (un liseré clair en haut, sombre en bas, une ombre portée) ;
    une scène (sans modèle) se fond dans la carte par ses bords */
-.t-relique .cs-image,.t-relique.cs-c .cs-image{background:none;border:0}      /* (la même hauteur : le texte du dessous garde sa place ; l'image, elle, déborde de sa boîte) */
+.t-relique .cs-image,.t-relique.cs-c .cs-image{background:none;border:0;height:auto;flex:1 1 0;min-height:70px;max-height:104px}      /* (souple : un texte long lui reprend de la place)*/
+.t-relique.cs-c .cs-effet{font-size:10px}      /* (la même hauteur : le texte du dessous garde sa place ; l'image, elle, déborde de sa boîte) */
 .t-relique .cs-image>.cs-socle,.t-relique .cs-image>.cs-zf{display:none}
-.t-relique .cs-rot{inset:-18px -14px -6px;filter:${PIN};transform:translateZ(calc(3 * var(--relief)))}
+.t-relique .cs-rot{inset:-16px -12px -2px;filter:${PIN};transform:translateZ(calc(3 * var(--relief)))}
 .t-relique .cs-tour::after{bottom:7%;background:radial-gradient(closest-side,${rgba(P.t, .45)},transparent)}
 .t-relique .cs-image>img{inset:-8px -8px -4px;width:calc(100% + 16px);height:calc(100% + 12px);-webkit-mask:radial-gradient(ellipse 50% 50% at 50% 50%,#000 55%,transparent 100%);mask:radial-gradient(ellipse 50% 50% at 50% 50%,#000 55%,transparent 100%)}
 @keyframes cs-nuages{from{background-position:0% 0%}to{background-position:100% 100%}}
@@ -369,9 +371,15 @@ export const CSS_CARTES = `
 @keyframes cs-lustre{from{background-position:150% 0}to{background-position:-50% 0}}
 /* épique : un halo d'argent, la carte qui flotte à peine (Jérôme, 26 nov. : « un peu trop neutre ») */
 .t-epique{animation:cs-halo-argent 3s ease-in-out infinite,cs-flotte-leger 3.8s ease-in-out infinite}
-@keyframes cs-halo-argent{0%,100%{box-shadow:0 0 5px 1px ${rgba(P.r, .4)}}50%{box-shadow:0 0 14px 3px ${rgba(P.o, .6)}}}
+@keyframes cs-halo-argent{0%,100%{box-shadow:0 0 5px 1px ${rgba(RC.epique, .45)}}50%{box-shadow:0 0 14px 3px ${rgba(RC.epique, .75)}}}
 @keyframes cs-flotte-leger{0%,100%{translate:0 0}50%{translate:0 -3px}}
-/* légendaire : le halo doré, la carte qui flotte */
+/* légendaire : la carte dorée partout (Jérôme, 4 déc.), le halo doré, la carte qui flotte */
+.cs-carte.t-legendaire{background:linear-gradient(160deg,${OR.clair},${OR.moyen} 50%,${OR.clair} 80%,${OR.moyen});color:${P.t}}
+.t-legendaire .cs-image.cs-tour{background:radial-gradient(ellipse 58% 62% at 50% 44%,${OR.clair},${OR.moyen} 85%)}
+.t-legendaire .cs-image>.cs-socle{background:${OR.moyen}}
+.t-epique .cs-image.cs-tour{background:radial-gradient(ellipse 58% 62% at 50% 44%,color-mix(in srgb,${RC.epique} 18%,${P.o}),color-mix(in srgb,${RC.epique} 34%,${P.r}) 85%)}
+.cs-3d.t-epique>.cs-cadre.cs-zf{opacity:.85}
+.cs-3d.t-epique .cs-image>.cs-zf{opacity:.55}
 .t-legendaire{animation:cs-halo-or 2.6s ease-in-out infinite,cs-flotte 3.2s ease-in-out infinite}
 @keyframes cs-halo-or{0%,100%{box-shadow:0 0 6px 1px ${rgba(RC.legendaire, .5)}}50%{box-shadow:0 0 18px 4px ${rgba(RC.legendaire, .8)}}}
 @keyframes cs-flotte{0%,100%{translate:0 0}50%{translate:0 -6px}}
@@ -407,11 +415,13 @@ ${CSS_BOOSTER}
 `;
 
 // ─── Le survol : la bulle d'un terme (une seule par sujet) ─────────────────────────────────────────
-export function brancherBulles(racine) {
-  const bulle = el('div', 'cs-bulle'); bulle.hidden = true; racine.append(bulle);
+export function brancherBulles(racine, { maquette = false } = {}) {
+  // la bulle vit dans <body> (Jérôme, 4 déc. : « l'infobulle apparaît au mauvais endroit » : posée dans le papier du soir, dont un ancêtre est transformé,
+  // `position: fixed` y prenait ce papier pour repère) ; une seule pour toute la page
+  const bulle = document.querySelector('body > .cs-bulle') ?? document.body.appendChild(el('div', 'cs-bulle')); bulle.hidden = true;
   const montrer = (t, x, y) => {
     const g = GLOSSAIRE[t]; if (!g) return;
-    bulle.replaceChildren(el('div', 'cs-img', `image : ${g[1]}`), el('b', '', t), g[0]); typographier(bulle);
+    bulle.replaceChildren(...(maquette ? [el('div', 'cs-img', `image : ${g[1]}`)] : []), el('b', '', t), g[0]); typographier(bulle);      // (l'image à faire : au labo seulement)
     bulle.hidden = false;
     const w = 270, h = bulle.offsetHeight;
     bulle.style.left = `${Math.min(innerWidth - w - 8, x + 12)}px`;
@@ -483,6 +493,8 @@ const etincelles = () => el('div', 'cs-orbite', ...[[7, 128, 9], [5, 112, -13]].
   }
   return anneau;
 }));
+// le liseré, plus épais à chaque rareté ; aucun sur la carte commune (Jérôme, 4 déc.)
+const LISERE = { commun: 0, rare: 3, epique: 4, legendaire: 5, relique: 6 };
 const FOIL = new Set(['rare', 'epique', 'legendaire', 'relique']), HAUTES = new Set(['epique', 'legendaire', 'relique']);
 // la place de la tache de foil sur l'image : propre à chaque carte (un hachage de son nom), la même à chaque tirage
 const tache = id => { let h = 7; for (const ch of id) h = (h * 31 + ch.charCodeAt(0)) >>> 0; return [20 + h % 61, 25 + (h >>> 8) % 51]; };
@@ -491,7 +503,7 @@ export function carte(id, tier, style = 'a') {
   const c = el('div', `cs-carte cs-${style} t-${tier}${tier === 'relique' ? ' is-myth' : ''} cs-3d`);
   c.style.setProperty('--relief', `${PROF.toFixed(2)}px`);
   c.style.setProperty('--rc', tier === 'commun' ? P.r : RC[tier]);      // (le commun : la brume, sur la carte d'os ; le gris os des caisses tirait sur le marron)
-  c.style.setProperty('--ep', `${Math.min(4, CRANS[tier] + 1)}px`);
+  c.style.setProperty('--ep', `${LISERE[tier]}px`);
   const [fx, fy] = tache(id); c.style.setProperty('--fx', `${fx}%`); c.style.setProperty('--fy', `${fy}%`);
   c.setAttribute('aria-label', `${C.nom}, ${NOM_TIER(tier)}`);
   c.title = NOM_TIER(tier);
@@ -517,7 +529,7 @@ export function carte(id, tier, style = 'a') {
 
 function cadre(stage, titre, sous) {
   const st = el('style', '', CSS_CARTES), r = el('div', 'cs', st, el('h3', '', typo(titre)), el('p', 'cs-sous', typo(sous)));
-  stage.append(r); brancherBulles(r);
+  stage.append(r); brancherBulles(r, { maquette: true });
   return r;
 }
 
@@ -649,15 +661,18 @@ export function booster(p, { nb = true, graine = 7 } = {}) {
 export function miseEnScene(boutons, { bruit = () => {} } = {}) {
   boutons.forEach((b, i) => {
     if (reduit()) { b.classList.add('bo-pose'); return; }
-    const sens = i % 2 ? 1 : -1, tour = sens * (160 + i * 70);
+    // (Jérôme, 4 déc. : « les paquets montent en glissant de bas en haut » : ils partaient de 520 px au-dessus, cachés par le bord de la scène presque toute la
+    // chute, et l'on ne voyait que le rebond qui remontait) ; maintenant le paquet tombe vers la table depuis l'œil (grand, flou de vitesse, puis à sa taille),
+    // toujours dans le cadre, s'écrase un instant au contact et se pose : aucun mouvement vers le haut
+    const sens = i % 2 ? 1 : -1, tour = sens * (14 + i * 6), d = 120 + i * 220;
     b.style.opacity = 0;
     const a = b.animate([
-      { transform: `translateY(-520px) rotate(${tour}deg) scale(.7)`, opacity: 0 },
-      { transform: `translateY(-380px) rotate(${tour * 0.75}deg) scale(.8)`, opacity: 1, offset: 0.15 },
-      { transform: `translateY(10px) rotate(${-sens * 4}deg) scale(1.02)`, offset: 0.72, easing: 'ease-out' },
-      { transform: `translateY(-14px) rotate(${sens * 2}deg) scale(1)`, offset: 0.86, easing: 'ease-in' },
-      { transform: 'translateY(0) rotate(0) scale(1)', opacity: 1 }], { duration: 1100, delay: 120 + i * 260, easing: 'cubic-bezier(.45,0,.75,.4)', fill: 'backwards' });
-    setTimeout(() => { if (b.isConnected) bruit('papier'); }, 120 + i * 260 + 790);
+      { transform: `translateY(-46px) rotate(${tour}deg) scale(1.6)`, opacity: 0, filter: 'blur(3px)', easing: 'cubic-bezier(.55,0,1,.45)' },
+      { transform: `translateY(-34px) rotate(${tour * 0.85}deg) scale(1.48)`, opacity: 1, filter: 'blur(2px)', offset: 0.12, easing: 'cubic-bezier(.55,0,1,.45)' },
+      { transform: `translateY(0) rotate(${-sens * 2}deg) scale(1.04, .95)`, opacity: 1, filter: 'blur(0)', offset: 0.7, easing: 'ease-out' },
+      { transform: `translateY(0) rotate(${sens * 0.8}deg) scale(.99, 1.015)`, offset: 0.85, easing: 'ease-in-out' },
+      { transform: 'translateY(0) rotate(0) scale(1)', opacity: 1, filter: 'blur(0)' }], { duration: 820, delay: d, fill: 'backwards' });
+    setTimeout(() => { if (b.isConnected) bruit('papier'); }, d + 574);
     a.finished.then(() => { b.style.opacity = ''; b.classList.add('bo-pose'); b.style.setProperty('--retard', `${-(i * 1.3).toFixed(1)}s`); }).catch(() => {});
   });
 }
