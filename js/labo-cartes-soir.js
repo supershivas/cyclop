@@ -4,10 +4,10 @@
 // s'expliquent au survol (la bulle et la place de son image : le glossaire du document).
 // Trois façons de dessiner le paquet, trois ouvertures, trois façons de dessiner la carte. Couleurs : la palette du jeu, plus celles des raretés
 // (l'exception des objets parachutés, RARETES_COULEURS) et la brillance du mythique. `prefers-reduced-motion` : tout est posé d'un coup.
-import { PALETTE as P, RARETES_COULEURS as RC, RARETES_BRILLANCE } from './palette.js?v=0.176.12';
-import { RARETES } from './data/largages.js?v=0.176.12';
-import { IMAGES_CARTES } from './data/cartes-images.js?v=0.176.12';
-import { CARTES as CARTES_JEU, FAMILLES_CARTES, GLOSSAIRE_CARTES, ORDRE_RARETES_CARTES, RARETES_CARTES } from './data/cartes.js?v=0.176.12';
+import { PALETTE as P, RARETES_COULEURS as RC, RARETES_BRILLANCE } from './palette.js?v=0.176.13';
+import { RARETES } from './data/largages.js?v=0.176.13';
+import { IMAGES_CARTES } from './data/cartes-images.js?v=0.176.13';
+import { CARTES as CARTES_JEU, FAMILLES_CARTES, GLOSSAIRE_CARTES, ORDRE_RARETES_CARTES, RARETES_CARTES } from './data/cartes.js?v=0.176.13';
 
 const reduit = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 const el = (tag, cls = '', ...kids) => { const e = document.createElement(tag); if (cls) e.className = cls; e.append(...kids.flat().filter(k => k != null)); return e; };
@@ -87,6 +87,8 @@ const IRIS = a => `linear-gradient(125deg,${['rare', 'epique', 'relique', 'legen
 
 // ─── Le style (une feuille pour tout le sujet) ─────────────────────────────────────────────────────
 const [M0, M1] = RARETES_BRILLANCE.relique;
+// la lumière d'un sachet qu'on ouvre : ses tons (le premier fait la source, les rais tirent parmi tous)
+const LUMIERE_PAQUET = { commun: [P.o], brillant: [RC.rare, RC.rare, P.o], rose: [M1, M0, M1, P.o] };
 // Le booster : brillant (des bandes de reflet aux tons de la palette, un éclat d'os qui suit le curseur), dentelé en haut et en bas, la bande du haut se déchire.
 // Le foil du mythique : des bandes rouge et rose (la brillance du mythique, RARETES_BRILLANCE) et des paillettes d'os, qui glissent avec le curseur.
 const W_BO = 184, H_BO = 312, H_HAUT = 34, H_CARTE = 248;
@@ -683,7 +685,10 @@ export function deroulerOuverture(table, p, { u, graine, vivant = () => true, su
     //    « réalistes et aléatoires ») : un nombre, des angles, des longueurs, des largeurs et un vacillement tirés au hasard, plus nombreux et plus vifs selon la rareté ;
     //    le mythique ajoute un éclair. La lumière est une couche de la table SOUS les cartes posées (`.bo-halo`, z-index 5 ; le sachet est à 60, les cartes à 10 et
     //    plus) : elle reste pendant toute la sortie et s'efface lentement après la dernière carte (Jérôme, 4 déc.).
-    const meilleure = cartes[cartes.length - 1].t, niv = CRANS[meilleure], coul = meilleure === 'commun' ? P.o : meilleure === 'relique' ? M1 : RC[meilleure];
+    // la couleur suit le SACHET (Jérôme, 4 déc. : « lumière blanche, bleue et mythique en fonction des sachets ») : blanche au mat, bleue au brillant, mythique
+    // (rose et rouge, des rais mêlés d'os) au rose ; la force, le nombre des rais et les étincelles suivent toujours la carte la plus rare (niv)
+    const meilleure = cartes[cartes.length - 1].t, niv = CRANS[meilleure];
+    const tons = LUMIERE_PAQUET[p.rarete] ?? LUMIERE_PAQUET.commun, coul = tons[0];
     const force = 0.3 + niv * 0.14;      // (0,44 au commun, 1 au mythique)
     const fente = el('div', 'bo-fente'), halo = el('div', 'bo-halo'), lumiere = el('div', 'bo-lumiere');
     fente.style.background = `linear-gradient(90deg,transparent,${coul} 15%,${P.o} 50%,${coul} 85%,transparent)`; fente.style.transform = 'translateZ(1px)';
@@ -698,7 +703,7 @@ export function deroulerOuverture(table, p, { u, graine, vivant = () => true, su
     const rais = [], nRais = 6 + niv * 3 + Math.floor(u() * 4), ouverture = 38 + niv * 7;      // (9 à 12 rais au commun, 21 à 24 au mythique ; un éventail de ±45° à ±73°)
     for (let k = 0; k < nRais; k++) {
       const r = el('div', 'bo-rai'), a = (u() + u() - 1) * ouverture, L = 120 + u() * (110 + niv * 45), w = 5 + u() * u() * (22 + niv * 6);
-      r.style.cssText = `left:${(-w / 2).toFixed(1)}px;width:${w.toFixed(1)}px;height:${L.toFixed(0)}px;filter:blur(${(1 + u() * 4).toFixed(1)}px);transform:rotate(${a.toFixed(1)}deg);background:linear-gradient(to top,${u() < 0.35 ? P.o : coul} 0%,${rgba(coul === P.o ? P.o : coul, 0.55)} ${(20 + u() * 30).toFixed(0)}%,transparent 100%)`;
+      r.style.cssText = `left:${(-w / 2).toFixed(1)}px;width:${w.toFixed(1)}px;height:${L.toFixed(0)}px;filter:blur(${(1 + u() * 4).toFixed(1)}px);transform:rotate(${a.toFixed(1)}deg);background:linear-gradient(to top,${u() < 0.35 ? P.o : coul} 0%,${rgba(tons[Math.floor(u() * tons.length)], 0.55)} ${(20 + u() * 30).toFixed(0)}%,transparent 100%)`;
       r._a = a; r._op = Math.min(0.9, force * (0.25 + u() * 0.55)); rais.push(r);
     }
     halo.append(lumiere, ...rais); table.append(halo);

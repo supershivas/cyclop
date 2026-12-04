@@ -1,5 +1,8 @@
 # Journal des versions
 
+## 0.176.13 — 2026-12-04
+- La lumière d'un paquet qu'on ouvre prend la couleur du sachet : blanche pour le mat, bleue pour le brillant, rose et rouge mythique pour le rose
+
 ## 0.176.12 — 2026-12-04
 - À l'ouverture d'un paquet, la lumière jaillit de la bouche du sachet : une lueur sur l'ouverture, d'où partent les rais
 
