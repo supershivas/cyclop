@@ -37,6 +37,22 @@ export const MODELES = {
   escadrille: { avion: true, site: 0.4 },
   as: { avion: true, site: 0.3 },
   zeppelin: { zeppelin: true, site: 0.25 },
+  // les cartes sans arme ni engin, par l'objet du jeu qui les dit (Jérôme, 4 déc. : « beaucoup d'images de cartes ne sont pas explicites »)
+  depot: { objet: 'obus220', site: 0.4 },
+  roulant: { objet: 'barrageRoulant', site: 0.4 },
+  obusDeTous: { objet: 'tirLourd', site: 0.4 },
+  revenant: { foule: 1, vit: 0, tir: 1, cap: 1.2, site: 0.2, tourne: true },      // (debout, il épaule ; la caméra tourne autour de lui)
+  coureurs: { objet: 'brodequins', site: 0.4 },
+  piloteAmi: { avion: true, site: 0.35 },
+  cheddite: { objet: 'cheddite', site: 0.4 },
+  mecano: { objet: 'outils', site: 0.4 },
+  aasen: { objet: 'aasen', site: 0.35 },
+  blindage: { objet: 'blindage', site: 0.4 },
+  musetteProfonde: { objet: 'cartouches', site: 0.4 },
+  foireCaisses: { parachute: true, site: 0.2 },
+  // des hommes du jeu (le soldat articulé) : ils ne tournent pas, ils marchent sur place en boucle, vus de trois quarts
+  heros: { foule: 1, vit: 1.4, tir: 2.6, cap: 1.2, site: 0.2 },      // (il charge, la baïonnette en avant)
+  ...Object.fromEntries([['commun', 10], ['rare', 20], ['epique', 30], ['legendaire', 40], ['relique', 80]].map(([t, n]) => [`renforts-${t}`, { foule: n, vit: 1.4, cap: 1.57, site: 0.42 }])),
 };
 
 const ids = o.carte ? o.carte.split(',') : Object.keys(MODELES);
@@ -54,7 +70,7 @@ for (const id of ids) {
   if (!M) { console.log(`✗ ${id} : pas de modèle`); continue; }
   const png = await page.evaluate(async ({ base, V, M, F, VUES, HAUT_VU }) => {
     const imp = f => import(`${base}js/${f}.js?v=${V}`);
-    const [{ loadThree }, lm, dl, eng, avm, cap, pal] = await Promise.all(['three-lib', 'rendu/largages-modeles', 'data/largages', 'rendu/engins', 'rendu/avions-modeles', 'rendu/caprices', 'palette'].map(imp));
+    const [{ loadThree }, lm, dl, eng, avm, cap, pal, sa, asp] = await Promise.all(['three-lib', 'rendu/largages-modeles', 'data/largages', 'rendu/engins', 'rendu/avions-modeles', 'rendu/caprices', 'palette', 'rendu/soldat-articule', 'aspect-soldat'].map(imp));
     const THREE = await loadThree(), P = pal.PALETTE;
     const l = F.l / 2, h = F.h / 2;      // (le pixel du jeu : la moitié, agrandie sans lissage)
     const toile = document.createElement('canvas'); toile.width = l; toile.height = h;
@@ -63,11 +79,13 @@ for (const id of ids) {
     const scene = new THREE.Scene();
     scene.add(new THREE.HemisphereLight(new THREE.Color(P.o), new THREE.Color(P.b), 1.2));
     const soleil = new THREE.DirectionalLight(new THREE.Color(P.o), 1.7); soleil.position.set(-4, 7, 5); scene.add(soleil);
+    if (M.foule) return foule();
     // le modèle, centré sur l'origine
     let modele;
     if (M.objet) modele = lm.construireObjet(THREE, dl.OBJET[M.objet], 1, lm.cacheModeles(THREE)).groupe;
     else if (M.char) modele = eng.schneider(eng.atelier(THREE)).groupe;
     else if (M.avion) modele = avm.AVIONS_JEU.spad(eng.atelier(THREE)).groupe;
+    else if (M.parachute) { const pa = lm.creerParachute(THREE, lm.cacheModeles(THREE)); pa.poser({ phase: 'corolle', ts: 4, tl: 0, ta: 0, balancement: 0.15 }); modele = pa.groupe; }
     else { modele = cap.zeppelinModele(THREE); modele.userData.marque.material.color.set(P.n); }
     const boite = new THREE.Box3().setFromObject(modele), c = boite.getCenter(new THREE.Vector3());
     const pivot = new THREE.Group(), penche = new THREE.Group();
@@ -98,6 +116,49 @@ for (const id of ids) {
     }
     r.dispose();
     return bande.toDataURL('image/png');
+
+    // une foule d'hommes du jeu : le nuanceur pose chaque homme lui-même (il ignore la matrice de l'objet) : la caméra tourne, pas la foule
+    function foule() {
+      const n = M.foule, col = c => new THREE.Color(P[c]);
+      const S = sa.creerSoldatArticule(THREE, col, { complet: true, ombrage: 0.5 }), lot = S.instances(n); scene.add(lot.mesh);
+      const hache = k => { const x = Math.sin(k * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x); };
+      // en colonne par quatre (deux colonnes côte à côte au-delà de 40), un pas de travers pour chacun
+      const rangs = [], cols = n > 40 ? 2 : 1, parCol = Math.ceil(n / cols);
+      for (let i = 0; i < n; i++) {
+        const c = Math.floor(i / parCol), j = i % parCol, f = j % 4, r = Math.floor(j / 4);
+        rangs.push({ x: (f - 1.5) * 0.85 + c * 4.2 + (hache(i) - 0.5) * 0.25, z: -r * 1.1 + (hache(i + 99) - 0.5) * 0.3 });
+      }
+      const cx = rangs.reduce((a, h) => a + h.x, 0) / n, cz = rangs.reduce((a, h) => a + h.z, 0) / n;
+      for (const h of rangs) { h.x -= cx; h.z -= cz; }
+      // l'ombre de chacun, une tache sous ses pieds
+      const tache = new THREE.MeshBasicMaterial({ color: col('t'), transparent: true, opacity: 0.45, depthWrite: false });
+      for (const h of rangs) { const o = new THREE.Mesh(new THREE.CircleGeometry(0.32, 12), tache); o.rotation.x = -Math.PI / 2; o.scale.y = 0.7; o.position.set(h.x, 0.01, h.z); scene.add(o); }
+      const site = M.site, cam = new THREE.PerspectiveCamera(30, l / h, 0.1, 400);
+      let lacet = 0.75;
+      const poserCam = d => { cam.position.set(Math.sin(lacet) * Math.cos(site) * d, 0.9 + Math.sin(site) * d, Math.cos(lacet) * Math.cos(site) * d); cam.lookAt(0, 0.9, 0); cam.updateMatrixWorld(); };
+      let d = 10;
+      for (let essai = 0; essai < 4; essai++) {
+        poserCam(d); let m = 0;
+        for (let t = 0; t < (M.tourne ? 8 : 1); t++) { if (M.tourne) { lacet = t / 8 * Math.PI * 2; poserCam(d); }
+        for (const hh of rangs) for (const y of [0, 1.85]) for (const [ex, ez] of M.tourne ? [[-0.5, -0.5], [0.5, 0.5], [-0.5, 0.5], [0.5, -0.5]] : [[0, 0]]) { const v = new THREE.Vector3(hh.x + ex, y, hh.z + ez).project(cam); m = Math.max(m, Math.abs(v.x) / 0.9, Math.abs(v.y) / (0.86 * HAUT_VU)); } }
+        d *= m;
+      }
+      poserCam(d); cam.near = d / 20; cam.far = d * 4; cam.updateProjectionMatrix();
+      const aspects = rangs.map((_, i) => asp.aspect(300 + i, 0, 7, i === 0 && n > 1 ? 5 : 7, 20 + (i * 7) % 18));
+      const bande = document.createElement('canvas'); bande.width = F.l * VUES; bande.height = F.h;
+      const g = bande.getContext('2d'); g.imageSmoothingEnabled = false;
+      const periode = Math.PI * 2 / 8, cycles = 4;      // (pose-jeu.js : la phase de la marche est 8 × le temps ; quatre pas complets sur le tour de la bande)
+      for (let k = 0; k < VUES; k++) {
+        const temps = k / VUES * periode * cycles;
+        if (M.tourne) { lacet = 0.75 + k / VUES * Math.PI * 2; poserCam(d); }
+        rangs.forEach((hh, i) => lot.ecrire(i, { x: hh.x, y: 0, z: hh.z, camp: 0, vit: M.vit, tir: M.tir ?? 0, tapi: 0, couche: 0, blessure: 0, cap: M.cap ?? -Math.PI / 2, temps: temps - (hh.x * 1.7 + hh.z * 1.3) / 8 + hache(i + 7) * 0.3, aspect: aspects[i] }));
+        lot.envoyer(n);
+        r.render(scene, cam);
+        g.drawImage(toile, 0, 0, l, h, k * F.l, 0, F.l, F.h);
+      }
+      r.dispose();
+      return bande.toDataURL('image/png');
+    }
   }, { base: srv.base, V, M, F: FORMAT, VUES, HAUT_VU });
   await writeFile(`assets/cartes/${id}-tour.png`, Buffer.from(png.split(',')[1], 'base64'));
   console.log(`✓ ${id}`);

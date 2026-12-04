@@ -2,8 +2,8 @@
 // et de la modale de la fiche de fin de journée, plus claire, toujours développée, centrée, avec le nom des régiments dont l'ordre n'a pas été modifié »). Rien n'est dans le jeu : des maquettes qui jouent sur des données d'exemple,
 // avec la palette du jeu seulement (une couleur de plus, une alerte, serait écrite dans `docs/domaines/rendu.md`). Le ton est celui du jeu (DESIGN.md) : la danse macabre, la catastrophe peinte avec calme : ni confettis ni éclats, un
 // geste de papier, de tampon, de jour qui se lève. `prefers-reduced-motion` : le nombre change, un éclair de brume le dit, rien ne bouge.
-import { PALETTE as P } from './palette.js?v=0.176.15';
-import { DOTATION } from './data/batiments.js?v=0.176.15';
+import { PALETTE as P } from './palette.js?v=0.177.0';
+import { DOTATION } from './data/batiments.js?v=0.177.0';
 
 const el = (tag, css = '', ...kids) => { const e = document.createElement(tag); if (css) e.style.cssText = css; e.append(...kids.flat().filter(k => k != null)); return e; };
 const MONO = 'font:13px/1.4 ui-monospace,"DejaVu Sans Mono",Menlo,Consolas,monospace;';
@@ -201,43 +201,3 @@ const bilanJour = () => [
   etiquette('Le ciel'), el('div', '', `${JOUR.avions}`), el('div', `color:${P.g}`, `Demain : ${JOUR.demain}. ${JOUR.ciel}.`),
 ];
 const listeGardes = () => el('div', `border:1px dashed ${P.g};padding:8px 10px;margin:0 0 6px`, el('div', 'margin-bottom:3px', `${gardes.length} régiments gardent leur ordre d'hier :`), el('div', '', ...gardes.map((g, k) => el('span', '', (k ? ', ' : '') + g))), el('div', `color:${P.g};font-size:12px;margin-top:3px`, 'Un clic sur un régiment pour changer sa corvée.'));
-
-// A : deux colonnes : à gauche le jour (ce qui s'est passé), à droite la nuit (ce qu'on décide), le bouton en bas à droite
-export const ficheDeuxColonnes = stage => stage.append(centre(feuille('width:min(92ch,96%)',
-  titreFiche(JOUR.nuit, 'font-size:20px'),
-  el('div', 'display:grid;grid-template-columns:1fr 1.3fr;gap:28px',
-    el('div', `padding-right:24px;border-right:1px solid ${P.g}`, el('div', `color:${P.g};letter-spacing:.08em;text-transform:uppercase;font-size:12px;margin-bottom:6px`, 'Le jour'), ...bilanJour(), etiquette('La réserve'), el('div', '', `${JOUR.reserve} régiments frais.`), etiquette('La dotation'), el('div', '', `${JOUR.points} points en caisse.`)),
-    el('div', '', el('div', `color:${P.g};letter-spacing:.08em;text-transform:uppercase;font-size:12px;margin-bottom:6px`, 'La nuit : les ordres'), listeGardes(),
-      ...JOUR.regiments.filter(r => r[2] !== false).map(r => ligne(`${r[0]}${humeur(r[3]) ? ` ${humeur(r[3])}` : ''}`, r[1], r[2] === null ? `color:${P.g}` : ''))
-    )),
-  aLaube())));
-
-// B : une colonne en trois étages : le résultat en grands chiffres, ce qu'il reste à décider, le détail
-export const ficheEtages = stage => stage.append(centre(feuille('width:min(58ch,96%)',
-  titreFiche(JOUR.nuit, 'font-size:20px'),
-  el('div', `display:grid;grid-template-columns:repeat(3,1fr);gap:8px;text-align:center;margin-bottom:12px`,
-    ...[['nos morts', JOUR.morts[0]], ['leurs morts', JOUR.morts[1]], ['tronçons', '+2 −1']].map(([a, b]) => el('div', `border:1px solid ${P.g};padding:8px 4px`, el('div', 'font-size:28px;line-height:1.1', String(b)), el('div', `color:${P.g};font-size:12px`, a)))),
-  etiquette('À décider cette nuit'), listeGardes(), el('div', `color:${P.g}`, `${JOUR.points} points de dotation en caisse ; ${JOUR.reserve} régiments frais en réserve.`),
-  etiquette('Le détail du jour'), el('div', `color:${P.g}`, `${JOUR.avions} Demain : ${JOUR.demain}. ${JOUR.ciel}.`),
-  aLaube())));
-
-// C : le registre : une ligne par régiment (état, ordre de la nuit), les ordres inchangés en pointillé ; le résumé du jour dans la marge du haut
-export const ficheRegistre = stage => stage.append(centre(feuille('width:min(86ch,96%)',
-  titreFiche(JOUR.nuit, 'font-size:20px'),
-  el('div', `display:flex;gap:18px;flex-wrap:wrap;color:${P.g};margin-bottom:10px`, `Morts : ${JOUR.morts[0]} des nôtres, ${JOUR.morts[1]} en face`, `Lignes : +2 / −1`, `Demain : ${JOUR.demain}`, `Réserve : ${JOUR.reserve}`, `Dotation : ${JOUR.points} pts`),
-  el('div', `display:grid;grid-template-columns:2.4ch 14ch 1fr 20ch;gap:4px 12px;align-items:center;border-top:1px solid ${P.g};padding-top:6px`,
-    ...['', 'Régiment', 'Hommes', 'Ordre de la nuit'].map(t => el('div', `color:${P.g};font-size:12px;letter-spacing:.08em;text-transform:uppercase`, t)),
-    ...JOUR.regiments.flatMap((r, k) => [el('b', 'font-weight:normal', String(k + 1)), el('span', '', `${r[0]}${humeur(r[3]) ? ` ${humeur(r[3])}` : ''}`),
-      el('span', `display:block;height:8px;border:1px solid ${P.t}`, el('i', `display:block;height:100%;width:${r[4]}%;background:${P.t}`)),
-      r[2] === false ? pastille(`${r[1]} · inchangé`) : r[2] === null ? pastille(r[1], true) : pastille(r[1], true)])),
-  el('div', `color:${P.g};font-size:12px;margin-top:8px`, `En pointillé : ${gardes.length} ordres inchangés (${gardes.join(', ')}).`),
-  aLaube())));
-
-// D : « d'abord » : ce qu'il faut faire en haut, en gros ; le compte rendu du jour en dessous, lisible mais en retrait
-export const ficheDAbord = stage => stage.append(centre(feuille('width:min(62ch,96%);padding:0',
-  el('div', `background:${P.b};color:${P.o};padding:14px 24px`, el('div', 'font-size:20px;letter-spacing:.08em;text-transform:uppercase', JOUR.nuit), el('div', `color:${P.r}`, `${JOUR.points} points de dotation · ${JOUR.reserve} régiments frais en réserve`)),
-  el('div', 'padding:16px 24px 20px',
-    el('div', 'font-size:16px;margin-bottom:6px', `${gardes.length} régiments n'ont pas d'ordre nouveau`), el('div', `color:${P.g};margin-bottom:8px`, 'Ils gardent celui d\'hier (le repos le plus souvent) :'),
-    el('div', 'display:flex;flex-wrap:wrap;gap:6px;margin-bottom:14px', ...gardes.map(g => pastille(g))),
-    el('div', `border-top:1px solid ${P.g};padding-top:8px;color:${P.t}`, el('div', `color:${P.g};letter-spacing:.08em;text-transform:uppercase;font-size:12px;margin-bottom:4px`, 'Ce que le jour a coûté'), ligne('Nos morts · leurs morts', `${JOUR.morts[0]} · ${JOUR.morts[1]}`), ligne('Les lignes', 'pris 2, perdu 1'), el('div', `color:${P.g}`, `${JOUR.avions} Demain : ${JOUR.demain}.`)),
-    aLaube()))));

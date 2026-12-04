@@ -4,10 +4,10 @@
 // s'expliquent au survol (la bulle et la place de son image : le glossaire du document).
 // Trois façons de dessiner le paquet, trois ouvertures, trois façons de dessiner la carte. Couleurs : la palette du jeu, plus celles des raretés
 // (l'exception des objets parachutés, RARETES_COULEURS) et la brillance du mythique. `prefers-reduced-motion` : tout est posé d'un coup.
-import { PALETTE as P, RARETES_COULEURS as RC, RARETES_BRILLANCE, REFLETS_BRILLANT as RB } from './palette.js?v=0.176.15';
-import { RARETES } from './data/largages.js?v=0.176.15';
-import { IMAGES_CARTES, ROTATIONS_CARTES, VUES_ROTATION } from './data/cartes-images.js?v=0.176.15';
-import { CARTES as CARTES_JEU, FAMILLES_CARTES, GLOSSAIRE_CARTES, ORDRE_RARETES_CARTES, RARETES_CARTES } from './data/cartes.js?v=0.176.15';
+import { PALETTE as P, RARETES_COULEURS as RC, RARETES_BRILLANCE, REFLETS_BRILLANT as RB } from './palette.js?v=0.177.0';
+import { RARETES } from './data/largages.js?v=0.177.0';
+import { IMAGES_CARTES, ROTATIONS_CARTES, VUES_ROTATION } from './data/cartes-images.js?v=0.177.0';
+import { CARTES as CARTES_JEU, FAMILLES_CARTES, GLOSSAIRE_CARTES, ORDRE_RARETES_CARTES, RARETES_CARTES } from './data/cartes.js?v=0.177.0';
 
 const reduit = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 const el = (tag, cls = '', ...kids) => { const e = document.createElement(tag); if (cls) e.className = cls; e.append(...kids.flat().filter(k => k != null)); return e; };
@@ -102,6 +102,8 @@ const encreSVG = (freq, oct, hex, k, c, graine) => {
 };
 // L'or du sceau : l'orange des raretés éclairci d'os, foncé de terre (des fondus de couleurs déjà permises)
 const OR = { clair: `color-mix(in srgb,${RC.legendaire} 22%,${P.o})`, moyen: `color-mix(in srgb,${RC.legendaire} 50%,${P.o})`, fonce: `color-mix(in srgb,${RC.legendaire} 50%,${P.t})` };
+// le relief d'un pin : un liseré de lumière en haut à gauche, d'ombre en bas à droite, une ombre portée ; sur un sujet détouré, il suit sa silhouette
+const PIN = `drop-shadow(-1px -1px 0 ${rgba(P.o, .75)}) drop-shadow(1px 1px 0 ${rgba(P.t, .7)}) drop-shadow(3px 5px 3px rgba(0,0,0,.5))`;
 const W_BO = 184, H_BO = 312, H_HAUT = 34, H_CARTE = 248;
 const CSS_BOOSTER = `
 .cs-incl{transform-origin:50% 50%}      /* (pas de will-change : le texte serait pixellisé à plat puis agrandi, flou une fois penché) */
@@ -201,15 +203,14 @@ const CSS_BOOSTER = `
 .bo-commun .is-survol .bo-holo{opacity:1}
 .bo-brillant .bo-holo{background-image:linear-gradient(115deg,transparent 36%,${rgba(RB.turquoise, .55)} 43%,${rgba(P.o, .7)} 48%,${rgba(RB.ciel, .6)} 53%,${rgba(RB.turquoise, .4)} 58%,transparent 64%)}
 .bo-rose .bo-holo{background-image:linear-gradient(115deg,transparent 32%,${rgba(RC.legendaire, .5)} 39%,${rgba(P.o, .6)} 44%,${rgba(RC.rare, .5)} 49%,${rgba(RC.epique, .5)} 54%,${rgba(M1, .55)} 59%,transparent 66%)}
-/* l'illustration : le modèle vedette de la famille qui tourne, dans une fenêtre du sachet */
-.bo-illu{position:absolute;left:18px;right:18px;top:${H_HAUT + 128}px;height:102px;overflow:hidden;z-index:1;border-radius:3px;display:grid;place-items:center;
-  background:radial-gradient(ellipse 60% 62% at 50% 46%,${rgba(P.o, .6)},${rgba(P.o, .12)} 72%),rgba(0,0,0,.12);
-  border:3px solid;border-color:${OR.clair} ${OR.fonce} ${OR.fonce} ${OR.clair};      /* le cadre doré, biseauté (Jérôme, 4 déc. : « l'image sur le booster n'a pas de cadre ») */
-  box-shadow:0 0 0 1px ${P.t},0 0 0 3px ${OR.moyen},0 0 0 4px ${P.t},0 3px 5px 3px rgba(0,0,0,.4),inset 0 0 0 1px ${P.t},inset 0 3px 7px rgba(0,0,0,.45)}
-.bo-illu>img{width:100%;height:100%;object-fit:cover;image-rendering:pixelated}
+/* l'illustration : le modèle vedette de la famille qui tourne, posé SUR le sachet comme un pin (Jérôme, 4 déc. : « pas de cadre du tout ! l'image est sur fond
+   transparent ; elle n'a pas de texture mais un relief, comme un pin au-dessus ») : hors du découpage de la face (ni texture ni reflet dessus), un peu devant
+   elle, un liseré de lumière en haut à gauche, d'ombre en bas à droite, et son ombre portée sur le papier ; les trois suivent la silhouette (des drop-shadow) */
+.bo-illu{position:absolute;left:4px;right:4px;top:${H_HAUT + 112}px;height:134px;display:grid;place-items:center;transform:translateZ(2px);filter:${PIN}}
+.bo-illu>img{width:100%;height:100%;object-fit:contain;image-rendering:pixelated}
 .bo-illu>i{font-style:normal;font-size:52px;color:${P.o}}
 /* le sceau doré en relief */
-.bo-sceau{position:absolute;right:6px;top:${H_HAUT + 102}px;width:46px;height:46px;transform:translateZ(1.2px) rotate(-12deg);filter:drop-shadow(0 2px 1px rgba(0,0,0,.55)) drop-shadow(0 -.5px 0 ${rgba(P.o, .5)})}
+.bo-sceau{position:absolute;right:6px;top:${H_HAUT + 102}px;width:46px;height:46px;transform:translateZ(3px) rotate(-12deg);filter:drop-shadow(0 2px 1px rgba(0,0,0,.55)) drop-shadow(0 -.5px 0 ${rgba(P.o, .5)})}
 .bo-sceau>svg{display:block}
 .bo-sceau::after{content:"";position:absolute;inset:3px;border-radius:50%;pointer-events:none;mix-blend-mode:screen;background:radial-gradient(circle at var(--mx,30%) var(--my,25%),${rgba(P.o, .75)},transparent 45%)}
 /* la mise en scène du soir : le halo de la rareté au sol, le paquet qui flotte et respire */
@@ -231,6 +232,7 @@ export const CSS_CARTES = `
 .cs button.essai[aria-pressed=true]{background:${P.n};border-color:${P.n}}
 .cs-six{display:grid;grid-template-columns:repeat(auto-fit,150px);gap:64px 70px;justify-content:center;padding:34px 0 24px}
 @media (max-width:520px){.cs-six{gap:48px 24px}.cs{padding:12px}}
+.cs-famille{margin-top:18px}.cs-famille>h3{border-bottom:1px solid ${P.g};padding-bottom:4px}
 .cs-pied{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:6px}
 .cs-legende{text-align:center;color:${P.r};margin-top:8px;font-size:12px}
 .cs-terme{text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:2px;cursor:help}
@@ -353,6 +355,13 @@ export const CSS_CARTES = `
 @media (prefers-reduced-motion: reduce){.cs-rot{animation:none}}
 .cs-image>img{z-index:0;position:absolute;inset:0;width:100%;height:100%;object-fit:cover;image-rendering:pixelated;border-radius:inherit}
 .cs-c .cs-image{height:112px;border-radius:5px 5px 0 0}
+/* le mythique (Jérôme, 4 déc.) : pas de cadre, l'image posée sur le rose de la carte, plus grande, en relief comme un pin (un liseré clair en haut, sombre en bas, une ombre portée) ;
+   une scène (sans modèle) se fond dans la carte par ses bords */
+.t-relique .cs-image,.t-relique.cs-c .cs-image{background:none;border:0}      /* (la même hauteur : le texte du dessous garde sa place ; l'image, elle, déborde de sa boîte) */
+.t-relique .cs-image>.cs-socle,.t-relique .cs-image>.cs-zf{display:none}
+.t-relique .cs-rot{inset:-18px -14px -6px;filter:${PIN};transform:translateZ(calc(3 * var(--relief)))}
+.t-relique .cs-tour::after{bottom:7%;background:radial-gradient(closest-side,${rgba(P.t, .45)},transparent)}
+.t-relique .cs-image>img{inset:-8px -8px -4px;width:calc(100% + 16px);height:calc(100% + 12px);-webkit-mask:radial-gradient(ellipse 50% 50% at 50% 50%,#000 55%,transparent 100%);mask:radial-gradient(ellipse 50% 50% at 50% 50%,#000 55%,transparent 100%)}
 @keyframes cs-nuages{from{background-position:0% 0%}to{background-position:100% 100%}}
 .cs-carte>.cs-lustre{z-index:3;background:linear-gradient(105deg,transparent 42%,${rgba(P.o, .22)} 50%,transparent 58%) 0 0/300% 100%;animation:cs-lustre 4.5s linear infinite}
 .t-relique>.cs-lustre{background-image:linear-gradient(105deg,transparent 38%,${rgba(P.o, .55)} 48%,${rgba(M1, .3)} 52%,transparent 62%);animation-duration:2.4s}
@@ -427,11 +436,13 @@ function texte(s) {
 // d'argent à lignes obliques ; légendaire, un foil doré à points, un halo doré, la carte qui flotte, un reflet léger ; mythique, la carte rose
 // partout, un foil rose en nuages, un halo rose, des étincelles qui tournent autour, la carte qui flotte, un reflet appuyé.
 // l'image : la capture du moteur (assets/cartes/<id>.png) ; si elle manque, la place vide et ce qu'elle montrera
-const image = (id, C) => {
+const image = (id, C, tier) => {
   const vide = () => [el('i', '', FAMILLES[C.famille].icone), el('span', '', `image : ${C.image}`)];
   const d = el('div', 'cs-image');
   // une arme ou un engin : son modèle tourne, sans fond (Jérôme, 4 déc.) ; la bande de ses vues défile (outils/cartes-rotations.mjs)
-  if (ROTATIONS_CARTES.includes(id)) { const r = el('div', 'cs-rot'); r.style.backgroundImage = `url(assets/cartes/${id}-tour.png)`; d.classList.add('cs-tour'); d.append(r); return d; }
+  // (une image par rareté quand elle en a une : les renforts, une foule qui grandit avec la carte)
+  const tour = [`${id}-${tier}`, id].find(n => ROTATIONS_CARTES.includes(n));
+  if (tour) { const r = el('div', 'cs-rot'); r.style.backgroundImage = `url(assets/cartes/${tour}-tour.png)`; d.classList.add('cs-tour'); d.append(r); return d; }
   if (!IMAGES_CARTES.includes(id)) { d.append(...vide()); return d; }      // (pas encore tournée : pas de requête qui échoue)
   const img = el('img'); img.alt = ''; img.decoding = 'async'; img.src = `assets/cartes/${id}.png`;
   img.onerror = () => { img.remove(); d.prepend(...vide()); };
@@ -475,7 +486,7 @@ export function carte(id, tier, style = 'a') {
   c.setAttribute('aria-label', `${C.nom}, ${NOM_TIER(tier)}`);
   c.title = NOM_TIER(tier);
   if (tier !== 'commun') c.append(el('div', 'cs-tex'));
-  const img = image(id, C), losanges = '◆'.repeat(CRANS[tier]);
+  const img = image(id, C, tier), losanges = '◆'.repeat(CRANS[tier]);
   const titre = relief('cs-titre', C.nom);
   img.prepend(el('div', 'cs-socle'));
   img.append(relief('cs-losanges', losanges));
@@ -494,43 +505,10 @@ export function carte(id, tier, style = 'a') {
   return inclinable(c, 22, { balance: haute ? 9 : 0 });      // (les hautes raretés se balancent au repos ; le relief se voit quand elle penche)
 }
 
-// ─── Le paquet, en trois dessins ────────────────────────────────────────────────────────────────────
-export function paquet(p, style = 'a', { nb = true } = {}) {
-  const F = FAMILLES[p.famille], n = p.cartes.length;
-  const b = el('button', 'cs-paquet'); b.type = 'button';
-  b.setAttribute('aria-label', `Paquet : ${F.nom}, 3 à 5 cartes`);
-  let corps;
-  if (style === 'a') {
-    // une tranche décalée par carte : l'épaisseur dit le nombre, sans le chiffre
-    corps = el('div', 'cs-pile', ...Array.from({ length: n }, (_, k) => { const d = el('div', 'cs-dos'); d.style.transform = `translate(${(n - 1 - k) * 3}px,${(n - 1 - k) * 3}px)`; return d; }),
-      el('div', 'cs-ficelle-h'), el('div', 'cs-ficelle-v'), el('div', 'cs-etiquette', el('i', '', F.icone), F.nom));
-  } else if (style === 'b') {
-    corps = el('div', 'cs-enveloppe', el('div', 'cs-rabat'), el('div', 'cs-cachet', F.icone),
-      ...Array.from({ length: n - 2 }, (_, k) => { const t = el('div', 'cs-tranche'); t.style.bottom = `${-4 - k * 4}px`; t.style.opacity = 1 - k * 0.25; return t; }));
-  } else {
-    corps = el('div', 'cs-caisse', el('div', 'cs-couvercle'), el('div', 'cs-pochoir', el('i', '', F.icone), F.nom.toUpperCase()));
-  }
-  b.append(...[corps, el('span', 'cs-nom', F.nom), nb ? el('span', 'cs-nb', `${F.dit} · 3 à 5 cartes`) : null].filter(Boolean));
-  return b;
-}
-
 function cadre(stage, titre, sous) {
   const st = el('style', '', CSS_CARTES), r = el('div', 'cs', st, el('h3', '', titre), el('p', 'cs-sous', sous));
   stage.append(r); brancherBulles(r);
   return r;
-}
-
-// ─── Les variantes : le choix entre trois paquets ─────────────────────────────────────────────────
-export function choixPaquets(stage, style) {
-  const r = cadre(stage, 'Le soir : choisissez un paquet', 'Trois familles de cartes ; chaque paquet en tient 3 à 5, tirées au hasard. Cliquez un paquet.');
-  const rang = el('div', 'cs-rang'), dit = el('p', 'cs-legende', 'Aucun paquet choisi');
-  TIRAGE.forEach(p => {
-    const b = paquet(p, style);
-    b.onclick = () => { rang.querySelectorAll('.cs-paquet').forEach(x => x.classList.toggle('is-on', x === b)); dit.textContent = `Choisi : ${FAMILLES[p.famille].nom} (dans cet exemple, ${p.cartes.length} cartes)`; };
-    rang.append(b);
-  });
-  r.append(rang, dit, rejouer);
-  poser();
 }
 
 // ─── Les variantes : la carte, la même en trois raretés ───────────────────────────────────────────
@@ -547,82 +525,25 @@ export function cartesRaretes(stage, style) {
   r.append(pied, rang, el('p', 'cs-legende', `${TIERS.map(NOM_TIER).join(' · ')} : en jeu, la chance d'une rareté est celle des caisses, le peu commun versé au commun (${TIERS.map(t => RARETES_CARTES[t]).join(', ')} sur 100)`));
 }
 
-// ─── Les variantes : l'ouverture d'un paquet ──────────────────────────────────────────────────────
-// Les places des cartes en rang (centrées), puis la plus rare se retourne en dernier.
-const places = (n, ecart = 162) => Array.from({ length: n }, (_, i) => (i - (n - 1) / 2) * ecart);
+// ─── Toutes les cartes (Jérôme, 4 déc. : « ajoute la page avec toutes les cartes ») : chaque carte du jeu, par famille, à la rareté choisie ──────────
+export function toutesLesCartes(stage) {
+  const r = cadre(stage, 'Toutes les cartes', 'Chaque carte du jeu, rangée par famille, à la rareté choisie (les familles en réserve, jamais tirées, en dernier). Survolez une carte, puis un terme souligné.');
+  const pied = el('div', 'cs-pied'), corps = el('div');
+  let tier = 'commun';
+  const familles = Object.keys(FAMILLES).sort((a, b) => !!FAMILLES[a].stock - !!FAMILLES[b].stock);
+  const dessiner = () => {
+    pied.replaceChildren(...TIERS.map(t => { const b = bouton(NOM_TIER(t), () => { tier = t; dessiner(); }); b.setAttribute('aria-pressed', t === tier); return b; }));
+    corps.replaceChildren(...familles.map(f => {
+      const ids = Object.keys(CARTES).filter(id => CARTES[id].famille === f);
+      return el('section', 'cs-famille', el('h3', '', `${FAMILLES[f].nom}${FAMILLES[f].stock ? ' (en réserve)' : ''} · ${ids.length}`), el('div', 'cs-six', ...ids.map(id => carte(id, tier, 'c'))));
+    }));
+  };
+  dessiner();
+  r.append(pied, corps);
+}
+
 const anim = (e, kf, o) => reduit() ? (Object.assign(e.style, kf[kf.length - 1]), { finished: Promise.resolve() }) : e.animate(kf, { fill: 'forwards', easing: 'cubic-bezier(.2,.8,.2,1)', ...o });
 export const attendre = ms => new Promise(res => setTimeout(res, reduit() ? 0 : ms));
-
-export function ouverture(stage, style) {
-  const p = TIRAGE[1];   // les hommes, 4 cartes, dont un mythique
-  const noms = { a: 'Le ruban coupé', b: 'Le cachet brisé', c: 'Le couvercle qui saute' };
-  const r = cadre(stage, `L'ouverture : ${noms[style]}`, 'Cliquez le paquet pour l\'ouvrir, puis une carte pour la garder.');
-  const table = el('div', 'cs-table'), volet = el('div', 'cs-volet'), dit = el('p', 'cs-legende', ' ');
-  const jouer = () => {
-    table.replaceChildren(); volet.replaceChildren(); dit.textContent = ' ';
-    const b = paquet(p, style, { nb: false });
-    table.append(b, volet);
-    b.onclick = async () => {
-      b.onclick = null; b.disabled = true;
-      // 1. le paquet s'ouvre
-      if (style === 'a') {
-        b.querySelectorAll('.cs-ficelle-h,.cs-ficelle-v,.cs-etiquette').forEach((f, i) => anim(f, [{ opacity: 1 }, { opacity: 0, transform: f.classList.contains('cs-etiquette') ? 'translate(-50%,40px) rotate(20deg)' : (i ? 'scaleY(0)' : 'scaleX(0)') }], { duration: 300 }));
-        await attendre(260);
-      } else if (style === 'b') {
-        const cachet = b.querySelector('.cs-cachet');
-        await anim(cachet, [{ transform: 'scale(1)' }, { transform: 'scale(1.25) rotate(-20deg)', opacity: 1 }, { transform: 'translate(30px,60px) rotate(60deg)', opacity: 0 }], { duration: 420 }).finished;
-        await anim(b.querySelector('.cs-rabat'), [{ transform: 'rotateX(0)' }, { transform: 'rotateX(-180deg)' }], { duration: 380 }).finished;
-      } else {
-        await anim(b.querySelector('.cs-couvercle'), [{ transform: 'none' }, { transform: 'translate(-30px,-90px) rotate(-35deg)', opacity: 1, offset: .6 }, { transform: 'translate(-60px,40px) rotate(-80deg)', opacity: 0 }], { duration: 640, easing: 'ease-in' }).finished;
-      }
-      // 2. les cartes sortent, face cachée
-      const xs = places(p.cartes.length), rangs = p.cartes.map(([, t]) => CRANS[t]);
-      const ordre = p.cartes.map((_, i) => i).sort((i, j) => rangs[i] - rangs[j] || i - j);     // la plus rare se retourne en dernier
-      const tournes = p.cartes.map(([id, t], i) => {
-        const tour = el('div', 'cs-tourne', el('div', 'cs-verso cs-dos'), carte(id, t, 'a'));
-        tour.lastChild.classList.add('cs-face');
-        tour.lastChild.dataset.fige = '1';
-        tour.lastChild.style.transform = 'rotateY(180deg)';
-        tour.firstChild.style.transform = 'none';
-        const place = el('div', 'cs-place', tour);
-        place.style.margin = '-124px 0 0 -75px';
-        volet.append(place);
-        const depart = style === 'a' ? 'translate(0,0) rotate(0)' : style === 'b' ? 'translate(0,-10px) scale(.6)' : 'translate(0,20px) scale(.5)';
-        const milieu = style === 'c' ? { transform: `translate(${xs[i] * .5}px,-150px) rotate(${(i - 1.5) * 8}deg)`, offset: .55 } : null;
-        const kf = [{ transform: depart, opacity: style === 'a' ? 1 : 0 }, ...(milieu ? [{ ...milieu, opacity: 1 }] : []), { transform: `translate(${xs[i]}px,0) rotate(${style === 'a' ? (i - 1.5) * 3 : 0}deg)`, opacity: 1 }];
-        anim(place, kf, { duration: style === 'c' ? 700 : 480, delay: i * 110 });
-        return { tour, place, t: p.cartes[i][1] };
-      });
-      b.style.visibility = style === 'a' ? 'hidden' : 'visible';
-      if (style !== 'a') anim(b, [{ opacity: 1 }, { opacity: 0 }], { duration: 500, delay: 300 });
-      await attendre(480 + p.cartes.length * 110 + 150);
-      // 3. elles se retournent une à une ; la plus rare en dernier, avec un éclat
-      for (const i of ordre) {
-        const { tour, place, t } = tournes[i];
-        if (t === 'relique') await attendre(350);
-        anim(tour, [{ transform: 'rotateY(0)' }, { transform: 'rotateY(180deg)' }], { duration: 380 });
-        if (t === 'relique') {
-          const e = el('div', 'cs-eclat'); place.append(e);
-          anim(e, [{ transform: 'scale(1)', opacity: 1 }, { transform: 'scale(14)', opacity: 0 }], { duration: 700, easing: 'ease-out' });
-        }
-        await attendre(t === 'commun' ? 260 : 420);
-      }
-      // 4. on en garde une
-      dit.textContent = 'Cliquez la carte à garder';
-      tournes.forEach(({ tour }, i) => {
-        const face = tour.lastChild; face.style.cursor = 'pointer'; face.tabIndex = 0; face.setAttribute('role', 'button');
-        const garder = () => {
-          tournes.forEach(({ tour: x }, j) => { x.lastChild.classList.toggle('is-garde', j === i); x.lastChild.classList.toggle('is-ecartee', j !== i); });
-          const [id, t] = p.cartes[i]; dit.textContent = `Gardée : ${CARTES[id].nom} (${NOM_TIER(t)})`;
-        };
-        face.onclick = e => { if (!e.target.closest('.cs-terme')) garder(); };
-        face.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); garder(); } };
-      });
-    };
-  };
-  jouer();
-  r.append(el('div', 'cs-pied', bouton('Rejouer', jouer)), table, dit);
-}
 
 // ─── Le booster (Jérôme, 26 nov. : « un paquet style Pokémon, même si pas historique ; effet 3D au survol » ; puis « seulement le nom du set, et en
 // petit le nom du jeu ; trois raretés : les communs ne sont pas brillants, les moyens sont brillants, les rares sont brillants, roses, et ont toujours
@@ -686,16 +607,16 @@ export function booster(p, { nb = true, graine = 7 } = {}) {
     t.style.background = `color-mix(in srgb, var(--fam) ${Math.round(45 + 35 * k / n)}%, var(--fond-tranche, black))`;
     return t;
   });
-  // la face : le fond (mat ou métal), la texture à l'encre, l'illustration, le reflet holographique qui suit le curseur, le coussin (le bombé)
+  // la face : le fond (mat ou métal), la texture à l'encre, le reflet holographique qui suit le curseur, le coussin (le bombé)
   const couches = () => [el('div', 'bo-texture'), el('div', 'bo-holo'), el('div', 'bo-coussin')];
-  const face = el('div', `bo-face ${fini}`, el('div', 'bo-texture'), illustration(F), el('div', 'bo-holo'), el('div', 'bo-coussin'), el('div', 'bo-soudure'));
+  const face = el('div', `bo-face ${fini}`, el('div', 'bo-texture'), el('div', 'bo-holo'), el('div', 'bo-coussin'), el('div', 'bo-soudure'));
   const hautF = el('div', `bo-hautf ${fini}`, ...couches());
   face.dataset.clip = 'bas'; hautF.dataset.clip = 'haut';
   if (rar === 'rose') { face.append(el('div', 'cs-foil')); hautF.append(el('div', 'cs-foil')); }
   // les textes en relief, posés sur la face (hors de son découpage : un découpage aplatit ce qu'il contient)
   const texte3d = (cls, t) => { const e = el('div', `${cls} bo-txt`, el('div', 'bo-ext', t), el('div', 'bo-encre', t)); e.lastChild.setAttribute('aria-hidden', 'true'); return e; };
   const jeu = texte3d('bo-jeu', 'CYCLOPÉEN'), set = texte3d('bo-set', F.nom), sc = sceau(F);
-  const bas = el('div', 'bo-3d', ...tranches('bas'), face, jeu, set, sc), haut = el('div', 'bo-haut bo-3d', ...tranches('haut'), hautF);
+  const bas = el('div', 'bo-3d', ...tranches('bas'), face, jeu, set, illustration(F), sc), haut = el('div', 'bo-haut bo-3d', ...tranches('haut'), hautF);
   const cartes = el('div', 'bo-cartes'); cartes.style.transform = `translateZ(${(-ep / 2).toFixed(2)}px)`;      // (dans le paquet, entre le dos et la face)
   const ombre = el('div', 'bo-ombre'); ombre.style.transform = `translateZ(${(-ep - 2).toFixed(2)}px)`;
   const corps = el('div', 'bo-corps', ombre, cartes, bas, haut, el('div', 'bo-pointilles'), rar === 'commun' ? null : el('div', 'cs-reflet'));
@@ -773,8 +694,8 @@ function etincellesOuverture(parent, x, y, coul, u, n) {
   }
 }
 
-/* L'ouverture d'un paquet sur `table` : le paquet se déchire au clic, les cartes sortent de la moins rare à la plus rare, puis `surChoix(faces, cartes)` (les cartes
-   sont posées de face, à choisir : `cartes[i].i` est la place de la carte dans le paquet). Le labo et le soir du jeu (hud/cartes-soir.js) s'en servent. Rend le paquet. */
+/* L'ouverture d'un paquet sur `table` : le paquet se déchire au clic, les cartes sortent de la moins rare à la plus rare, puis `surChoix(faces, cartes, disperser)` (les cartes
+   sont posées de face, à choisir : `cartes[i].i` est la place de la carte dans le paquet ; `disperser(k)` éparpille tout sauf la carte k, posée au milieu). Le labo et le soir du jeu (hud/cartes-soir.js) s'en servent. Rend le paquet. */
 const PERSP = 'perspective(800px)';
 const ECLAT = { rare: 7, epique: 10, legendaire: 13, relique: 16 };      // l'éclat d'une carte qui se pose : jusqu'où il s'élargit
 export function deroulerOuverture(table, p, { u, graine, vivant = () => true, surChoix, bruit = () => {} }) {
@@ -893,6 +814,7 @@ export function deroulerOuverture(table, p, { u, graine, vivant = () => true, su
       place.append(carteEl); place.style.zIndex = 10 + k; table.append(place);
       const f = eventail(k), cx = boite.width / 2 + f.x - 75 - (rc.left - boite.left), cy = 30 + f.y - (rc.top - boite.top);
       anim(place, [{ transform: 'translate(0,0) rotate(0)' }, { transform: `translate(${cx.toFixed(1)}px,${cy.toFixed(1)}px) rotate(${f.a}deg)` }], { duration: 420 });
+      place._pos = { x: cx, y: cy, a: f.a };
       // en se posant, elle se cabre puis retombe à plat : son relief et ses reflets jouent
       const cabre = myth ? 24 : 14 + CRANS[c.t] * 2, cote = k % 2 ? 1 : -1;
       anim(carteEl, [{ transform: `${PERSP} rotateX(0) rotateY(0)` }, { transform: `${PERSP} rotateX(${cabre}deg) rotateY(${cote * cabre * 0.6}deg)`, offset: .45 },
@@ -906,12 +828,33 @@ export function deroulerOuverture(table, p, { u, graine, vivant = () => true, su
       await attendre(myth ? 260 : 110);
     }
     if (!vivant()) return;
-    anim(b, [{ transform: 'translateY(0)', opacity: 1 }, { transform: 'translateY(120px)', opacity: 0 }], { duration: 500, easing: 'ease-in' });
-    b.style.pointerEvents = 'none';
-    // après la dernière carte, la lumière s'efface lentement, sans à-coup
-    attendre(500).then(() => { if (!halo.isConnected) return; anim(halo, [{ opacity: 1 }, { opacity: 0 }], { duration: 2200, easing: 'ease-in-out' }).finished.then(() => halo.remove()); });
+    // tout reste en place, le sachet, son ombre, la lumière et ses rayons, jusqu'au choix (Jérôme, 4 déc. : « la disparition du paquet ne va pas du tout ;
+    // tout doit rester jusqu'à la sélection de la carte ; à ce moment-là, tous les éléments sont éparpillés en dehors de l'écran, sauf la carte choisie qui
+    // s'applique ») : `disperser(k)` fait partir tout le reste, chacun dans sa direction en tournoyant, et pose la carte k au milieu, plus grande, avec son éclat
     const faces = [...table.querySelectorAll('.bo-place .cs-carte')];
-    surChoix(faces, cartes);
+    const disperser = async k => {
+      const garde = faces[k].closest('.bo-place'), boite = table.getBoundingClientRect(), mx = boite.left + boite.width / 2, my = boite.top + boite.height / 2;
+      faces.forEach(f => { f.style.pointerEvents = 'none'; }); b.style.pointerEvents = 'none';
+      const autres = [b, halo, ...table.querySelectorAll('.bo-place, .bo-flash')].filter(e => e !== garde && e.isConnected);
+      const partis = autres.map((e, i) => {
+        const r = e === halo ? b.getBoundingClientRect() : e.getBoundingClientRect(), dx = r.left + r.width / 2 - mx, dy = r.top + r.height / 2 - my;
+        const a = Math.atan2(Math.abs(dy) < 4 ? (u() - 0.5) : dy, Math.abs(dx) < 4 ? (u() - 0.5) : dx) + (u() - 0.5) * 0.7, d = Math.max(boite.width, boite.height) + 300 + u() * 300;
+        const t0 = getComputedStyle(e).transform, t = t0 === 'none' ? '' : t0;
+        e.getAnimations().forEach(x => x.cancel());
+        return anim(e, [{ transform: `${t} translate(0,0)`, opacity: 1 }, { transform: `${t} translate(${(Math.cos(a) * d).toFixed(0)}px,${(Math.sin(a) * d).toFixed(0)}px) rotate(${((u() - 0.5) * 900).toFixed(0)}deg)`, opacity: e === halo ? 0 : 1 }],
+          { duration: 620 + u() * 380, delay: i * 35, easing: 'cubic-bezier(.55,0,.9,.55)' }).finished.then(() => e.remove());
+      });
+      if (!reduit()) bruit('papier');
+      // la carte gardée vient au milieu de la table, droite et plus grande, puis s'applique : un coup de tampon (elle s'écrase un instant) et l'éclat de sa rareté
+      const rg = garde.getBoundingClientRect(), { x, y, a: a0 } = garde._pos ?? { x: 0, y: 0, a: 0 }, tx = x + mx - (rg.left + rg.width / 2), ty = y + my - (rg.top + rg.height / 2);
+      garde.style.zIndex = 70; garde.getAnimations().forEach(a => a.cancel());
+      await anim(garde, [{ transform: `translate(${x.toFixed(1)}px,${y.toFixed(1)}px) rotate(${a0}deg)` }, { transform: `translate(${tx.toFixed(1)}px,${ty.toFixed(1)}px) rotate(0deg) scale(1.45)`, offset: 0.7 },
+        { transform: `translate(${tx.toFixed(1)}px,${ty.toFixed(1)}px) rotate(0deg) scale(1.22)`, offset: 0.86 }, { transform: `translate(${tx.toFixed(1)}px,${ty.toFixed(1)}px) rotate(0deg) scale(1.3)` }], { duration: 900, easing: 'cubic-bezier(.3,.7,.3,1)' }).finished;
+      const t = cartes[k].t, e = el('div', 'cs-eclat'); e.style.borderColor = t === 'relique' ? M1 : RC[t] ?? P.o; garde.append(e);
+      anim(e, [{ transform: 'scale(1)', opacity: 1 }, { transform: `scale(${ECLAT[t] ?? 6})`, opacity: 0 }], { duration: 700, easing: 'ease-out' }).finished.then(() => e.remove());
+      await Promise.all(partis);
+    };
+    surChoix(faces, cartes, disperser);
   };
   return b;
 }
@@ -926,13 +869,15 @@ export function dechirer(stage) {
     const ce = ++jeton, vivant = () => ce === jeton, p = TIRAGE[quel], u = alea(1234 + tour++ * 7919);
     choix.querySelectorAll('button[data-k]').forEach(x => x.setAttribute('aria-pressed', +x.dataset.k === quel));
     table.replaceChildren(); dit.textContent = ' ';
-    deroulerOuverture(table, p, { u, graine: tour * 31 + 5, vivant, surChoix: (faces, cartes) => {
-      dit.textContent = 'Cliquez la carte à garder';
+    deroulerOuverture(table, p, { u, graine: tour * 31 + 5, vivant, surChoix: (faces, cartes, disperser) => {
+      dit.textContent = 'Cliquez la carte à garder (le clic est définitif)';
       faces.forEach((f, i) => {
         delete f.dataset.fige; f.style.cursor = 'pointer'; f.tabIndex = 0; f.setAttribute('role', 'button');
+        let fait = false;
         const garder = () => {
-          faces.forEach((x, j) => { x.classList.toggle('is-garde', j === i); x.classList.toggle('is-ecartee', j !== i); });
+          if (fait) return; fait = true;
           dit.textContent = `Gardée : ${CARTES[cartes[i].id].nom} (${NOM_TIER(cartes[i].t)})`;
+          disperser(i);
         };
         f.onclick = e => { if (!e.target.closest('.cs-terme')) garder(); };
         f.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); garder(); } };

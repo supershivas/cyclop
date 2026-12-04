@@ -3,13 +3,13 @@
    (js/labo-cartes-soir.js : `booster`, `carte`, `deroulerOuverture`) ; la règle est celle de cartes.js (`offrirCartes`, `ouvrirPaquet`, `garderCarte`), qui dit ses refus.
    Reprise : une partie relue le soir retrouve son offre (`etat.cartes.offre`) ; un paquet déjà ouvert se rejoue d'un clic, une carte déjà gardée se montre avec « Continuer ».
    `ctx` : { $, bataille, passer, sauvegarder, dire, bruit (un son de l'interface : 'papier', 'dechire') }. Même forme que la soirée (`montrer`, `fermer`) : nuit.js choisit l'écran du soir selon l'édition. */
-import { el, bouton, info } from './papier-nuit.js?v=0.176.15';
-import { booster, carte, brancherBulles, deroulerOuverture, miseEnScene, alea, CSS_CARTES } from '../labo-cartes-soir.js?v=0.176.15';
-import { offrirCartes, ouvrirPaquet, garderCarte } from '../cartes.js?v=0.176.15';
-import { CARTES, FAMILLES_CARTES, PAQUETS } from '../data/cartes.js?v=0.176.15';
-import { RARETES } from '../data/largages.js?v=0.176.15';
-import { t } from '../textes.js?v=0.176.15';
-import { PALETTE as P } from '../palette.js?v=0.176.15';
+import { el, bouton, info } from './papier-nuit.js?v=0.177.0';
+import { booster, carte, brancherBulles, deroulerOuverture, miseEnScene, alea, CSS_CARTES } from '../labo-cartes-soir.js?v=0.177.0';
+import { offrirCartes, ouvrirPaquet, garderCarte } from '../cartes.js?v=0.177.0';
+import { CARTES, FAMILLES_CARTES, PAQUETS } from '../data/cartes.js?v=0.177.0';
+import { RARETES } from '../data/largages.js?v=0.177.0';
+import { t } from '../textes.js?v=0.177.0';
+import { PALETTE as P } from '../palette.js?v=0.177.0';
 
 export function creerCartesSoir(ctx) {
   const { $, bataille, passer, sauvegarder, dire, bruit = () => {} } = ctx, p = $('cartes-soir');
@@ -23,7 +23,6 @@ export function creerCartesSoir(ctx) {
     racine.append(el('style', '', CSS_CARTES + CSS_SOIR), titre, sous, scene, bas);
     p.replaceChildren(racine); brancherBulles(racine); p.hidden = false;
 
-    let choix = null;      // la carte sélectionnée : { place (dans le paquet), id, rarete }
     const continuer = (texte, aide, faire) => { cta.textContent = texte; cta.disabled = !faire; cta.onclick = faire; info(cta, aide); };
     const garde = (id, rarete) => {      // la carte est tenue : on la montre, la nuit peut commencer
       sous.textContent = t('soir.gardee', { nom: CARTES[id].nom });
@@ -46,19 +45,21 @@ export function creerCartesSoir(ctx) {
       if (!rejoue) sauvegarder();
       const table = el('div', 'bo-table');
       scene.replaceChildren(table); sous.textContent = t('soir.ouvert'); dit.textContent = ' ';
-      const b = deroulerOuverture(table, r.paquet, { u: alea((e.graine | 0) + e.jour * 7919 + i), graine: e.jour * 31 + i + 5, vivant, bruit, surChoix: (faces, cartes) => {
+      const b = deroulerOuverture(table, r.paquet, { u: alea((e.graine | 0) + e.jour * 7919 + i), graine: e.jour * 31 + i + 5, vivant, bruit, surChoix: (faces, cartes, disperser) => {
         sous.textContent = t('soir.garder'); dit.textContent = t('soir.garder.dit');
+        let fait = false;
         faces.forEach((f, k) => {
           delete f.dataset.fige; f.style.cursor = 'pointer'; f.tabIndex = 0; f.setAttribute('role', 'button');
+          // le clic est définitif (Jérôme, 4 déc.) : la carte est gardée, tout le reste s'éparpille hors de l'écran, elle se pose au milieu
           const choisir = () => {
-            faces.forEach((x, j) => { x.classList.toggle('is-garde', j === k); x.classList.toggle('is-ecartee', j !== k); });
-            const c = cartes[k]; choix = { place: c.i, id: c.id, rarete: c.t };
+            if (fait) return;
+            const c = cartes[k], g = garderCarte(e, c.i);
+            if (!g.ok) return dire(g);
+            fait = true; sauvegarder();
+            sous.textContent = t('soir.gardee', { nom: CARTES[c.id].nom });
             dit.textContent = t('soir.choisie', { nom: CARTES[c.id].nom, rarete: RARETES[c.t].nom });
-            continuer(t('soir.garder.bouton', { nom: CARTES[c.id].nom }), t('soir.garder.info'), () => {
-              const g = garderCarte(e, choix.place);
-              if (!g.ok) return dire(g);
-              sauvegarder(); passer();
-            });
+            continuer(t('soir.continuer'), t('soir.continuer.info'), () => passer());
+            disperser(k);
           };
           f.onclick = ev => { if (!ev.target.closest('.cs-terme')) choisir(); };
           f.onkeydown = ev => { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); choisir(); } };
@@ -98,4 +99,7 @@ const CSS_SOIR = `
 .cs-soir-bas{display:flex;justify-content:space-between;align-items:center;gap:16px;border-top:1px solid currentColor;padding-top:12px}
 .cs-soir-bas .cs-legende{margin:0;text-align:left}
 .cs-soir-bas .bouton{min-height:44px}
+.cs-soir-bas .bouton.ps-action{min-width:16rem;background:#7a0f1c;color:${P.o};border-color:${P.t};font-weight:bold}
+.cs-soir-bas .bouton.ps-action:hover{background:#9b1426}
+.cs-soir-bas .bouton.ps-action:disabled{background:none;color:${P.o};opacity:.45;font-weight:normal}
 `;

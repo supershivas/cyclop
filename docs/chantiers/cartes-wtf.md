@@ -333,3 +333,22 @@ Un paquet tire ses cartes **sans remise** (`tirerOffre` de cartes.js) : s'il y a
   curseur sur toute la face, et des crans plus marqués qui brillent sous lui ; un sceau doré en relief (« CYCLOPÉEN » autour, l'icône de la famille ; l'or
   est l'orange des raretés éclairci d'os) ; la mise en scène du soir (`miseEnScene`) : les paquets tombent en tournant, rebondissent avec un froissement de
   papier (`son.interface_('papier')` ; la déchirure : `'dechire'`), puis flottent et respirent au-dessus d'un halo de leur rareté.
+
+## Le choix définitif, les images explicites, le mythique en relief (Jérôme, 4 déc., v0.177.0)
+
+- **L'illustration du paquet sans cadre** (« l'image est sur fond transparent ; elle n'a pas de texture mais un relief, comme un pin au-dessus ») : le
+  modèle est posé à même le sachet, avec un liseré clair en haut, sombre en bas et une ombre portée (`PIN` de labo-cartes-soir.js, des `drop-shadow`).
+- **Tout reste jusqu'au choix** (« la disparition du paquet ne va pas du tout, son ombre et les rayons restent ») : le sachet, son halo et les rayons restent
+  pendant qu'on regarde les cartes ; **le clic garde la carte** (Jérôme a choisi « définitif au clic » : pas de bouton « Garder »), tout le reste s'éparpille
+  hors de l'écran en tournant (`disperser`), la carte gardée vient au milieu avec l'éclat de sa rareté, puis « Continuer la bataille ».
+- **Des images explicites partout où le jeu a un modèle** (« les images qui donnent un renfort de soldats doivent montrer une foule ») : `cartes-rotations.mjs`
+  sait aussi poser les hommes du jeu (le soldat articulé : ils marchent sur place en boucle, vus de trois quarts ; le nuanceur ignore la matrice de l'objet,
+  c'est donc la caméra qui tourne pour un homme seul) et le parachute des largages. Les renforts ont **une image par rareté** (`renforts-<rareté>-tour.png` :
+  10, 20, 30, 40, 80 hommes, comme le texte) ; les héros chargent baïonnette en avant ; le Revenant épaule. Les caisses, le barrage roulant, les obus, les
+  bombes, le blindage, les outils, la cheddite, les brodequins, le biplan ami ont leur objet du jeu. **Restent des scènes** (aucun modèle) : la bonne étoile,
+  le vent qui tourne, le général à cheval, la mine, les artilleurs ivres ; les captures remplacées par un modèle sont retirées, et `cartes-images.mjs` ne
+  retourne plus une scène qui a son modèle (sauf `--carte`).
+- **Le mythique** (« le fond de l'image est celui de la carte, pas de cadre, l'image plus grande, effet pin ») : ni fond ni bord, le modèle déborde de sa boîte
+  (la hauteur du texte ne bouge pas : mesuré, aucun texte ne sort de plus de 6 px, comme le commun) avec le relief `PIN` ; une scène s'y fond par ses bords.
+- **Le labo** : « Toutes les cartes » (sujet « Les cartes du soir », A) montre chaque carte par famille à la rareté choisie ; les 38 variantes anciennes et deux
+  sujets vides sont archivés (`docs/archives/labo-archive.md`, « Le nettoyage du 4 décembre »).

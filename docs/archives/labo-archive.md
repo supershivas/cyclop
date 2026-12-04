@@ -271,3 +271,79 @@ Sujets tranchés et en jeu, ou jamais retenus, retirés du labo. Les décisions 
 - **B · Plus dense** [non retenu] Des touffes de sept brins tirées case par case (≈ 8 fois plus), vertes ou sèches selon le sol. +24 à +38 % en rendu logiciel (8 000 soldats).
 - **C · Une prairie** [non retenu] B deux fois et demie plus dense. +62 à +82 %.
 - Abandonnée (Jérôme, v0.138.0) : trop chère sans carte graphique (chaque brin, plus fin qu'un pixel, se paie) ; le grain du sol fait les brins vus de haut. Code : l'historique git (`js/data/herbe.js`, `majHerbeDense`, `herbeDenseMat`, v0.137.0).
+
+## Le nettoyage du 4 décembre (Jérôme : « archive ce qui n'est plus d'actualité dans le labo »)
+
+Toutes les variantes « ancienne » (non retenues, remplacées, ou le dessin d'avant gardé pour comparer) sont sorties du labo ; les sujets « Le papier de la nuit »
+et « La fiche de fin de journée », vides ensuite, aussi. Le code qui ne servait qu'à elles est retiré (`js/labo-fiches.js`, `soiree`, `soiree2`, `papierNuit`,
+`bilanRapport`, `bilanFrise`, les quatre fiches de `labo-recompenses.js`, `paquet`, `choixPaquets`, `ouverture` de `labo-cartes-soir.js`) : l'historique git les garde.
+
+### La soirée (`soiree`)
+- **Les trois étapes, deuxième jet** (v0.149.3) : Remplacée par le troisième jet (Jérôme, 18 nov.).
+- **Les trois étapes** (v0.149.3) : Remplacée par le deuxième jet (Jérôme, 18 nov.).
+- **Les onglets** (v0.149.2) : Non retenue (Jérôme, 18 nov.).
+- **Trois colonnes** (v0.149.2) : Non retenue (Jérôme, 18 nov.).
+- **Le défilé guidé** (v0.149.2) : Non retenue (Jérôme, 18 nov.).
+
+### Le papier de la nuit (`papier-nuit`)
+- **Deux colonnes** (v0.134.0) : Remplacée en jeu par la soirée en trois étapes (v0.150.0, sujet « La soirée »).
+- **Les étages** (v0.134.0) : Non retenue (Jérôme, 15 nov.).
+- **Le tableau croisé** (v0.134.0) : Non retenue (Jérôme, 15 nov.).
+- **Le front** (v0.134.0) : Non retenue (Jérôme, 15 nov.).
+
+### La fin de partie (`fin-partie`)
+- **La frise** (v0.134.0) : Non retenue (Jérôme, 15 nov.).
+- **Le registre des jours** (v0.134.0) : Non retenue (Jérôme, 15 nov.).
+
+### Les données : le bilan du soir (`donnees-bilan`)
+- **Le rapport** (v0.117.0) : Non retenu (Jérôme, 8 nov.).
+- **La frise** (v0.117.0) : Non retenu (Jérôme, 8 nov.), mais ses courbes (les effectifs de chaque jour, lus dans l'historique des soirs)
+
+### Les données : les fiches (`donnees-fiches`)
+- **Les tuiles** (v0.119.0) : Remplacée en v0.153.0 par la bande noire.
+- **Le profil** (v0.119.0) : Non retenu (Jérôme, 8 nov.).
+- **La compacte** (v0.119.0) : Non retenu (Jérôme, 8 nov.).
+
+### La fiche de fin de journée (`fiche-jour`)
+- **Deux colonnes** (v0.98.0) : Remplacée par « Le papier de la nuit » (v0.134.0).
+- **Trois étages** (v0.98.0) : Remplacée par « Le papier de la nuit » (v0.134.0).
+- **Le registre** (v0.98.0) : Remplacée par « Le papier de la nuit » (v0.134.0).
+- **D'abord ce qui reste à faire** (v0.98.0) : Remplacée par « Le papier de la nuit » (v0.134.0).
+
+### Les tranchées (`tranchees`)
+- **La tranchée E (avant les trois niveaux de détail)** (v0.88.1) : 
+
+### Au repos dans la tranchée (`repos`)
+- **La pose tenue** : Le jeu d'avant la v0.143.4, de 12 px/m à 32 : au repos, chaque homme tient sa pose (le poids sur une jambe, le fusil à deux mains)
+
+### La mort et les morts (`morts`)
+- **Couchés comme avant** : Ce que le squelette savait faire jusqu'ici : tous sur le dos, raides, les bras le long du corps, le fusil sur l'épaule.
+
+### Épaules et crânes (`formes`)
+- **En boîtes** : Le jeu d'avant la v0.145.1, de 24 px/m à 32 : le tronc, le haut des bras et la tête sont des boîtes ; les épaules font un angle droit, le crâne (visible quand le casque est tombé)
+
+### Les casques de près (`casques`)
+- **Les anneaux octogonaux** : Le jeu d'avant la v0.143.4, de 24 px/m à 32 : l'Adrian est quatre anneaux octogonaux de boîtes qui se resserrent (deux boîtes par anneau, l'une tournée de 45°), le Stahlhelm trois ; des marches nettes se voient sur…
+
+### Les démarches et le tir en marchant (`demarches`)
+- **De près : les démarches d'avant** : Le jeu d'avant la v0.142.2, de 12 px/m à 32 : tous les hommes ont la même marche (une foulée de quatre images, le buste raide, les épaules fixes), seul le départ de la foulée change ; quand l'un tire, il se tourne…
+- **Les silhouettes d'avant (6 px/m)** : Le jeu d'avant la v0.142.2, de 6 à 8 px/m : le fusil en bandoulière le long du flanc, les bras qui balancent, tous les hommes au même rythme ; quatre régiments marchent.
+
+### Des soldats tous différents (`variete-soldats`)
+- **Tous pareils** : Le jeu d'avant la v0.141.1 : dans un régiment au repos, chaque homme a la même teinte, regarde exactement vers l'ennemi et tient sa place au centimètre ; dans la tranchée, tous debout.
+
+### La boue sur les hommes (`boue-soldats`)
+- **Des uniformes propres** : Le jeu d'avant la v0.139.2 : chaque homme est un aplat de la couleur de son armée, le même au premier matin et au dixième jour, sur l'herbe comme dans la boue.
+
+### Les cartes du soir (`cartes-soir`)
+- **Carte · le liseré** (v0.170.5) : Non retenue (Jérôme, 26 nov. : l'étiquette est retenue).
+- **Carte · le tampon** (v0.170.5) : Non retenue (Jérôme, 26 nov. : l'étiquette est retenue).
+- **Paquet · le paquet ficelé** (v0.170.1) : Remplacée par le booster et sa déchirure (Jérôme, 26 nov.).
+- **Paquet · l'enveloppe** (v0.170.1) : Remplacée par le booster et sa déchirure (Jérôme, 26 nov.).
+- **Paquet · la caisse** (v0.170.1) : Remplacée par le booster et sa déchirure (Jérôme, 26 nov.).
+- **Ouverture · le ruban coupé** (v0.170.1) : Remplacée par le booster et sa déchirure (Jérôme, 26 nov.).
+- **Ouverture · le cachet brisé** (v0.170.1) : Remplacée par le booster et sa déchirure (Jérôme, 26 nov.).
+- **Ouverture · le couvercle** (v0.170.1) : Remplacée par le booster et sa déchirure (Jérôme, 26 nov.).
+
+### Le camp et ses bâtiments (`camp`)
+- **Le camp autour d'une cour** (v0.85.0) : Non retenu (Jérôme, 27 octobre).

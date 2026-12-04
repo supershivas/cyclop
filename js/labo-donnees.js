@@ -3,8 +3,8 @@
 // (nous : bleu horizon, eux : vert kaki ; l'orange et le rouge d'alerte ne disent que le moral) ; (2) trois variantes du bilan du soir qui s'en servent.
 // RÈGLE : la forme porte l'information, jamais la couleur seule (plein = debout, hachuré = blessés, contour = tombés ; ▲ ▼ ◆ ● pour les faits).
 // Rien n'est dans le jeu. Les données ont la forme de `lireJournee` (js/donnees-jour.js, testée sur une vraie bataille) ; ici, trois journées d'exemple (une vraie bataille simulée coûte 8 s par jour).
-import { PALETTE as P, ALERTES } from './palette.js?v=0.176.15';
-import { faitsMarquants, MANQUE } from './donnees-jour.js?v=0.176.15';
+import { PALETTE as P, ALERTES } from './palette.js?v=0.177.0';
+import { faitsMarquants, MANQUE } from './donnees-jour.js?v=0.177.0';
 
 const el = (tag, css = '', ...kids) => { const e = document.createElement(tag); if (css) e.style.cssText = css; e.append(...kids.flat().filter(k => k != null)); return e; };
 const MONO = 'font:13px/1.4 ui-monospace,"DejaVu Sans Mono",Menlo,Consolas,monospace;';
@@ -119,26 +119,6 @@ const regTableau = (d, c = 0) => {
   return t;
 };
 
-// ─── A : Le rapport : le duel en haut, ce qu'il faut retenir, les pertes des jours, puis les régiments ───
-export function bilanRapport(stage) {
-  return cadre(stage, d => {
-    const [n, e] = d.camps, max = Math.max(...n.mortsParJour, ...e.mortsParJour), base = Math.max(n.initial, e.initial);
-    const duel = el('div', 'display:grid;grid-template-columns:1fr 1fr;gap:20px;margin:0 0 16px');
-    for (const c of [0, 1]) {
-      const u = d.camps[c];
-      duel.append(el('div', '', el('div', `color:${COUL[c]};letter-spacing:.14em;text-transform:uppercase;font-size:12px;margin:0 0 4px`, NOM_CAMP[c]),
-        el('div', 'display:flex;gap:18px;margin:0 0 8px', chiffre(u.debout, 'debout'), chiffre(u.mortsJour, 'morts aujourd\'hui', P.o), chiffre(u.blesses, 'blessés')),
-        svgDansDiv('', GRAPHES.barreEffectif(u, c, { larg: 420, haut: 16, echelle: base }))));
-    }
-    return el('div', '', titre(`Soir du ${d.jour}e jour`, `Bataille de ${d.jours} jours · exemple`), duel, legende(),
-      el('div', 'display:grid;grid-template-columns:1fr 1fr;gap:20px;margin:16px 0 0',
-        section('À retenir', faitsListe(d)),
-        section('Les morts, jour après jour', ...[0, 1].map(c => el('div', 'margin:0 0 6px', el('div', `font-size:11px;color:${COUL[c]}`, `${NOM_CAMP[c]} · ${d.camps[c].mortsParJour.reduce((a, b) => a + b, 0)} en tout`), svgDansDiv('', GRAPHES.bâtons(d.camps[c].mortsParJour, c, { larg: 420, max, total: d.jours }))))),
-      ),
-      section('Nos régiments', regTableau(d)), section('Les lignes', svgDansDiv('', GRAPHES.troncons(d.tronconsTenus, 32, { larg: 420 })), el('div', `color:${P.r};font-size:12px;margin-top:3px`, `Nous : ${d.tronconsTenus[0]} tronçons · en face : ${d.tronconsTenus[1]}`)));
-  });
-}
-
 // ─── B : Le tableau de bord : des tuiles, chacune un chiffre et un graphique ───
 export function bilanTuiles(stage) {
   return cadre(stage, d => {
@@ -156,23 +136,4 @@ export function bilanTuiles(stage) {
         tuile('À retenir', faitsListe(d)),
       ), legende());
   });
-}
-
-// ─── C : La frise : la bataille jour après jour, le jour du bilan déplié dessous ───
-export function bilanFrise(stage) {
-  return cadre(stage, d => {
-    const [n, e] = d.camps, total = d.jours, larg = 960, haut = 130;
-    // les hommes vivants au soir de chaque jour : `etat.histo` (v0.120.0)
-    const cumul = c => d.camps[c].effectifParJour;
-    const base = Math.max(n.initial, e.initial), dx = larg / total;
-    const marques = Array.from({ length: d.jour }, (_, k) => { const pris = n.prisParJour[k] || 0, perdu = e.prisParJour[k] || 0; return pris || perdu ? `<g transform="translate(${dx * (k + 0.5) - 8},${haut - 4})">${GRAPHES.fait(perdu ? 'gain' : 'perte')}</g>` : ''; }).join('');
-    const grille = Array.from({ length: total }, (_, k) => `<text x="${dx * (k + 0.5)}" y="${haut + 22}" fill="${k === d.jour - 1 ? P.o : P.g}" font-size="11" text-anchor="middle" font-family="monospace">${k + 1}</text>`).join('');
-    const svg = `<svg viewBox="0 0 ${larg} ${haut + 28}" width="100%" role="img" aria-label="Effectifs debout, jour après jour" style="display:block;max-width:${larg}px"><line x1="0" x2="${larg}" y1="${haut - 8}" y2="${haut - 8}" stroke="${P.g}"/><rect x="${dx * d.jour}" y="0" width="${dx * (total - d.jour)}" height="${haut}" fill="${P.t}" opacity=".55"/>${[e, n].map((u, i) => GRAPHES.courbe(cumul(1 - i), 1 - i, { larg, haut: haut - 12, max: base, min: base * 0.5, jour: d.jour })).join('')}${marques}${grille}</svg>`;
-    return el('div', '', titre('La bataille, jour après jour', `Soir du ${d.jour}e jour sur ${d.jours} · exemple`),
-      el('div', `display:flex;gap:18px;font-size:12px;margin:0 0 6px`, el('span', `color:${COUL[0]}`, '● Nous (debout)'), el('span', `color:${COUL[1]}`, '● En face (debout)'), el('span', `color:${P.r}`, '▲ tronçon pris · ▼ tronçon perdu · la partie sombre : les jours à venir')),
-      svgDansDiv('', svg),
-      el('div', 'display:grid;grid-template-columns:1fr 1fr;gap:20px;margin:18px 0 0',
-        section(`Le ${d.jour}e jour`, el('div', 'display:flex;gap:20px;margin:0 0 8px', chiffre(n.mortsJour, 'morts chez nous', COUL[0]), chiffre(e.mortsJour, 'morts en face', COUL[1]), chiffre(n.debout, 'debout')), faitsListe(d)),
-        section('Nos régiments', regTableau(d))), legende());
-  }, 'deroute');
 }

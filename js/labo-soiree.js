@@ -4,10 +4,10 @@
 // Trois rangements à trancher : A les onglets, B trois colonnes côte à côte, C un défilé guidé avec retour libre. Les morceaux sont ceux du jeu (`hud/papier-nuit.js`), les données celles des papiers
 // de la nuit et de la fin (`nuitExemple`, `finExemple` de labo-papiers.js, la bataille coupée au soir du 6e jour), les bâtiments et l'équipement ceux de `data/batiments.js`. Sous chaque cadre, la mesure
 // de CHAQUE vue (un onglet, une étape) aux quatre tailles d'écran : la règle de la v0.134.0, aucun défilement dès 1280 × 800.
-import { BATIMENTS, DOTATION, EQUIPEMENT, EQUIPEMENTS } from './data/batiments.js?v=0.176.15';
-import { el, html, info, bouton, ordres, tuilesJour, reste, medailles, puceReleve, graphe, frise, corvee, etat } from './hud/papier-nuit.js?v=0.176.15';
-import { iconeCorvee } from './hud/icones-nuit.js?v=0.176.15';
-import { nuitExemple, finExemple, cadre, CSS_NUIT, CSS_FIN } from './labo-papiers.js?v=0.176.15';
+import { BATIMENTS, DOTATION, EQUIPEMENT, EQUIPEMENTS } from './data/batiments.js?v=0.177.0';
+import { el, html, info, bouton, ordres, tuilesJour, reste, medailles, puceReleve, graphe, frise, corvee, etat } from './hud/papier-nuit.js?v=0.177.0';
+import { iconeCorvee } from './hud/icones-nuit.js?v=0.177.0';
+import { nuitExemple, finExemple, cadre, CSS_NUIT, CSS_FIN } from './labo-papiers.js?v=0.177.0';
 
 const pts = n => `${n} pt${n > 1 ? 's' : ''}`;
 
@@ -235,41 +235,6 @@ export function etapes(S) {
   return p;
 }
 
-// ─── Les trois rangements ────────────────────────────────────────────────
-export const SOIREES = {
-  etapes,
-  // A : les onglets. Trois onglets numérotés (1, 2, 3 ou Tab) ; on ouvre au rapport ; un seul temps à la fois, toute la place pour lui.
-  onglets(S) {
-    const panneaux = TEMPS.map(([, , , f]) => f(S)), barre = el('nav', 'ps-onglets');
-    const montrer = k => { panneaux.forEach((p, i) => { p.hidden = i !== k; }); barre.querySelectorAll('button').forEach((b, i) => b.setAttribute('aria-selected', String(i === k))); };
-    TEMPS.forEach(([, nom, sous], k) => { const b = bouton('ps-onglet', el('kbd', '', String(k + 1)), el('span', '', el('b', '', nom), el('small', '', sous)), pastille(S, k)); b.setAttribute('role', 'tab'); b.onclick = () => montrer(k); barre.append(b); });
-    const p = el('section', 'papier pn ps ps-a', enTete(S, { centre: barre }), ...panneaux);
-    p.vues = TEMPS.map(([, nom], k) => ({ nom, f: () => montrer(k) }));
-    montrer(0);
-    return p;
-  },
-  // B : trois colonnes côte à côte. Tout se voit d'un coup, de gauche à droite ; chaque temps est resserré (moins de médailles, des graphiques plus petits).
-  colonnes(S) {
-    return el('section', 'papier pn ps ps-b', enTete(S),
-      ...TEMPS.map(([, nom, sous, f], k) => el('div', 'ps-colonne', el('h3', 'ps-titre', el('kbd', '', String(k + 1)), nom, el('small', '', ` · ${sous}`), pastille(S, k)), f(S, { serre: true }))));
-  },
-  // C : le défilé guidé. Un temps à la fois, dans l'ordre, avec « Suivant » en bas ; le fil d'Ariane en tête ramène à n'importe quel temps (le retour est libre) ; au dernier, « À l'aube ».
-  defile(S) {
-    const panneaux = TEMPS.map(([, , , f], k) => f(S, { sansPied: k === 2 })), fil = el('nav', 'ps-fil'), suite = el('div', 'ps-suite'), pied = piedOrdres(S);
-    const montrer = k => {
-      panneaux.forEach((p, i) => { p.hidden = i !== k; });
-      fil.querySelectorAll('button').forEach((b, i) => { b.setAttribute('aria-current', String(i === k)); b.classList.toggle('vu', i < k); });
-      suite.replaceChildren(k > 0 ? bouton('bouton ps-avant', `← ${TEMPS[k - 1][1]}`) : el('span'), k === 2 ? pied : el('span'), k < 2 ? bouton('bouton pn-aube ps-apres', `Suivant : ${TEMPS[k + 1][1]} →`) : bouton('bouton pn-aube ps-apres', 'À l\'aube'));
-      suite.firstChild.onclick = () => montrer(k - 1); suite.lastChild.onclick = () => k < 2 && montrer(k + 1);
-    };
-    TEMPS.forEach(([, nom], k) => { const b = bouton('ps-etape', el('kbd', '', String(k + 1)), el('span', '', nom), pastille(S, k)); b.onclick = () => montrer(k); fil.append(b); });
-    const p = el('section', 'papier pn ps ps-c', enTete(S, { centre: fil }), ...panneaux, suite);
-    p.vues = TEMPS.map(([, nom], k) => ({ nom, f: () => montrer(k) }));
-    montrer(0);
-    return p;
-  },
-};
-
 // ─── Les feuilles (ce qui passera dans css/style.css) ────────────────────
 export const CSS_SOIREE = `
 .ps { grid-template-columns: minmax(0, 1fr); grid-template-areas: none; }
@@ -431,5 +396,3 @@ export const CSS_SOIREE = `
 .ps-depot-b { display: flex; gap: var(--e1); flex-wrap: wrap; }
 .ps-depot-b .bouton { min-height: 32px; padding: 0 var(--pas); }
 `;
-
-export function soiree(stage, variante) { return cadre(stage, SOIREES[variante](soireeExemple()), { css: CSS_NUIT + CSS_FIN + CSS_SOIREE }); }

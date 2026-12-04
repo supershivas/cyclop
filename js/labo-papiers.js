@@ -4,14 +4,14 @@
 // et le papier posé entre les deux. Les graphiques sont ceux du jeu (`hud/bilan.js`, `hud/icones-nuit.js`) ; les données, une journée d'exemple (`journeeExemple` de labo-donnees.js : 8 régiments,
 // les 4 corvées d'équipement en plus, des médailles pleines). Sous chaque cadre, la mesure : le défilement et le recouvrement des cartes à 1024 × 640, 1280 × 800, 1440 × 900 et 1920 × 1080.
 // La hiérarchie (le prompt du chantier) : (a) ce qu'il faut décider cette nuit, (b) l'état de chaque régiment, (c) le bilan du jour, (d) le reste (ciel, lune, avions, médailles).
-import { ROLES } from './palette.js?v=0.176.15';
-import { CORVEES, CONTACT } from './data/corvees.js?v=0.176.15';
-import { journeeExemple } from './labo-donnees.js?v=0.176.15';
-import { barreEffectif, jaugeMoral } from './hud/bilan.js?v=0.176.15';
-import { iconeCorvee, iconeMedaille, iconeMoment } from './hud/icones-nuit.js?v=0.176.15';
+import { ROLES } from './palette.js?v=0.177.0';
+import { CORVEES, CONTACT } from './data/corvees.js?v=0.177.0';
+import { journeeExemple } from './labo-donnees.js?v=0.177.0';
+import { barreEffectif, jaugeMoral } from './hud/bilan.js?v=0.177.0';
+import { iconeCorvee, iconeMedaille, iconeMoment } from './hud/icones-nuit.js?v=0.177.0';
 import { el, html, info, bouton, loupe, corvee, vivres, survolReg, etat, nomReg, corveesDe, rangeeTous, ordres, tuilesJour, reste, medailles, puceReleve,
-  graphe, frise, issueLabo, tableMed, legende, momentsDuJour } from './hud/papier-nuit.js?v=0.176.15';
-import { lignesInfo } from './hud/infobulle.js?v=0.176.15';
+  graphe, frise, issueLabo, tableMed, legende, momentsDuJour } from './hud/papier-nuit.js?v=0.177.0';
+import { lignesInfo } from './hud/infobulle.js?v=0.177.0';
 
 const roles = Object.entries(ROLES).map(([k, v]) => `--jeu-${k}:${v}`).join(';');
 const pl = (n, un, des) => `${n} ${n > 1 ? des : un}`;
@@ -109,66 +109,6 @@ export function finExemple() {
 const pied = N => el('div', 'pn-pied', puceReleve(N.reserve), info(bouton('bouton pn-gerer', 'Gérer les régiments'), '# Gérer les régiments\nFusionner deux régiments ou passer des soldats de l\'un à l\'autre.'));
 const tete = N => el('header', 'pn-tete', el('h2', '', N.titre), pied(N), aube());
 const aube = () => info(bouton('bouton pn-aube', 'À l\'aube'), '# À l\'aube\nLa nuit s\'achève : les ordres donnés s\'exécutent, la dotation tombe.');
-
-// ─── Les quatre papiers de la nuit ───────────────────────────────────────
-export const NUITS = {
-  // A : deux colonnes. Les ordres et l'état à gauche (les deux tiers), la journée et le reste à droite ; les médailles en puces sous la journée.
-  colonnes(N) {
-    const T = tuilesJour(N, { faits: 3 });
-    return el('section', 'papier pn pn-va',
-      tete(N),
-      el('section', 'pn-ordres', ordres(N), T.fts),
-      el('section', 'pn-jour', el('h3', '', 'La journée'), el('div', 'pn-tuiles', T.morts, T.eff), T.lig, el('div', 'pn-reste', reste(N)), el('h4', 'pn-sous', 'Médailles du jour'), el('div', 'pn-meds-l', medailles(N.med, { plat: true }))));
-  },
-  // B : les étages. Toute la largeur, du plus important au moins important : les ordres (l'état des régiments s'y étale), puis une bande du jour (quatre tuiles et les médailles en icônes).
-  etages(N) {
-    const T = tuilesJour(N, { faits: 2 });
-    return el('section', 'papier pn pn-vb',
-      tete(N),
-      el('section', 'pn-ordres', ordres(N, { larg: 150, mot: true, texte: true })),
-      el('section', 'pn-bande', T.fts, T.morts, T.eff, T.lig, el('section', 'tuile pn-t', el('h4', '', 'Le ciel'), el('div', 'pn-reste pn-pile', reste(N))), el('section', 'tuile pn-t pn-t-med', el('h4', '', 'Médailles'), el('div', 'pn-meds-icones', medailles(N.med, { seules: true })))));
-  },
-  // C : le tableau croisé. Les corvées nommées une fois en tête de colonne, l'état en colonnes de chiffres (comme un registre), la journée en chiffres-clés dans une colonne étroite.
-  croise(N) {
-    const T = tuilesJour(N, { faits: 2 });
-    const g = el('div', 'pn-regs pn-croise'); g.style.setProperty('--n', N.sortes.length);
-    const entete = el('div', 'pn-r pn-r-tete', el('span'), el('span', 'pn-h', 'Régiment'), el('span', 'pn-h pn-num', 'Debout'), el('span', 'pn-h pn-num', 'Blessés'), el('span', 'pn-h', 'Moral'), el('span', 'pn-h', 'Vivres'), el('span', 'pn-h pn-num', 'Morts'),
-      el('div', 'pn-cs', N.sortes.map(c => info(html('span', 'pn-h pn-hc', `${iconeCorvee(c.id)}<span>${c.court}</span>`), `# ${c.nom}\n${c.dit.replace(/^./, x => x.toUpperCase())}.`))));
-    const u = N.d.camps[0], tout = c => N.regs.filter(r => r.corvee !== 'contact').every(r => r.corvee === c.id);
-    const nb = (v, cls = '') => el('span', `pn-num ${cls}`, String(v));
-    g.append(entete, el('div', 'pn-r pn-r-tous', el('span'), info(bouton('pn-nom pn-tous', el('span', '', 'Tous'), el('kbd', '', 'T')), '# Tous les régiments\nUne corvée de cette rangée va à tous.'),
-      nb(u.debout), nb(u.blesses), el('span'), el('span'), nb(u.mortsJour ? `−${u.mortsJour}` : ''), el('div', 'pn-cs', N.sortes.map(c => corvee(c, tout(c), '')))));
-    for (const r of N.regs) g.append(el('div', `pn-r${r.choisi ? ' choisi' : ''}`, loupe(`Voir ${r.nom} sur le champ`), nomReg(r), info(nb(r.debout, 'fort'), survolReg(r)), info(nb(r.blesses || '·'), survolReg(r)),
-      info(html('span', `pn-moral pn-${r.niveau}`, jaugeMoral(r.moral, r.niveau, { larg: 48 })), survolReg(r)), info(vivres(r.vivres), survolReg(r)), nb(r.mortsJour ? `−${r.mortsJour}` : '·'), el('div', 'pn-cs', corveesDe(N, r))));
-    const [n, e] = N.d.camps;
-    const cle = (v, nom, cls, aide) => info(el('div', `pn-cle ${cls}`, el('b', '', String(v)), el('span', '', nom)), aide);
-    return el('section', 'papier pn pn-vc',
-      tete(N),
-      el('section', 'pn-ordres', g),
-      el('section', 'pn-jour', el('h3', '', 'La journée'),
-        cle(n.mortsJour, 'morts chez nous', 'bi-t-nous', T.morts.dataset.info), cle(e.mortsJour, 'morts en face', 'bi-t-eux', T.morts.dataset.info),
-        cle(`${n.debout}`, `debout sur ${n.initial}`, 'bi-t-nous', T.eff.dataset.info), cle(`${N.d.tronconsTenus[0]}/${N.d.tronconsTenus[0] + N.d.tronconsTenus[1]}`, 'tronçons à nous', 'bi-t-nous', T.lig.dataset.info), T.fts, el('div', 'pn-reste', reste(N)),
-        el('h4', 'pn-sous', 'Médailles du jour'), el('div', 'pn-meds-icones', medailles(N.med, { seules: true }))));
-  },
-  // D : le front. Une colonne par régiment, dans l'ordre de la rangée du bas (donc du champ), ses corvées en deux colonnes d'icônes ; la colonne « Tous » en tête ; la journée en bande dessous.
-  front(N) {
-    const T = tuilesJour(N, { faits: 2 });
-    const cols = el('div', 'pn-front');
-    const [tn, , tc] = rangeeTous(N);
-    const u = N.d.camps[0];
-    cols.append(el('div', 'pn-col pn-col-tous', tn, info(el('div', 'pn-vert pn-col-etat', html('span', 'pn-barre', barreEffectif(u, 0, { larg: 96, haut: 12 })), el('b', 'pn-debout', String(u.debout))), `# Nos effectifs\n**${u.debout}** debout sur ${u.initial}`), el('div', 'pn-cs', tc)));
-    for (const r of N.regs) {
-      const tete = nomReg(r);
-      const et = info(el('div', `pn-vert${r.niveau !== 'tient' ? ` pn-${r.niveau}` : ''}`, html('span', 'pn-barre', barreEffectif(r, 0, { larg: 96, haut: 12 })), el('div', 'pn-ligne', el('b', 'pn-debout', String(r.debout)), el('span', 'pn-mj', r.mortsJour ? `−${r.mortsJour}` : '')),
-        el('div', 'pn-ligne', html('span', 'pn-moral', jaugeMoral(r.moral, r.niveau, { larg: 48 })), vivres(r.vivres))), survolReg(r));
-      cols.append(el('div', `pn-col${r.choisi ? ' choisi' : ''}`, tete, el('div', 'pn-col-etat', loupe(`Voir ${r.nom} sur le champ`), et), el('div', 'pn-cs', corveesDe(N, r))));
-    }
-    return el('section', 'papier pn pn-vd',
-      tete(N),
-      el('section', 'pn-ordres', cols),
-      el('section', 'pn-bande', T.fts, T.morts, T.eff, T.lig, el('section', 'tuile pn-t', el('h4', '', 'Le ciel'), el('div', 'pn-reste pn-pile', reste(N))), el('section', 'tuile pn-t pn-t-med', el('h4', '', 'Médailles'), el('div', 'pn-meds-icones', medailles(N.med, { seules: true })))));
-  },
-};
 
 // ─── La fin de partie ────────────────────────────────────────────────────
 export const FINS = {
@@ -341,5 +281,4 @@ export const CSS_FIN = `
 .fin-duel i.n { justify-self: end; background: var(--jeu-nous); } .fin-duel i.e { background: var(--jeu-eux); }
 `;
 
-export function papierNuit(stage, variante) { return cadre(stage, NUITS[variante](nuitExemple()), { css: CSS_NUIT }); }
 export function finDePartie(stage, variante) { return cadre(stage, FINS[variante](finExemple()), { fin: true, css: CSS_NUIT + CSS_FIN }); }

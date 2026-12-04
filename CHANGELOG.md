@@ -1,5 +1,10 @@
 # Journal des versions
 
+## 0.177.0 — 2026-12-04
+- Le clic sur une carte la garde : le paquet, les rayons et les autres cartes s'éparpillent, la carte choisie vient au milieu
+- Les cartes montrent ce qu'elles donnent : une foule qui grandit avec la rareté pour les renforts, les caisses, obus et engins du jeu
+- Les cartes mythiques posent leur image sans cadre, plus grande, en relief ; le paquet aussi
+
 ## 0.176.15 — 2026-12-04
 - Les cartes d'arme et d'engin montrent leur modèle en gros plan, qui tourne sur lui-même
 - Les paquets tombent sur la table, flottent au-dessus d'un halo, portent une illustration encadrée, un sceau doré, une texture à l'encre et un reflet qui suit la souris

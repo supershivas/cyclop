@@ -48,7 +48,9 @@ export const SCENES = {
   foireCaisses: { t: 17, avant: M => { M.cap.forcerCaprice(M.B, 'pluieCaisses'); }, camera: M => M.surCaisses(18, 7, 0.3) },
 };
 
-const ids = o.carte ? o.carte.split(',') : Object.keys(SCENES);
+// (une carte dont le modèle tourne, outils/cartes-rotations.mjs, n'a plus besoin de sa scène : elle n'est tournée que sur demande, --carte)
+const tours = (await import('node:fs')).readdirSync('assets/cartes').filter(n => n.endsWith('-tour.png'));
+const ids = o.carte ? o.carte.split(',') : Object.keys(SCENES).filter(id => !tours.some(n => n === `${id}-tour.png` || n.startsWith(`${id}-`)));
 await mkdir('assets/cartes', { recursive: true });
 const srv = await servir('.');
 const nav = await lancerChromium();
