@@ -53,3 +53,35 @@ test('un obus sur la route y fait un trou ; relue après, la partie est la même
   for (let k = 0; k < 30 * 10; k++) { avancer(A); avancer(B); }
   assert.equal(JSON.stringify(photo(B)), JSON.stringify(photo(A)));
 });
+
+test('on marche plus vite sur la chaussée : la route pavée ne s\'embourbe pas ; un trou d\'obus la rend au champ', async () => {
+  const { vitesseCase, ETAT, etat } = await import('../js/terrain.js');
+  const B = bataille('essai', 4), T = B.terrain;
+  let pave = -1, chemin = -1;
+  for (let c = 0; c < T.route.length && (pave < 0 || chemin < 0); c++) if (T.diff[c] === 0 && !T.profond[c]) { if (T.route[c] === 1 && pave < 0) pave = c; if (T.route[c] === 2 && chemin < 0) chemin = c; }
+  assert.equal(vitesseCase(T, pave, R), R.vitesse.route.pavee);
+  T.humid[pave] = 255; T.humid[chemin] = 255;      // une journée de pluie : le chemin est de la boue, la route non
+  assert.equal(etat(T, chemin, R), ETAT.BOUE);
+  assert.equal(vitesseCase(T, pave, R), R.vitesse.route.pavee);
+  assert.ok(Math.abs(vitesseCase(T, chemin, R) - R.vitesse.boue * R.vitesse.route.chemin) < 1e-9);
+  T.diff[pave] = -3;
+  assert.ok(vitesseCase(T, pave, R) < 1, 'troué, ce n\'est plus une route');
+});
+test('le chemin creux : en contrebas, à l\'abri des éclats ; le survol le dit', async () => {
+  const { terrainSous } = await import('../js/bataille.js');
+  const B = bataille('essai', 4), T = B.terrain, m = B.etat.marges;
+  assert.ok(T.creux, 'des cases de chemin creux');
+  let n = 0, c0 = -1;
+  for (let c = 0; c < T.creux.length; c++) if (T.creux[c]) { n++; if (c0 < 0 && T.diff[c] === 0 && T.route[c] === 2) c0 = c; }
+  assert.ok(n > 150, `${n} cases`);
+  // plus bas que le champ de part et d'autre
+  const i = c0 % T.W, j = (c0 / T.W) | 0;
+  assert.ok(T.base[c0] <= Math.min(T.base[c0 - 6 * T.W], T.base[c0 + 6 * T.W]) - 3, `${T.base[c0]} contre ${T.base[c0 - 6 * T.W]}, ${T.base[c0 + 6 * T.W]}`);
+  const s = terrainSous(B, i + 0.5, j + 0.5).join(' · ');
+  assert.ok(/chemin creux/.test(s) && /abri des éclats/.test(s), s);
+  assert.equal(bataille('crete', 4).terrain.creux, null);      // le chemin de la crête n'est pas creux
+});
+test('un char va plus vite sur la route', async () => {
+  const { CHAR_ROUTE } = await import('../js/data/chars.js');
+  assert.ok(CHAR_ROUTE.chaussee.pavee > 1 && CHAR_ROUTE.chaussee.chemin >= 1);
+});

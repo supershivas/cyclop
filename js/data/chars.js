@@ -28,6 +28,7 @@ export const CHAR_OBUS = { zone: 1, base: { '75': 30, '155': 110, '220': 170 } }
 // la route du char (Jérôme, v0.59.3 : il contourne les fleuves et passe par les ponts qui le portent) et sa conduite
 export const CHAR_ROUTE = {
   maille: 2,            // m : la grille de la recherche de chemin
+  chaussee: { pavee: 1.3, chemin: 1.1 },      // sur une route pavée, un chemin (v0.182.1, js/routes.js) : il va plus vite, tant qu'aucun obus ne l'a trouée
   marge: 1.5,           // m : le dégagement exigé de chaque côté du chemin (eau, trou, pont trop faible)
   cratere: 4,           // coût d'une case à demi profonde (1 : le plat) : il la contourne s'il peut
   arrivee: 2.5,         // m : à cette distance d'un point de son chemin, il vise le suivant

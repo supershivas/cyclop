@@ -1,5 +1,9 @@
 # Journal des versions
 
+## 0.182.1 — 2026-12-04
+- On marche plus vite sur les routes pavées, même sous la pluie ; les chemins de terre aident tant qu'ils sont secs
+- Un chemin creux abrite des éclats comme une tranchée peu profonde ; les chars roulent plus vite sur la chaussée
+
 ## 0.182.0 — 2026-12-04
 - Des routes pavées bordées de platanes et des chemins de terre traversent trois cartes et la plupart des cartes tirées ; les obus en arrachent les pavés
 

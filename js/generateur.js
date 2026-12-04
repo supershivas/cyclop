@@ -2,12 +2,12 @@
 // Une carte est un secteur de `data/secteur.js` (mêmes lignes de tranchées, mêmes 400 × 300 m) dont on tire le sol : bosses et nappe, des montagnes et des chaînes, des collines et des plateaux (`retouches`, `formes.js`),
 // un fleuve en travers du no man's land avec ses ponts, un fleuve ou des lacs derrière les lignes, une côte (un grand disque d'eau d'un des quatre côtés), et ce qui pousse. Chaque tirage est contrôlé par `validerSecteur` :
 // l'eau ne touche jamais une tranchée (la même règle que l'atelier) ; sans accord après `essais` tirages, la carte n'a pas d'eau. `genererCarte(graine)` rend toujours la même carte.
-import { createRng } from './lib/rng.js?v=0.182.0';
-import { SECTEURS } from './data/secteur.js?v=0.182.0';
-import { validerSecteur } from './tranchees.js?v=0.182.0';
-import { GENERATEUR as G, ID_ALEATOIRE } from './data/generateur.js?v=0.182.0';
-import { PONTS_JEU } from './data/ponts.js?v=0.182.0';
-import { fleuveEn, VARIATION } from './eaux.js?v=0.182.0';
+import { createRng } from './lib/rng.js?v=0.182.1';
+import { SECTEURS } from './data/secteur.js?v=0.182.1';
+import { validerSecteur } from './tranchees.js?v=0.182.1';
+import { GENERATEUR as G, ID_ALEATOIRE } from './data/generateur.js?v=0.182.1';
+import { PONTS_JEU } from './data/ponts.js?v=0.182.1';
+import { fleuveEn, VARIATION } from './eaux.js?v=0.182.1';
 
 const dans = (rng, [a, b]) => a + rng() * (b - a);
 const entier = (rng, [a, b]) => Math.floor(dans(rng, [a, b + 1]));
@@ -165,7 +165,7 @@ function tirerRoutes(graine, S, batis) {
   const loin = batis.reduce((a, b) => (!a || Math.abs(b.x - x) > Math.abs(a.x - x) ? b : a), null);
   if (loin && Math.abs(loin.x - x) >= P.cheminDes) {
     const sens = Math.sign(loin.x - x), y0 = arrondi(yb + (rng() - 0.5) * 16), xf = loin.x - sens * P.devant;
-    routes.push({ s: 'chemin', points: [[x + sens * 3, y0], [arrondi((x + xf) / 2), arrondi((y0 + loin.y) / 2 + (rng() - 0.5) * 10)], [xf, loin.y]] });
+    routes.push({ s: 'chemin', ...(rng() < P.creux ? { creux: true } : {}), points: [[x + sens * 3, y0], [arrondi((x + xf) / 2), arrondi((y0 + loin.y) / 2 + (rng() - 0.5) * 10)], [xf, loin.y]] });
   }
   return routes;
 }

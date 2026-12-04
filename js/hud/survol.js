@@ -1,8 +1,8 @@
 // Le survol du champ (sorti de main.js, lot de dette du 24 nov.) : l'homme sous le pointeur, le terrain sous la souris (le coin du bas),
 // le cône d'un nid de mitrailleuse. Du dessin et de la lecture seulement. `creerSurvol(ctx)` rend { hommeSous, majTerrain, majViseeNid }.
-import { terrainResume, forcesTroncons } from '../bataille.js?v=0.182.0';
-import { etatTranchee } from '../tranchees.js?v=0.182.0';
-import { NIDS } from '../data/nids.js?v=0.182.0';
+import { terrainResume, forcesTroncons } from '../bataille.js?v=0.182.1';
+import { etatTranchee } from '../tranchees.js?v=0.182.1';
+import { NIDS } from '../data/nids.js?v=0.182.1';
 
 let $, rendu, bataille, moi, nidChoisiDe;
 export function creerSurvol(ctx) {
@@ -60,7 +60,7 @@ function majTerrain(x, y) {
     cle = `${type}|${etat}|${r.vitesse}`;
     rendu = () => {
       const pc = Math.round(r.vitesse * 100);
-      p.replaceChildren(rang(el('nom', '', type)), rang(el('nom', '', etat), el('vit', `<span class="lib">Marche</span><i class="plein"><b style="width:${pc}%"></b></i><span>${pc} %</span>`)));
+      p.replaceChildren(rang(el('nom', '', type)), rang(el('nom', '', etat), el('vit', `<span class="lib">Marche</span><i class="plein"><b style="width:${Math.min(pc, 100)}%"></b></i><span>${pc} %</span>`)));
     };
   }
   if (p.dataset.cle !== cle) { p.dataset.cle = cle; rendu(); }

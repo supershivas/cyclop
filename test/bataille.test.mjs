@@ -13,6 +13,7 @@ import { degatsParSeconde } from '../js/avions.js';
 import { arriereDe } from '../js/bataille.js';
 import { SECTEURS } from '../js/data/secteur.js';
 import { REGLAGES as R } from '../js/data/reglages.js';
+import { distanceRoute } from '../js/routes.js';
 
 const SEED_NUIT = 4;      // la graine des nuits sans contact au soir et avec des blessés au régiment 0 (v0.52.5 : la graine 3 finissait le jour au contact ; 1er novembre : la 5, avec les nids de mitrailleuse et le lot A)
 const petite = (graine = 3) => nouvelleBataille(graine, R, { soldats: 200, jours: 3, caprices: false });      // (v0.163.0 : sans le caprice du jour, qui bouscule la mécanique que chaque test mesure ; les caprices ont leurs tests, test/caprices.test.mjs)
@@ -50,7 +51,7 @@ test('les morts restent où ils sont tombés : un corps par mort, gardé par la 
 test('le terrain sous la souris : un résumé sans la vitesse, et la vitesse en nombre', () => {
   const B = petite(), [x, y] = P(150, 150), long = terrainSous(B, x, y), court = terrainResume(B, x, y);
   assert.ok(court.lignes.length >= 1 && !court.lignes.some(l => l.startsWith('On y marche')));
-  assert.ok(long.some(l => l.startsWith('On y marche')) && court.vitesse > 0 && court.vitesse <= 1);
+  assert.ok(long.some(l => l.startsWith('On y marche')) && court.vitesse > 0 && court.vitesse <= R.vitesse.route.pavee);      // (au-dessus de 1 sur une route, v0.182.1)
   assert.equal(terrainResume(B, -5, -5), null);
 });
 test('les chevrons suivent les seuils de data/experience.js (0,2 / 0,5 / 0,85), sans compter ce qu\'on a tué', () => {
@@ -120,7 +121,10 @@ test('trois secteurs : la crête est haute devant leurs lignes, le marais est pl
   assert.ok(moy(cre, m.y + 45, m.y + 80) > moy(cre, m.y + 220, m.y + 260) + 3, 'une crête devant leurs lignes');
   assert.ok(moy(cre, m.y + 45, m.y + 80) > moy(lab, m.y + 45, m.y + 80) + 2);
   const relief = B => { const T = B.terrain; let mn = 1e9, mx = -1e9; for (let c = 0; c < T.base.length; c += 7) { mn = Math.min(mn, T.base[c]); mx = Math.max(mx, T.base[c]); } return (mx - mn) / 4; };
-  assert.equal(relief(lab), 0, 'les labours : un terrain plat (v0.61.0)');
+  const creux = lab.terrain.routes.filter(r => SECTEURS.essai.routes[r.k]?.creux), T0 = lab.terrain;      // (v0.182.1 : seul le chemin creux descend)
+  let mn = 1e9, mx = -1e9;
+  for (let c = 0; c < T0.base.length; c += 7) { const x = c % T0.W + 0.5, z = Math.floor(c / T0.W) + 0.5; if (creux.some(r => distanceRoute(r, x, z) < 12)) continue; mn = Math.min(mn, T0.base[c]); mx = Math.max(mx, T0.base[c]); }
+  assert.equal(mx - mn, 0, 'les labours : un terrain plat hors du chemin creux (v0.61.0)');
   assert.ok(relief(mar) < relief(cre) && relief(lab) < relief(cre), `relief : marais ${relief(mar)}, labours ${relief(lab)}, crête ${relief(cre)}`);
   assert.ok(relief(cre) > 14, 'une crête d\'au moins 16 m, deux fois plus haute qu\'avant');
   assert.ok(mar.terrain.profond.reduce((n, v) => n + v, 0) > 2000, 'le marais a de petits lacs');

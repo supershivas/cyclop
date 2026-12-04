@@ -3,17 +3,20 @@
    ligne vers (tx, ty) à la vitesse de son modèle, ralentie par un cratère (la moitié de ce qu'il franchit), arrêtée par un cratère plus profond ou par l'eau
    profonde (`enlise` : il reste là et tire) ; il tire sur l'autre camp à portée ; un obus tombé près de lui l'abîme (`degatsChars`), jusqu'à l'épave (`detruit`).
    Les tranchées se franchissent (elles font 1,5 m : son modèle les passe). Les ordres rendent { refus } comme les barrages. */
-import { modif, charsDispo, parcChars, prochainDuParc, sortieChars, niveauDe } from './camp.js?v=0.182.0';
-import { PARC } from './data/parc.js?v=0.182.0';
-import { CHARS, CHAR_PAR_DEFAUT, CHAR_RECHARGE, CHAR_DEPART, CHAR_OBUS, CHAR_ROUTE, CHAR_MAIN } from './data/chars.js?v=0.182.0';
-import { CALIBRES } from './data/calibres.js?v=0.182.0';
-import { effrayer, DENSITE } from './army.js?v=0.182.0';
-import { BONUS, GAINS, chevronsDe } from './data/experience.js?v=0.182.0';
-import { zone as zoneDe } from './bataille.js?v=0.182.0';
-import { detruirePont } from './eaux.js?v=0.182.0';
-import { toucher } from './terrain.js?v=0.182.0';
-import { PONTS_JEU, typePont } from './data/ponts.js?v=0.182.0';
-import { charEnReparation } from './genie.js?v=0.182.0';
+import { modif, charsDispo, parcChars, prochainDuParc, sortieChars, niveauDe } from './camp.js?v=0.182.1';
+import { PARC } from './data/parc.js?v=0.182.1';
+import { CHARS, CHAR_PAR_DEFAUT, CHAR_RECHARGE, CHAR_DEPART, CHAR_OBUS, CHAR_ROUTE, CHAR_MAIN } from './data/chars.js?v=0.182.1';
+import { CALIBRES } from './data/calibres.js?v=0.182.1';
+import { effrayer, DENSITE } from './army.js?v=0.182.1';
+import { BONUS, GAINS, chevronsDe } from './data/experience.js?v=0.182.1';
+import { zone as zoneDe } from './bataille.js?v=0.182.1';
+import { detruirePont } from './eaux.js?v=0.182.1';
+import { toucher } from './terrain.js?v=0.182.1';
+import { PONTS_JEU, typePont } from './data/ponts.js?v=0.182.1';
+import { charEnReparation } from './genie.js?v=0.182.1';
+
+// la case devant lui est une route intacte (v0.182.1) : il y va plus vite
+const surChaussee = (T, c) => c >= 0 && T.route?.[c] && T.diff[c] === 0 ? (T.route[c] === 1 ? CHAR_ROUTE.chaussee.pavee : CHAR_ROUTE.chaussee.chemin) : 1;
 
 /* La route d'un char (Jérôme, v0.59.3 : « ils doivent contourner les fleuves, passer par les ponts ») : une recherche sur une grille de `CHAR_ROUTE.maille` mètres, de (x0, y0) à (tx, ty), qui évite
    l'eau profonde, les cratères qu'il ne franchit pas, les ponts qui ne le portent pas, et se détourne des cratères à demi profonds. Rend les points à suivre (le dernier est le but), ou null
@@ -201,7 +204,7 @@ function conduire(B, c, K, M, dt) {
     if (ici >= 0 && (profond || prof >= fr)) { c.etat = 'enlise'; c.v = 0; B.evenements.push({ type: 'char-enlise', x: c.x, y: c.y, camp: c.camp }); return; }
     c.v = 0; return;      // le bord du terrain : il s'arrête
   }
-  const cible = K.av * M.vitesse * f * (c.vit ?? 1) * (K.av < 0 ? CHAR_MAIN.recul : 1), a = CHAR_ROUTE.accel * dt;
+  const cible = K.av * M.vitesse * f * surChaussee(T, ici) * (c.vit ?? 1) * (K.av < 0 ? CHAR_MAIN.recul : 1), a = CHAR_ROUTE.accel * dt;
   c.v += Math.max(-a, Math.min(a, cible - c.v));
   c.x = Math.max(CHAR_MAIN.bord, Math.min(T.W - CHAR_MAIN.bord, c.x + c.hx * c.v * dt)); c.y = Math.max(CHAR_MAIN.bord, Math.min(T.H - CHAR_MAIN.bord, c.y + c.hy * c.v * dt));
   c.tx = c.x; c.ty = c.y; c.chemin = null; c.etat = 'avance';
@@ -279,7 +282,7 @@ export function avancerChars(B, ctx, rng) {
         if (f === 0) { c.etat = 'enlise'; c.v = 0; B.evenements.push({ type: 'char-enlise', x: c.x, y: c.y, camp: c.camp }); }
         else {
           // il accélère et freine (un char ne démarre pas à pleine vitesse)
-          const cible = route ? M.route : M.vitesse * f * (c.vit ?? 1), a = (route ? CHAR_ROUTE.accelRoute : CHAR_ROUTE.accel) * dt;
+          const cible = route ? M.route : M.vitesse * f * surChaussee(T, ici) * (c.vit ?? 1), a = (route ? CHAR_ROUTE.accelRoute : CHAR_ROUTE.accel) * dt;
           c.v += Math.max(-a, Math.min(a, cible - c.v));
           c.x += ux * c.v * dt; c.y += uy * c.v * dt;
         }

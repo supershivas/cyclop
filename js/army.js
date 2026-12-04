@@ -25,12 +25,12 @@
      (rng.js), pour que la même graine rejoue la même bataille.
 
    Logique pure : aucun DOM. Le rendu lit les tableaux (rendu3d.js). */
-import { hauteurQ, vitesseCase } from './terrain.js?v=0.182.0';
-import { ligneY } from './tranchees.js?v=0.182.0';
-import { TOITS } from './data/nids.js?v=0.182.0';
-import { caracteristiques } from './identite.js?v=0.182.0';
-import { BONUS } from './data/experience.js?v=0.182.0';
-import { TIR_JOUEUR as TJ } from './data/tir-joueur.js?v=0.182.0';
+import { hauteurQ, vitesseCase } from './terrain.js?v=0.182.1';
+import { ligneY } from './tranchees.js?v=0.182.1';
+import { TOITS } from './data/nids.js?v=0.182.1';
+import { caracteristiques } from './identite.js?v=0.182.1';
+import { BONUS } from './data/experience.js?v=0.182.1';
+import { TIR_JOUEUR as TJ } from './data/tir-joueur.js?v=0.182.1';
 
 export const GRILLE = 2;           // m : cases de voisinage
 export const DENSITE = 8;          // m : carrés de densité (tir)
@@ -422,7 +422,7 @@ function tirer(A, i, o, ctx, stance, equip = 1, bo = null) {      // `bo` : le b
   // à l'abri dans un creux ? Dans une tranchée, le parapet protège du tir qui vient de devant, le parados
   // beaucoup moins de celui qui vient de derrière (une tranchée prise sert à l'envers)
   const cv = (A.y[v] | 0) * T.W + (A.x[v] | 0);
-  if (T.diff[cv] <= -2) {
+  if (T.diff[cv] <= -2 || (T.creux && T.creux[cv])) {      // (un chemin creux abrite comme un cratère, v0.182.1)
     const t = T.troncon ? T.troncon[cv] : -1;
     const abri = t < 0 ? P.abri : (A.y[i] - A.y[v]) * ctx.faces[t] > 0 ? R.tranchee.abriFace : R.tranchee.abriDos;
     if (rng() >= abri) return true;
@@ -452,7 +452,7 @@ export function tuerDans(A, x0, y0, rayon, ctx, letal = 1) {
       if (d >= rayon) continue;
       let p = Math.min(0.95, 0.7 * letal * (1 - d / rayon) ** 1.5);
       const ci = (A.y[i] | 0) * T.W + (A.x[i] | 0);
-      if (T.diff[ci] <= -2) p *= R.obus.abri;
+      if (T.diff[ci] <= -2 || (T.creux && T.creux[ci])) p *= R.obus.abri;
       p *= toitFacteur(T, ci, 'obus');
       if (ctx.pilotes) { const pv = ctx.pilotes.get(A.id[i]); if (pv?.posture) p *= 1 - TJ.postures[pv.posture].obus; }      // couché, il évite des éclats (le joueur, v0.152.0)
       if (rng() < p) frapper(i, 'obus', 0.5 + 0.5 * (1 - d / rayon), { x0, y0, d, rayon });

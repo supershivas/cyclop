@@ -1,8 +1,8 @@
 /* Les routes et les chemins du champ (au labo : sujet « Les bâtiments du champ »). Logique pure : aucun DOM, aucune horloge, aucun hasard hors de
    `hash2`. Une route = un tracé (des points du monde, x et z) et sa sorte (data/routes.js) ; ses dégâts = la liste de ses trous, un par obus tombé
    sur la chaussée (rejouables : rien d'autre ne se garde). Le dessin (rendu/routes.js) lit la route et ses trous ; le cratère est celui du terrain. */
-import { hash2 } from './lib/rng.js?v=0.182.0';
-import { ROUTES, TROUS_ROUTE, POSE_ROUTES as P } from './data/routes.js?v=0.182.0';
+import { hash2 } from './lib/rng.js?v=0.182.1';
+import { ROUTES, TROUS_ROUTE, POSE_ROUTES as P } from './data/routes.js?v=0.182.1';
 
 // Un tracé qui ondule un peu entre deux bouts, tiré de la graine (un point par mètre)
 export function trace(x0, z0, x1, z1, graine, ampleur = 3) {
@@ -24,6 +24,15 @@ export function genererRoute(sorte, points, graine) {
   return { sorte, nom: ROUTES[sorte].nom, graine: graine | 0, points, troncons, longueur: s, trous: [], version: 0 };
 }
 
+// la distance d'un point au tracé, et l'abscisse le long du tracé du point le plus proche
+export function projeterRoute(r, x, z) {
+  let m = Infinity, sm = 0;
+  for (const t of r.troncons) {
+    const u = Math.max(0, Math.min(t.l, (x - t.x0) * t.tx + (z - t.z0) * t.tz)), d = Math.hypot(x - t.x0 - t.tx * u, z - t.z0 - t.tz * u);
+    if (d < m) { m = d; sm = t.s0 + u; }
+  }
+  return { d: m, s: sm };
+}
 // la distance d'un point au tracé
 export function distanceRoute(r, x, z) {
   let m = Infinity;
@@ -85,7 +94,7 @@ export function poserRoutes(T, places, marges, graine) {
     }
     // (dans le terrain seulement : un tracé qui en sort est coupé au bord)
     const dedans = pts.filter(([x, z]) => x >= 0 && z >= 0 && x <= T.W && z <= T.H);
-    if (dedans.length >= 2) T.routes.push(genererRoute(Pl.s, dedans, g));
+    if (dedans.length >= 2) T.routes.push({ ...genererRoute(Pl.s, dedans, g), k });      // (k : sa place dans le secteur)
   });
   // la chaussée, case par case ; ce qui pousse dessus s'en va
   for (const r of T.routes) {
@@ -99,6 +108,26 @@ export function poserRoutes(T, places, marges, graine) {
     }
     for (const L of [T.arbres, T.buissons]) if (L) for (let q = L.length - 1; q >= 0; q--) if (distanceRoute(r, L[q].i + 0.5, L[q].j + 0.5) < demi + P.degage) L.splice(q, 1);
   }
+  // les chemins creux : la chaussée et ses talus descendent (la base du terrain : ce n'est pas un trou d'obus) ; `T.creux` : les cases à l'abri
+  const C = P.creux;
+  T.creux = null;
+  T.routes.forEach((r, k) => {
+    if (!places[r.k]?.creux) return;
+    T.creux ??= new Uint8Array(T.W * T.H);
+    const demi = ROUTES[r.sorte].largeur / 2, m = demi + C.talus + 1;
+    let x0 = Infinity, x1 = -Infinity, z0 = Infinity, z1 = -Infinity;
+    for (const [x, z] of r.points) { x0 = Math.min(x0, x); x1 = Math.max(x1, x); z0 = Math.min(z0, z); z1 = Math.max(z1, z); }
+    for (let j = Math.max(0, Math.floor(z0 - m)); j < Math.min(T.H, Math.ceil(z1 + m)); j++) for (let i = Math.max(0, Math.floor(x0 - m)); i < Math.min(T.W, Math.ceil(x1 + m)); i++) {
+      const c = j * T.W + i;
+      if (T.profond[c]) continue;
+      const { d, s } = projeterRoute(r, i + 0.5, j + 0.5);
+      if (d >= demi + C.talus) continue;
+      const bout = Math.min(1, s / C.bouts, (r.longueur - s) / C.bouts), prof = Math.round(C.prof * bout * (d < demi ? 1 : 0.5));
+      if (prof <= 0) continue;
+      T.base[c] -= prof;
+      if (d < demi && prof >= C.abriDes) T.creux[c] = 1;
+    }
+  });
   // les platanes des routes pavées : en rangs, des deux côtés, pas dans l'eau ni sur une autre chaussée
   const A = P.platanes;
   T.routes.forEach((r, k) => {

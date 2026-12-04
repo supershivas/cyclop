@@ -16,14 +16,14 @@
      nuit elle se fait en lot.
    - Les versions (`versionLigne`, `versionMorceau`) disent au rendu ce qui a
      changé ; le terrain ne connaît pas le rendu. */
-import { hash2 } from './lib/rng.js?v=0.182.0';
-import { CALIBRES } from './data/calibres.js?v=0.182.0';
-import { creuxRond, levreJetee, eclatsAutour, bordDuCreux, FORME_JEU } from './cratere.js?v=0.182.0';
-import { appliquerFormes, formesEn } from './formes.js?v=0.182.0';
-import { poserObjets } from './objets.js?v=0.182.0';
-import { trouerRoutes } from './routes.js?v=0.182.0';
-import { SAISONS } from './data/meteo.js?v=0.182.0';
-import { poserEaux, poserMarecages, poserPonts, abimerPont, viderLesEaux } from './eaux.js?v=0.182.0';
+import { hash2 } from './lib/rng.js?v=0.182.1';
+import { CALIBRES } from './data/calibres.js?v=0.182.1';
+import { creuxRond, levreJetee, eclatsAutour, bordDuCreux, FORME_JEU } from './cratere.js?v=0.182.1';
+import { appliquerFormes, formesEn } from './formes.js?v=0.182.1';
+import { poserObjets } from './objets.js?v=0.182.1';
+import { trouerRoutes } from './routes.js?v=0.182.1';
+import { SAISONS } from './data/meteo.js?v=0.182.1';
+import { poserEaux, poserMarecages, poserPonts, abimerPont, viderLesEaux } from './eaux.js?v=0.182.1';
 
 export const ETAT = { SEC: 0, HUMIDE: 1, BOUE: 2, EAU: 3, GLACE: 4 };
 export const MORCEAU = 25;             // cases : le côté d'un morceau de maillage (mesuré, rendu logiciel : à 100, la moitié du champ restait dessinée au zoom 4 ; à 25, 6 500 triangles au lieu de 15 600 au zoom 8)
@@ -170,7 +170,13 @@ export function etat(T, c, R, gel = false) {
 }
 const VITESSE_ETAT = ['sec', 'humide', 'boue', 'eau', 'glace'];
 // la vitesse sur une case : l'eau profonde ne se traverse pas (presque à l'arrêt : un homme qui y tombe en ressort)
-export const vitesseCase = (T, c, R, gel = false) => T.profond[c] ? R.vitesse.profond : vitesseEtat(etat(T, c, R, gel), R);
+export const vitesseCase = (T, c, R, gel = false) => T.profond[c] ? R.vitesse.profond : T.route?.[c] && T.diff[c] === 0 ? vitesseRoute(T, c, R, gel) : vitesseEtat(etat(T, c, R, gel), R);
+// sur la chaussée d'une route (v0.182.1) : un trou d'obus la rend au terrain (`diff` n'est plus nul)
+function vitesseRoute(T, c, R, gel) {
+  const V = R.vitesse, e = etat(T, c, R, gel);
+  if (T.route[c] === 1) return e === ETAT.GLACE ? V.glace : (V.route?.pavee ?? 1);
+  return vitesseEtat(e, R) * (V.route?.chemin ?? 1);
+}
 export function vitesseEtat(e, R) { return R.vitesse[VITESSE_ETAT[e]]; }
 
 export function toucher(T, i, j) {

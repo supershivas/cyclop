@@ -54,11 +54,11 @@ const HAMEAU_LABOURS = [
   { s: 'ferme', x: 300, y: 150, usure: 14 },
 ];
 export const SECTEURS = {
-  // les routes (v0.182.0, js/routes.js) : une route pavée du nord au sud, d'un bord du terrain à l'autre, à travers les lignes ; un chemin de terre
-  // qui en part vers la ferme. Coordonnées du secteur (les marges sont au-delà de 0 et de la largeur, de la hauteur).
+  // les routes (v0.182.0, js/routes.js) : une route pavée du nord au sud, d'un bord du terrain à l'autre, à travers les lignes ; un chemin creux
+  // (v0.182.1 : en contrebas, un abri) qui en part vers la ferme. Coordonnées du secteur (les marges sont au-delà de 0 et de la largeur, de la hauteur).
   essai: { ...ESSAI, batis: HAMEAU_LABOURS, routes: [
     { s: 'pavee', points: [[150, -170], [138, 60], [132, 150], [146, 240], [160, 470]] },
-    { s: 'chemin', points: [[134, 152], [220, 151], [284, 153]] },
+    { s: 'chemin', creux: true, points: [[134, 152], [220, 151], [284, 153]] },      // un chemin creux à travers le no man's land : on s'y abrite
   ] },
   // Une crête tenue par l'ennemi : il faut monter. Du relief, peu d'arbres, des haies, peu d'eau.
   crete: {
@@ -141,7 +141,7 @@ export const SECTEURS = {
     ],
     routes: [      // la grand-route traverse le village du nord au sud ; un chemin le long des maisons, vers la ferme
       { s: 'pavee', points: [[400, -170], [397, 120], [400, 250], [404, 380], [410, 670]] },
-      { s: 'chemin', points: [[402, 214], [470, 216], [540, 230]] },
+      { s: 'chemin', creux: true, points: [[402, 214], [470, 216], [540, 230]] },
     ],
     tranchees: {
       ...ESSAI.tranchees,

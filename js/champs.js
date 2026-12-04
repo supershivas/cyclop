@@ -11,7 +11,7 @@
      de Dial : des files par coût entier), puis une direction par carré.
    - Les champs sont gardés en cache (au plus `foule.champsMax`), par carré visé
      et version des coûts. */
-import { hauteurQ, vitesseCase } from './terrain.js?v=0.182.0';
+import { hauteurQ, vitesseCase } from './terrain.js?v=0.182.1';
 
 export const BLOC = 4;   // m
 const DIRS = [[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [1, -1], [-1, 1], [-1, -1]];
@@ -28,7 +28,7 @@ export function calculerCouts(T, R, couts, gel = false) {
       for (let i = bx * BLOC; i < Math.min(T.W, (bx + 1) * BLOC); i++) {
         const c = j * T.W + i, h = hauteurQ(T, c);
         lent += 1 / vitesseCase(T, c, R, gel); n++; if (T.profond[c]) prof++; else if (T.pont[c]) pont++;
-        if (T.troncon && T.troncon[c] !== -1 && T.diff[c] <= -2) creux++;       // une tranchée ou un boyau encore creusés : un abri
+        if ((T.troncon && T.troncon[c] !== -1 && T.diff[c] <= -2) || (T.creux && T.creux[c])) creux++;       // une tranchée ou un boyau encore creusés, un chemin creux (v0.182.1) : un abri
         if (!T.profond[c]) { if (h < hmin) hmin = h; if (h > hmax) hmax = h; }       // (le fond d'une eau profonde ne fait pas un mur : une rive ou un tablier au bord de l'eau reste praticable)
       }
     }

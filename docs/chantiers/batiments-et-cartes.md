@@ -194,7 +194,7 @@ Classés du moins cher (données dans `data/secteur.js` et `generateur.js`) au p
    Argonne (forêt dense, ravins), Verdun (côtes, forts, bois rasés), Vosges (montagne, neige tôt, sapins, rochers).
    **Le sol de craie** est la différence la plus forte à l'œil : des trous blancs dans la boue (un ton de la palette :
    os `o`, ou un mélange os–brume).
-2. **Des routes et des chemins** (**en jeu v0.182.0**, sans règle pour les hommes : `docs/domaines/bataille.md`, « Les routes et les chemins ») : une route pavée bordée de platanes (les arbres alignés se lisent de loin), un chemin
+2. **Des routes et des chemins** (**en jeu v0.182.0, la règle en v0.182.1** : plus vite sur la route, le chemin creux qui abrite ; `docs/domaines/bataille.md`, « Les routes et les chemins ») : une route pavée bordée de platanes (les arbres alignés se lisent de loin), un chemin
    creux (un fossé naturel qui sert de tranchée), un carrefour ; ils orientent les villages (A6) et la marche (un peu
    plus rapide sur route). Les « routes » sont dans les « non fait » du générateur.
 3. **Les cultures** : champs de blé, de betteraves, prairies, vergers, vignes (Champagne), houblonnières (Flandres) ;
