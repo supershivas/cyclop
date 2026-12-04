@@ -83,3 +83,20 @@ export const FEU_BATI = {
   saut: 24, sautGagne: 0.004,
   arbres: { portee: 14, gagne: 0.03 },                          // un foyer allume un arbre à moins de 14 m (par seconde, × (1 − d / portee)²)
 };
+
+// ─── Les bâtiments dans la bataille (Jérôme, 4 déc. : « intègre des bâtiments sur quelques cartes, différents niveaux de destruction » ;
+// « le feu touche les hommes dedans ») ; la règle : js/bati-bataille.js. Les placements sont dans les secteurs (`batis` de data/secteur.js).
+export const BATIS_BATAILLE = {
+  jeu: 16,                    // m : un bâtiment glisse de ± jeu/2 autour de sa place, selon la graine de la bataille (deux parties ne se ressemblent pas)
+  degage: 5,                  // m autour des murs : ni arbre ni buisson (à 3 m, la couronne d'un arbre couvrait la façade)
+  decale: 12,                 // m : la place tombe sur une tranchée ou dans l'eau : le bâtiment glisse vers l'est, par pas de 12 m (6 essais), sinon il n'est pas posé
+  // les hommes sous ce qui tombe (`eboulement`) : la chance d'être touché, par sorte de pièce (le reste : `autre`) ; marge : m autour de la pièce
+  eboulement: { mur: 0.6, pignon: 0.6, cheminee: 0.6, fleche: 0.8, toit: 0.45, plancher: 0.45, ferme: 0.35, lucarne: 0.3, meuble: 0, autre: 0.3, marge: 0.4 },
+  // le feu touche les hommes dedans : à chaque pas du feu (0,5 s), chaque homme à moins de `portee` m d'une pièce qui brûle (à moins de `haut` m du sol)
+  // reçoit de la chaleur (1 au pied de la pièce, 0 à la portée) ; il est touché avec la chance `chance` × chaleur (au plus `max`), blessé ou tué
+  // (`gravite`) ; ceux qui sont dans l'emprise d'un bâtiment en flammes ont peur (`peur`)
+  incendie: { portee: 2.5, haut: 4, chance: 0.1, max: 0.45, gravite: 0.35, peur: 0.05 },
+  nuit: 1800,                 // s de feu que la nuit fait passer (les tas qui couvent s'éteignent au matin)
+  passe: 60,                  // s du feu qu'a allumé l'usure d'avant la bataille, avant qu'on l'éteigne (un peu de bois charbonné ; plus long, presque tout brûlait)
+  chaleur: 40,                // m : au-delà, un bâtiment en flammes ne chauffe pas son voisin (le saut lui-même : FEU_BATI.saut)
+};

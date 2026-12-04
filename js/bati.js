@@ -10,8 +10,8 @@
    Repères : chaque corps a le sien (x le long du faîtage, de 0 à L ; z en travers, de 0 à P ; y vers le haut depuis le sol) ; le bâtiment
    place ses corps (`ox`, `oz`, `rot` en quarts de tour : bx = ox + x cos + z sin, bz = oz − x sin + z cos, la rotation de three.js autour de y).
    Les coups (`abimer`) se donnent dans le repère du bâtiment ; le dessin (rendu/bati.js) le pose dans le monde. */
-import { hash2 } from './lib/rng.js?v=0.178.2';
-import { MATERIAUX, DEGATS_BATI, SEUILS_BATI, MEUBLES, SORTES_BATI, USURE_GRAVATS, FEU_BATI } from './data/bati.js?v=0.178.2';
+import { hash2 } from './lib/rng.js?v=0.179.0';
+import { MATERIAUX, DEGATS_BATI, SEUILS_BATI, MEUBLES, SORTES_BATI, USURE_GRAVATS, FEU_BATI } from './data/bati.js?v=0.179.0';
 
 // ─── Les tirages : une suite de nombres de la graine (hash2), jamais le hasard du navigateur ───
 function tireur(graine, sel) {
@@ -389,8 +389,8 @@ export function abimer(b, x, y, z, cal, n) {
 }
 
 // ─── Où est la matière : un point (repère du bâtiment) est-il dans une pièce debout ? (le clic du labo, la hauteur d'éclatement) ───
-export function contient(b, x, y, z) {
-  for (const p of b.pieces) {
+export function contient(b, x, y, z, liste = b.pieces) {
+  for (const p of liste) {
     if (p.tombe) continue;
     if (Math.abs(p.bx - x) > p.r * 3 + 1.5 || Math.abs(p.bz - z) > p.r * 3 + 1.5) continue;
     const C = b.corps[p.c], [lx, lz] = versCorps(C, x, z);
@@ -405,7 +405,13 @@ export function contient(b, x, y, z) {
   }
   return null;
 }
-export function sommet(b, x, z) { for (let y = 45; y > 0; y -= 0.25) if (contient(b, x, y, z)) return y; return 0; }
+export function sommet(b, x, z) {
+  // (les seules pièces assez proches, et depuis le plus haut d'entre elles : la même réponse que de 45 m vers le bas, cent fois moins de travail)
+  const l = b.pieces.filter(p => !p.tombe && Math.abs(p.bx - x) <= p.r * 3 + 1.5 && Math.abs(p.bz - z) <= p.r * 3 + 1.5);
+  let haut = 0; for (const p of l) haut = Math.max(haut, p.by + p.r * 3 + 1);
+  for (let y = Math.min(45, Math.ceil(haut * 4) / 4); y > 0; y -= 0.25) if (contient(b, x, y, z, l)) return y;
+  return 0;
+}
 
 // L'usure d'avant la bataille : des coups de décor tirés de la graine (les mêmes règles : pas de modèle « ruine » à part)
 export function user(b, graine, nombre = 6) {

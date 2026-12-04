@@ -1,8 +1,9 @@
 {
-  "version": "0.178.2",
+  "version": "0.179.0",
   "date": "2026-12-04",
   "changes": [
-    "Labo : le feu passe d'un bâtiment à l'autre, aux arbres des vergers, et des arbres aux bâtiments",
-    "Labo : les bâtiments ne figent plus Firefox (douze fois moins d'appels de dessin pendant un barrage)"
+    "Des maisons, des fermes et des églises sur trois cartes (Les labours, La crête, La grande plaine), du presque intact au rasé",
+    "Les obus les abattent : ce qui tombe écrase les hommes dessous ; le bois prend feu, et le feu touche les hommes dedans",
+    "Le feu passe d'un bâtiment à l'autre et gagne les arbres proches ; il s'éteint dans la nuit"
   ]
 }

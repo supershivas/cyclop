@@ -10,6 +10,8 @@ export const PARTS_ZONES = {
   'mêlée': { jambes: 0.05, bras: 0.05, tronc: 0.8, tete: 0.1 },
   crosse: { jambes: 0, bras: 0.1, tronc: 0.2, tete: 0.7 },
   'corvée': { jambes: 0.25, bras: 0.15, tronc: 0.4, tete: 0.2 },
+  eboulement: { jambes: 0.3, bras: 0.15, tronc: 0.3, tete: 0.25 },      // un mur, un toit qui s'effondre (les bâtiments, 4 déc.)
+  incendie: { jambes: 0.2, bras: 0.3, tronc: 0.35, tete: 0.15 },        // une maison en feu
 };
 export const ZONES_EN_MOTS = { tete: 'à la tête', tronc: 'à la poitrine', bras: 'au bras', jambes: 'à la jambe' };      // (la fiche n'en barre qu'une : un bras, une jambe)
 // L'arme, en mots : `camp` est celui de qui a tiré (0 : nous, 1 : en face), `cal` le calibre d'un obus
@@ -17,5 +19,5 @@ export const ARMES_DE_CAMP = { tir: ['une balle de Lebel', 'une balle de Mauser'
 export function armeEnMots(cause, camp, cal) {
   if (ARMES_DE_CAMP[cause]) return ARMES_DE_CAMP[cause][camp] ?? ARMES_DE_CAMP[cause][0];
   if (cause === 'obus') return cal ? `un éclat de ${cal}` : 'un éclat d\'obus';
-  return { 'mêlée': 'un coup de baïonnette', crosse: 'un coup de crosse', char: 'les mitrailleuses d\'un char', avion: 'la mitrailleuse d\'un avion', noyade: 'noyé', feu: 'les flammes d\'un lance-flammes', gaz: 'le gaz', 'corvée': 'en corvée, la nuit', blessure: 'de ses blessures' }[cause] ?? cause;
+  return { 'mêlée': 'un coup de baïonnette', crosse: 'un coup de crosse', char: 'les mitrailleuses d\'un char', avion: 'la mitrailleuse d\'un avion', noyade: 'noyé', feu: 'les flammes d\'un lance-flammes', gaz: 'le gaz', 'corvée': 'en corvée, la nuit', eboulement: 'sous un mur effondré', incendie: 'dans une maison en feu', blessure: 'de ses blessures' }[cause] ?? cause;
 }

@@ -45,8 +45,16 @@ export const VIERGE = {
   relief: { bosses: 0, ondulation: 0.4, nappe: 0 }, pluieAuMoins: 0, arbres: 0, bois: 0, haies: 0, buissons: 0,
 };
 
+// Les bâtiments du champ (Jérôme, 4 déc. 2026 : « intègre des bâtiments sur quelques cartes, différents niveaux de destruction ») : la sorte, le centre (m, repère
+// du secteur ; il glisse de ± 8 m selon la graine, et vers l'est s'il tombe sur une tranchée ou dans l'eau), `usure` : les coups reçus avant la bataille (0 : intact ;
+// une maison est en ruine vers 10, rasée vers 25 ; une ferme ou une église encaisse deux à trois fois plus), `feu` : il brûle encore au premier matin.
+// La règle : js/bati-bataille.js. Seulement sur quelques cartes : les autres n'en ont pas (`batis` absent).
+const HAMEAU_LABOURS = [
+  { s: 'maison', x: 115, y: 142, usure: 12 }, { s: 'maison', x: 148, y: 163, usure: 3 }, { s: 'maison', x: 178, y: 136, usure: 28 },
+  { s: 'ferme', x: 300, y: 150, usure: 14 },
+];
 export const SECTEURS = {
-  essai: ESSAI,
+  essai: { ...ESSAI, batis: HAMEAU_LABOURS },
   // Une crête tenue par l'ennemi : il faut monter. Du relief, peu d'arbres, des haies, peu d'eau.
   crete: {
     ...ESSAI,
@@ -55,6 +63,8 @@ export const SECTEURS = {
     profil: [0.50, 0.78, 0.98, 0.84, 0.52, 0.34, 0.30, 0.26, 0.30, 0.24, 0.26, 0.22],
     relief: { bosses: 1.6, ondulation: 1.2, crete: { y: 62, hauteur: 16, largeur: 64 }, nappe: 0.8 },
     pluieAuMoins: 1, arbres: 60, bois: 2, haies: 9, buissons: 230,
+    // une église au pied de la crête, un presbytère en ruine, une maison restée debout
+    batis: [{ s: 'eglise', x: 205, y: 128, usure: 10 }, { s: 'maison', x: 245, y: 150, usure: 16 }, { s: 'maison', x: 75, y: 150, usure: 0 }],
   },
   // Un fond de vallée : plat, la nappe affleure, la pluie noie vite les trous.
   marais: {
@@ -114,6 +124,12 @@ export const SECTEURS = {
     relief: { bosses: 0.7, ondulation: 0.7, nappe: 0 },
     largeur: 800, hauteur: 500, regiments: 16, soldats: 1500, reserves: 6,      // (soldats : par camp, 94 par régiment comme ailleurs)
     jours: { min: 10, max: 15 }, pluieAuMoins: 2, arbres: 400, bois: 8, haies: 14, buissons: 420,
+    // un village au milieu du no man's land, du presque intact au rasé ; une maison brûle encore au premier matin
+    batis: [
+      { s: 'maison', x: 330, y: 232, usure: 2 }, { s: 'maison', x: 352, y: 268, usure: 9, feu: true }, { s: 'maison', x: 382, y: 236, usure: 18 },
+      { s: 'eglise', x: 420, y: 262, usure: 20 }, { s: 'maison', x: 462, y: 232, usure: 30 }, { s: 'ferme', x: 520, y: 252, usure: 30 },
+      { s: 'maison', x: 250, y: 255, usure: 6 },
+    ],
     tranchees: {
       ...ESSAI.tranchees,
       lignes: { nous: [350, 371, 393, 416], eux: [150, 129, 107, 84] },

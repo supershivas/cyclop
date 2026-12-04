@@ -121,7 +121,7 @@ test('une route pavée prend un trou où tombe l\'obus, pas loin d\'elle ; les p
   for (const o of boitesRoute(r, () => 0)) assert.ok(fini(o));
 });
 test('pureté : ni DOM, ni horloge, ni Math.random', () => {
-  for (const f of ['bati.js', 'routes.js', 'data/bati.js', 'data/routes.js', 'rendu/bati.js', 'rendu/routes.js'].map(f => '../js/' + f)) {
+  for (const f of ['bati.js', 'bati-bataille.js', 'routes.js', 'data/bati.js', 'data/routes.js', 'rendu/bati.js', 'rendu/routes.js'].map(f => '../js/' + f)) {
     const src = readFileSync(new URL(f, import.meta.url), 'utf8');
     for (const mot of ['Math.random', 'Date.now', 'performance.now', 'document.', 'window.', 'localStorage']) assert.ok(!src.includes(mot), `${f} : ${mot}`);
   }
