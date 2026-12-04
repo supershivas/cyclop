@@ -4,10 +4,10 @@
 // s'expliquent au survol (la bulle et la place de son image : le glossaire du document).
 // Trois façons de dessiner le paquet, trois ouvertures, trois façons de dessiner la carte. Couleurs : la palette du jeu, plus celles des raretés
 // (l'exception des objets parachutés, RARETES_COULEURS) et la brillance du mythique. `prefers-reduced-motion` : tout est posé d'un coup.
-import { PALETTE as P, RARETES_COULEURS as RC, RARETES_BRILLANCE } from './palette.js?v=0.176.11';
-import { RARETES } from './data/largages.js?v=0.176.11';
-import { IMAGES_CARTES } from './data/cartes-images.js?v=0.176.11';
-import { CARTES as CARTES_JEU, FAMILLES_CARTES, GLOSSAIRE_CARTES, ORDRE_RARETES_CARTES, RARETES_CARTES } from './data/cartes.js?v=0.176.11';
+import { PALETTE as P, RARETES_COULEURS as RC, RARETES_BRILLANCE } from './palette.js?v=0.176.12';
+import { RARETES } from './data/largages.js?v=0.176.12';
+import { IMAGES_CARTES } from './data/cartes-images.js?v=0.176.12';
+import { CARTES as CARTES_JEU, FAMILLES_CARTES, GLOSSAIRE_CARTES, ORDRE_RARETES_CARTES, RARETES_CARTES } from './data/cartes.js?v=0.176.12';
 
 const reduit = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 const el = (tag, cls = '', ...kids) => { const e = document.createElement(tag); if (cls) e.className = cls; e.append(...kids.flat().filter(k => k != null)); return e; };
@@ -170,6 +170,7 @@ const CSS_BOOSTER = `
 .bo-fente{left:2px;right:2px;top:${H_HAUT - 7}px;height:14px;border-radius:7px;filter:blur(3px)}
 .bo-lumiere{left:-${Math.round(W_BO * 0.8)}px;width:${Math.round(W_BO * 1.6)}px;height:300px;filter:blur(8px)}
 .bo-rai{clip-path:polygon(46% 100%,54% 100%,100% 0,0 0)}
+.bo-bouche{position:absolute;left:-8px;right:-8px;top:${H_HAUT - 26}px;height:44px;border-radius:50%;filter:blur(5px);pointer-events:none;opacity:0;mix-blend-mode:screen}
 .bo-etinc{position:absolute;width:3px;height:3px;rotate:45deg;pointer-events:none}
 .bo-flash{position:absolute;inset:0;pointer-events:none;z-index:80}
 @media (prefers-reduced-motion: reduce){.cs-foil,.bo-metal::after,.bo-encre{animation:none}}
@@ -687,7 +688,10 @@ export function deroulerOuverture(table, p, { u, graine, vivant = () => true, su
     const fente = el('div', 'bo-fente'), halo = el('div', 'bo-halo'), lumiere = el('div', 'bo-lumiere');
     fente.style.background = `linear-gradient(90deg,transparent,${coul} 15%,${P.o} 50%,${coul} 85%,transparent)`; fente.style.transform = 'translateZ(1px)';
     lumiere.style.background = `radial-gradient(ellipse 50% 100% at 50% 100%,${P.o} 0%,${coul} 30%,transparent 72%)`;
-    corps.append(fente);
+    // la source : une lueur sur la bouche du sachet, devant sa face (Jérôme, 4 déc. : « elle doit sortir de l'ouverture ») ; les rais partent d'elle, derrière les cartes
+    const bouche = el('div', 'bo-bouche');
+    bouche.style.background = `radial-gradient(ellipse 50% 50% at 50% 55%,${P.o} 0%,${coul} 38%,transparent 72%)`; bouche.style.transform = 'translateZ(1.5px)';
+    corps.append(fente, bouche);
     // la couche de lumière, posée sur la table à l'ouverture du sachet (le sachet passe devant : la lumière sort par le haut)
     { const rb = b.getBoundingClientRect(), rt = table.getBoundingClientRect(); halo.style.left = `${(rb.left - rt.left + rb.width / 2).toFixed(1)}px`; halo.style.top = `${(rb.top - rt.top + H_HAUT).toFixed(1)}px`; }
     b.style.zIndex = 60;
@@ -720,6 +724,8 @@ export function deroulerOuverture(table, p, { u, graine, vivant = () => true, su
     // le sachet ouvert : la lumière sort (plus haute et plus vive selon la rareté), la fente s'efface
     anim(fente, [{ opacity: force }, { opacity: 0 }], { duration: 400 });
     anim(lumiere, [{ opacity: 0, transform: `scaleY(.2)` }, { opacity: force, transform: `scaleY(${(0.5 + niv * 0.12).toFixed(2)})` }], { duration: 500, easing: 'ease-out' });
+    anim(bouche, [{ opacity: 0, transform: 'translateZ(1.5px) scaleX(.4)' }, { opacity: Math.min(1, force + 0.15), transform: 'translateZ(1.5px) scaleX(1)' }], { duration: 400, easing: 'ease-out' });
+    if (!reduit()) setTimeout(() => { if (bouche.isConnected) bouche.animate([{ opacity: Math.min(1, force + 0.15) }, { opacity: force * 0.7 }], { duration: 700 + u() * 500, iterations: Infinity, direction: 'alternate', easing: 'ease-in-out', fill: 'both' }); }, 420);
     for (const r of rais) {      // chaque rai s'allume à son heure, puis vacille et dérive un peu (aléatoire : sa durée, son amplitude)
       if (reduit()) { r.style.opacity = r._op; continue; }
       const d = u() * 450, v = 900 + u() * 1600, da = (u() - 0.5) * 6;

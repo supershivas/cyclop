@@ -1,5 +1,8 @@
 # Journal des versions
 
+## 0.176.12 — 2026-12-04
+- À l'ouverture d'un paquet, la lumière jaillit de la bouche du sachet : une lueur sur l'ouverture, d'où partent les rais
+
 ## 0.176.11 — 2026-12-04
 - À l'ouverture d'un paquet, des rais de lumière au hasard sortent du sachet sous les cartes, restent pendant qu'elles se posent et s'effacent doucement après la dernière
 

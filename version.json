@@ -1,7 +1,7 @@
 {
-  "version": "0.176.11",
+  "version": "0.176.12",
   "date": "2026-12-04",
   "changes": [
-    "À l'ouverture d'un paquet, des rais de lumière au hasard sortent du sachet sous les cartes, restent pendant qu'elles se posent et s'effacent doucement après la dernière"
+    "À l'ouverture d'un paquet, la lumière jaillit de la bouche du sachet : une lueur sur l'ouverture, d'où partent les rais"
   ]
 }
