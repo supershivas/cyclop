@@ -19,6 +19,16 @@ export const GENERATEUR = {
   chaine: { r: [30, 55], h: [8, 15], longueur: [120, 260] },
   collines: { n: [2, 5], r: [30, 70], h: [2, 6] },
   plateau: { r: [30, 60], h: [1, 4] },
+  // les bâtiments (Jérôme, 4 déc. : « sur les cartes tirées ») : un hameau, une ferme isolée ou une église et ses maisons, sur une partie des cartes,
+  // dans le no man's land (rangées `y`), loin de l'eau (`eau` m de la rive) ; l'usure de chacun tirée dans `usure` (0 : presque intact, 30 : rasé),
+  // un sur `feu` qui brûle au premier matin. Un générateur à part (`fork('batis')`) : les autres tirages de la carte ne bougent pas.
+  batis: {
+    chance: 0.6,
+    gabarits: { hameau: 0.45, ferme: 0.35, eglise: 0.2 },
+    hameau: { n: [3, 5], rayon: 38 }, eglise: { maisons: [1, 3], rayon: 34 },
+    x: [60, 340], y: [118, 182], eau: 16, ecart: 22, essais: 10,
+    usure: [0, 30], feu: 0.12,
+  },
   arriere: 20,           // m : l'eau reste à 20 m au moins de la bande des tranchées (les blessés qui marchent et la relève s'arrêtent à 12 m derrière)
   essais: 24,            // tirages d'une carte avant de renoncer aux eaux et de rendre une plaine
   // les noms : un nom commun selon ce qui domine, un lieu

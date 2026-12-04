@@ -2,10 +2,10 @@
 // `boitesPiece` (pur, sans THREE) décompose une pièce en boîtes selon son état et le STYLE des dégâts : `bloc` null (A : un pan d'un mètre, le trou
 // en cadre), 0.5 (B : blocs de 50 cm) ou 0.25 (C : blocs de 25 cm) ; les blocs voisins de même couleur d'un rang sont fusionnés. `monterBati` (THREE)
 // pose les boîtes en instances (une par couleur), fait basculer les pièces qui tombent, puis dessine leurs gravats au sol.
-import { COULEURS_BATI as K } from '../palette.js?v=0.179.0';
-import { MATERIAUX } from '../data/bati.js?v=0.179.0';
-import { etatPiece } from '../bati.js?v=0.179.0';
-import { hash2 } from '../lib/rng.js?v=0.179.0';
+import { COULEURS_BATI as K } from '../palette.js?v=0.180.0';
+import { MATERIAUX } from '../data/bati.js?v=0.180.0';
+import { etatPiece } from '../bati.js?v=0.180.0';
+import { hash2 } from '../lib/rng.js?v=0.180.0';
 
 const coul = c => (c && c[0] === '#') ? c : (K[c] ?? K[{ plancher: 'boisClair', cheminee: 'brique' }[c]] ?? '#ff00ff');
 // le feu (js/bati.js, `bruler`) : le bois charbonne vers CHARBON, la pierre noircit vers SUIE, par quarts (peu de matières) ; les braises luisent
@@ -274,12 +274,12 @@ export function boitesGravat(g, sol) {
 }
 
 /* Le bâtiment dans la scène. `sol(bx, bz)` : la hauteur du sol (m) dans le repère du bâtiment, relative à sa base. Rend
-   { racine, maj(), tomber(res, t), animer(t), regler(style), instances, enChute }.
+   { racine, maj(), tomber(res, t), animer(t), regler(style), instances, enChute }. `opts.poussiere(x, y, z, vol)` : la poussière d'une chute.
    Peu d'appels de dessin (Jérôme, 4 déc. : « le labo freeze sur Firefox ») : avant, un maillage par couleur (jusqu'à 110 avec la suie et le
    charbon), recréé à chaque changement, et chaque boîte d'une pièce qui tombe dessinée à part (un 155 : jusqu'à 800 appels, 1 700 en blocs de
    25 cm ; un barrage : des milliers), ce que Firefox paie bien plus cher que Chromium. Maintenant trois lots par bâtiment, une couleur par
    instance (`instanceColor`) : ce qui est debout et à terre, ce qui luit (les braises), ce qui tombe ; leurs tampons ne grandissent que s'il le faut. */
-export function monterBati(THREE, b, style0, sol) {
+export function monterBati(THREE, b, style0, sol, opts = {}) {
   let style = { ...style0 };
   const racine = new THREE.Group();
   const geo = new THREE.BoxGeometry(1, 1, 1), couleurs = new Map();
@@ -339,31 +339,107 @@ export function monterBati(THREE, b, style0, sol) {
     instances = T.c.length + L.c.length;
     sale = false;
   }
-  // une pièce qui tombe : ses boîtes (de son dernier état) basculent autour du pied, du côté où elle part ; un plancher, un meuble descendent
+  /* Une pièce qui tombe (Jérôme, 4 déc. : « les parties détruites basculent puis disparaissent ») : elle bascule d'abord d'un bloc autour de
+     son pied (un plancher, un meuble descendent), puis se brise en ses blocs, qui se détachent l'un après l'autre, volent, tournent et se posent
+     chacun sur un morceau du tas qu'elle laisse (`boitesGravat` de son gravat) : la fin de la chute EST le tas, sans saut. Les blocs de trop
+     s'y tassent (rapetissent jusqu'à rien), les morceaux du tas que personne n'atteint (le tas bas, les plus gros) montent du sol. Une
+     bouffée de poussière au premier impact, une autre à mi-chute (`opts.poussiere(x, y, z, vol)`, dans le repère du bâtiment). Le dessin
+     seulement : les nombres viennent du hachage du numéro de la pièce. */
+  const Q = () => ({ p: new THREE.Vector3(), q: new THREE.Quaternion(), s: new THREE.Vector3() });
+  const decomposer = (m, d = Q()) => { m.decompose(d.p, d.q, d.s); return d; };
   function tomber(res, t) {
     if (res.gravats) sale = true;
-    for (const { k, dir } of res.tombees) {
+    for (const { k, dir: dir0 } of res.tombees) {
       const p = b.pieces[k], avant = { ...p, tombe: false, pv: Math.max(1, p.pv0 * 0.3) };
       if (cache(avant)) continue;
-      const boites = boitesPiece(b, avant, style).map(o => ({ m: matriceBoite(o, corpsM[p.c]).clone(), c: couleur(o.c) }));
       const tombe = p.type === 'mur' || p.type === 'pignon' || p.type === 'cheminee' || p.type === 'fleche' || p.type === 'toit' || p.type === 'lucarne';
+      const dir = Math.hypot(dir0[0], dir0[1]) > 0.1 ? dir0 : [hash2(k, 2, 5) - 0.5, hash2(k, 3, 5) - 0.5];
       const px = p.bx - dir[0] * 0.2, pz = p.bz - dir[1] * 0.2, py = p.by - p.h / 2;
-      enChute.set(k, { t0: t, duree: tombe ? 1.1 + 0.2 * hash2(k, 1, 5) : 0.6, boites, px, py, pz, dir: Math.hypot(dir[0], dir[1]) > 0.1 ? dir : [hash2(k, 2, 5) - 0.5, hash2(k, 3, 5) - 0.5], tombe, haut: py - sol(p.bx, p.bz) });
+      const c = { t0: t, t1: tombe ? 1.1 + 0.2 * hash2(k, 1, 5) : 0.6, px, py, pz, dir, tombe, haut: py - sol(p.bx, p.bz), blocs: [], cibles: [], fin: 0, bouffees: [] };
+      const g = b.gravats.findLast(g => g.n === k);
+      // les cibles : les morceaux du tas, tels que `maj` les dessinera ; les gros (le tas bas) montent du sol, les autres attendent un bloc
+      const cibles = g ? boitesGravat(g, sol).map(o => ({ ...decomposer(matriceBoite(o, null)), c: couleur(o.c), gros: o.w * o.h * o.d > 0.25, pris: false })) : [];
+      const sources = boitesPiece(b, avant, style).map(o => ({ m: matriceBoite(o, corpsM[p.c]).clone(), c: couleur(o.c) }));
+      const libres = cibles.filter(x => !x.gros), nS = sources.length;
+      // chaque morceau libre du tas reçoit un bloc (pris à intervalles réguliers parmi les blocs) ; les autres blocs s'y tassent
+      const chef = new Map();
+      libres.forEach((x, i) => { const j = Math.min(nS - 1, Math.floor((i + 0.5) * nS / libres.length)); if (nS && !chef.has(j)) { chef.set(j, x); x.pris = true; } });
+      sources.forEach((src, j) => {
+        const h1 = hash2(k, j, 70), h2 = hash2(k, j, 71), h3 = hash2(k, j, 72);
+        const td = c.t1 * (tombe ? 0.35 + 0.45 * h1 : 0.25 + 0.4 * h1);       // l'instant où il se détache
+        const cible = chef.get(j);
+        let fin;
+        if (cible) fin = cible;
+        else {                                                         // il se pose près d'un morceau du tas (ou là où il tombe), puis s'y tasse
+          const autour = cibles.length ? cibles[Math.floor(h2 * cibles.length)] : null;
+          const d0 = decomposer(src.m), x = (autour ? autour.p.x : px + dir[0] * p.h * 0.6) + (h3 - 0.5) * 1.2, z = (autour ? autour.p.z : pz + dir[1] * p.h * 0.6) + (hash2(k, j, 73) - 0.5) * 1.2;
+          fin = { p: new THREE.Vector3(x, sol(x, z) + Math.min(d0.s.y, 0.5) * 0.3, z), q: new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), h2 * 6.28), s: d0.s.clone().multiplyScalar(0.8) };
+        }
+        c.blocs.push({ m: src.m, c: src.c, td, fin, chef: !!cible, h1, h2, h3, dep: null, v0: null, tl: 0 });
+      });
+      for (const x of cibles) if (!x.pris) c.cibles.push(x);
+      // les instants : le détachement donne la position et la vitesse de départ (au premier appel d'`animer` qui passe td)
+      c.bouffees = g ? [{ x: g.x, z: g.z, vol: g.vol ?? 1, fait: false }, { x: g.x + (hash2(k, 4, 5) - 0.5), z: g.z + (hash2(k, 5, 5) - 0.5), vol: (g.vol ?? 1) * 0.6, fait: false }] : [];
+      enChute.set(k, c);
     }
     sale = true;
   }
   const axe = new THREE.Vector3(), rot = new THREE.Matrix4(), aller = new THREE.Matrix4(), piv = new THREE.Matrix4(), liste = [], reserve = [];
+  const tmpM = new THREE.Matrix4(), qa = new THREE.Quaternion(), qb = new THREE.Quaternion(), va = new THREE.Vector3(), vb = new THREE.Vector3(), ax = new THREE.Vector3();
+  // le pivot du bloc entier à l'instant τ (s depuis le début) : la bascule d'avant
+  function pivot(c, tau) {
+    const u = Math.min(1.4, tau / c.t1), [dx, dz] = c.dir, l = Math.hypot(dx, dz) || 1;
+    axe.set(dz / l, 0, -dx / l);
+    const bas = c.tombe ? 0 : Math.min(c.haut, 4.9 * tau * tau * 3);
+    rot.makeRotationAxis(axe, (c.tombe ? Math.PI / 2 : 0.5) * u * u); aller.makeTranslation(-c.px, -c.py, -c.pz);
+    return piv.makeTranslation(c.px, c.py - bas, c.pz).multiply(rot).multiply(aller);
+  }
+  const hermite = (a, va0, b2, vb1, s, D, out) => {
+    const s2 = s * s, s3 = s2 * s, h00 = 2 * s3 - 3 * s2 + 1, h10 = s3 - 2 * s2 + s, h01 = -2 * s3 + 3 * s2, h11 = s3 - s2;
+    return out.set(h00 * a.x + h10 * D * va0.x + h01 * b2.x + h11 * D * vb1.x, h00 * a.y + h10 * D * va0.y + h01 * b2.y + h11 * D * vb1.y, h00 * a.z + h10 * D * va0.z + h01 * b2.z + h11 * D * vb1.z);
+  };
+  const TASSE = 0.45;                                                  // s : le temps qu'un bloc de trop met à se tasser dans le tas
   function animer(t) {
     liste.length = 0;
+    const pose = (m, col) => { const n = liste.length / 2; reserve[n] ??= new THREE.Matrix4(); liste.push(reserve[n].copy(m), col); };
     for (const [k, c] of enChute) {
-      const u = Math.min(1, (t - c.t0) / c.duree);
-      if (u >= 1) { enChute.delete(k); sale = true; continue; }
-      const [dx, dz] = c.dir, l = Math.hypot(dx, dz) || 1;
-      axe.set(dz / l, 0, -dx / l);
-      const bas = c.tombe ? 0 : Math.min(c.haut, 4.9 * (u * c.duree) ** 2 * 3);
-      rot.makeRotationAxis(axe, (c.tombe ? Math.PI / 2 : 0.5) * u * u); aller.makeTranslation(-c.px, -c.py, -c.pz);
-      piv.makeTranslation(c.px, c.py - bas, c.pz).multiply(rot).multiply(aller);
-      for (const o of c.boites) { const n = liste.length / 2; reserve[n] ??= new THREE.Matrix4(); liste.push(reserve[n].multiplyMatrices(piv, o.m), o.c); }
+      const tau = t - c.t0;
+      if (c.fin && tau >= c.fin) { enChute.delete(k); sale = true; continue; }
+      let premier = Infinity, dernier = 0, finTout = 0;
+      for (const o of c.blocs) {
+        if (tau < o.td) { pose(tmpM.multiplyMatrices(pivot(c, tau), o.m), o.c); continue; }
+        if (!o.dep) {                                                   // il se détache : sa pose et sa vitesse (la bascule, par différence)
+          o.dep = decomposer(tmpM.multiplyMatrices(pivot(c, o.td), o.m));
+          const p2 = decomposer(tmpM.multiplyMatrices(pivot(c, o.td + 0.02), o.m)).p;
+          o.v0 = p2.sub(o.dep.p).multiplyScalar(50);
+          const chute = Math.max(0, o.dep.p.y - o.fin.p.y);
+          o.dur = Math.min(1.3, Math.max(0.35, Math.sqrt(2 * chute / 9.8) + 0.12 + 0.15 * o.h2));
+          o.tl = o.td + o.dur;
+          o.v1 = new THREE.Vector3((o.h3 - 0.5) * 0.8, -Math.min(9, 2 + chute * 2), (o.h1 - 0.5) * 0.8);
+          o.spin = (1 + 3 * o.h3) * (o.h2 < 0.5 ? -1 : 1);
+          o.axe = new THREE.Vector3(o.h1 - 0.5, o.h2 - 0.3, o.h3 - 0.5).normalize();
+        }
+        premier = Math.min(premier, o.tl); dernier = Math.max(dernier, o.tl); finTout = Math.max(finTout, o.tl + (o.chef ? 0 : TASSE));
+        const s = Math.min(1, (tau - o.td) / o.dur);
+        hermite(o.dep.p, o.v0, o.fin.p, o.v1, s, o.dur, va);
+        qa.slerpQuaternions(o.dep.q, o.fin.q, s).multiply(qb.setFromAxisAngle(o.axe, o.spin * Math.sin(Math.PI * s)));
+        vb.lerpVectors(o.dep.s, o.fin.s, s);
+        if (!o.chef && tau > o.tl) { const f = Math.max(0, 1 - (tau - o.tl) / TASSE); vb.multiplyScalar(f); va.y -= (1 - f) * 0.15; }
+        if (vb.x * vb.y * vb.z > 1e-6) pose(tmpM.compose(va, qa, vb), o.c);
+      }
+      // les gros morceaux du tas montent du sol, du premier impact à la fin
+      if (!c.fin && c.blocs.every(o => o.dep)) c.fin = Math.max(finTout, premier + 0.5, c.blocs.length ? 0 : c.t1);
+      if (!c.blocs.length && !c.fin) c.fin = c.t1;
+      const a0 = Number.isFinite(premier) ? premier : c.t1 * 0.6, a1 = c.fin || Math.max(a0 + 0.5, dernier + TASSE);
+      const f = Math.min(1, Math.max(0, (tau - a0) / Math.max(0.05, a1 - a0)));
+      if (f > 0) for (const x of c.cibles) {
+        const e = 1 - (1 - f) ** 2;
+        vb.set(x.s.x * (0.6 + 0.4 * e), x.s.y * e, x.s.z * (0.6 + 0.4 * e)); va.copy(x.p); va.y -= x.s.y * (1 - e) / 2;
+        if (vb.y > 1e-3) pose(tmpM.compose(va, x.q, vb), x.c);
+      }
+      // la poussière : au premier impact, puis au plus fort de la chute
+      const quand = [a0, (a0 + (Number.isFinite(dernier) && dernier > a0 ? dernier : a0 + 0.3)) / 2];
+      c.bouffees.forEach((bf, i) => { if (!bf.fait && tau >= quand[i]) { bf.fait = true; opts.poussiere?.(bf.x, sol(bf.x, bf.z) + 0.2, bf.z, bf.vol); } });
     }
     chute.remplir(liste.length / 2, i => { m4.copy(liste[2 * i]); return liste[2 * i + 1]; });
     if (sale) maj();

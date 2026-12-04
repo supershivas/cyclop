@@ -1,5 +1,9 @@
 # Journal des versions
 
+## 0.180.0 — 2026-12-04
+- Un mur abattu se brise en ses blocs, qui tombent, roulent et forment le tas ; un nuage de poussière s'élève à l'impact
+- Les cartes tirées au hasard (et la campagne de l'édition itch) ont souvent un hameau, une ferme ou une église dans le no man's land
+
 ## 0.179.0 — 2026-12-04
 - Des maisons, des fermes et des églises sur trois cartes (Les labours, La crête, La grande plaine), du presque intact au rasé
 - Les obus les abattent : ce qui tombe écrase les hommes dessous ; le bois prend feu, et le feu touche les hommes dedans

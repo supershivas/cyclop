@@ -7,16 +7,16 @@
 // Le feu (Jérôme : « il y a des incendies à ajouter ») : un obus allume parfois le bois, le chaume, le foin ; le feu gagne, ronge, fait tomber ;
 // les flammes sont celles du feu des arbres du jeu (`rendu.feu`), une par case de 2,5 m qui brûle.
 // La caméra : glisser pour tourner, Maj ou le bouton droit pour déplacer, la molette pour zoomer. Rien n'est dans le jeu, rien n'est sauvegardé.
-import { loadThree } from './three-lib.js?v=0.179.0';
-import { ZOOMS, ZOOMS_JEU } from './rendu3d.js?v=0.179.0';
-import { bouton, scene, maquette, texteSvg } from './labo-arcade.js?v=0.179.0';
-import { genererBati, abimer, user, contient, debout, sommet, bruler, allumer, foyers, enFeu, combustible, chauffer } from './bati.js?v=0.179.0';
-import { monterBati } from './rendu/bati.js?v=0.179.0';
-import { genererRoute, abimerRoute, trace, distanceRoute } from './routes.js?v=0.179.0';
-import { ROUTES } from './data/routes.js?v=0.179.0';
-import { FEU_BATI } from './data/bati.js?v=0.179.0';
-import { monterRoute } from './rendu/routes.js?v=0.179.0';
-import { hash2 } from './lib/rng.js?v=0.179.0';
+import { loadThree } from './three-lib.js?v=0.180.0';
+import { ZOOMS, ZOOMS_JEU } from './rendu3d.js?v=0.180.0';
+import { bouton, scene, maquette, texteSvg } from './labo-arcade.js?v=0.180.0';
+import { genererBati, abimer, user, contient, debout, sommet, bruler, allumer, foyers, enFeu, combustible, chauffer } from './bati.js?v=0.180.0';
+import { monterBati } from './rendu/bati.js?v=0.180.0';
+import { genererRoute, abimerRoute, trace, distanceRoute } from './routes.js?v=0.180.0';
+import { ROUTES } from './data/routes.js?v=0.180.0';
+import { FEU_BATI } from './data/bati.js?v=0.180.0';
+import { monterRoute } from './rendu/routes.js?v=0.180.0';
+import { hash2 } from './lib/rng.js?v=0.180.0';
 
 let tirage = 0, calibre = '155';                     // gardés d'un « Rejouer » à l'autre
 
@@ -131,7 +131,7 @@ export function maquetteBati(stage, R, { style = { bloc: 0.5 }, lot = 'trois' } 
           const e = b.emprise; let base = -Infinity;
           for (let x = e.x0; x <= e.x1 + 0.01; x += 2) for (let z = e.z0; z <= e.z1 + 0.01; z += 2) base = Math.max(base, R3.hauteurSol(wx + x, wz + z));
           const B = { b, wx, wz, base };
-          B.m = monterBati(THREE, b, style, (x, z) => R3.hauteurSol(wx + x, wz + z) - base);
+          B.m = monterBati(THREE, b, style, (x, z) => R3.hauteurSol(wx + x, wz + z) - base, { poussiere: (x, y, z, v) => R3.poussiere(wx + x, base + y, wz + z, v) });
           B.m.racine.position.set(wx, base, wz); R3.scene.add(B.m.racine);
           bats.push(B);
         }

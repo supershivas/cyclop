@@ -4,6 +4,7 @@ import { nouvelleBataille, avancer, aube, photo, restaurer, terrainSous } from '
 import { debout, enFeu, allumer, combustible } from '../js/bati.js';
 import { degatsBatis } from '../js/bati-bataille.js';
 import { SECTEURS } from '../js/data/secteur.js';
+import { preparerAleatoire, ID_ALEATOIRE } from '../js/generateur.js';
 import { REGLAGES as R } from '../js/data/reglages.js';
 
 const bataille = (secteur, graine = 7) => nouvelleBataille(graine, R, { secteur, soldats: 200, jours: 3, caprices: false, largages: false });
@@ -35,6 +36,27 @@ test('quelques cartes ont des bâtiments, à divers niveaux de destruction ; auc
     assert.ok(Math.max(...parts) > 0.7 && Math.min(...parts) < 0.5, `${s} ${g} : des niveaux différents (${parts.map(p => p.toFixed(2))})`);
   }
   for (const s of ['marais', 'meandres', 'saillant']) assert.equal(bataille(s).batis.length, 0, s);
+});
+test('les cartes tirées : une partie a un hameau, une ferme ou une église, jamais sur une tranchée, un pont ni dans l\'eau', () => {
+  let avec = 0;
+  const vus = new Set(), niveaux = [];
+  for (let g = 1; g <= 24; g++) {
+    const S = preparerAleatoire(g);
+    if (!S.batis) continue;
+    avec++;
+    const B = bataille(ID_ALEATOIRE, g), T = B.terrain;
+    assert.ok(B.batis.length >= 1, `graine ${g} : aucun posé sur ${S.batis.length}`);
+    for (const Bt of B.batis) {
+      vus.add(Bt.b.sorte); niveaux.push(debout(Bt.b) / Bt.b.pieces.length);
+      const e = Bt.b.emprise;
+      for (let j = Math.floor(Bt.wz + e.z0); j < Bt.wz + e.z1; j++) for (let i = Math.floor(Bt.wx + e.x0); i < Bt.wx + e.x1; i++) {
+        const c = j * T.W + i; assert.ok(T.troncon[c] === -1 && !T.profond[c] && !T.pont[c], `graine ${g} : ${Bt.b.sorte} sur une tranchée, un pont ou dans l'eau`);
+      }
+    }
+  }
+  assert.ok(avec >= 8 && avec <= 20, `${avec} cartes sur 24 ont des bâtiments`);
+  assert.ok(vus.has('maison') && vus.has('ferme') && vus.has('eglise'), [...vus].join(','));
+  assert.ok(Math.max(...niveaux) > 0.7 && Math.min(...niveaux) < 0.5, 'des niveaux de destruction différents');
 });
 test('la même graine pose les mêmes bâtiments, dans le même état ; une autre graine les déplace', () => {
   const a = bataille('plaine', 5), b = bataille('plaine', 5), c = bataille('plaine', 6);

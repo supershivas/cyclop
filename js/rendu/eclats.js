@@ -2,15 +2,15 @@
 // et « le feu se voit » (Jérôme, v0.9.2 : l'éclair à la bouche du fusil et le trait vers la cible de chaque tir de `B.tirs`, la pose des tireurs, le bond de ceux que
 // le souffle jette). Une seule fabrique : tous tirent dans le même générateur de l'aspect (`alea`, une suite à graine : l'ordre des tirages fait l'image) et
 // dans les mêmes tampons de particules. Le dessin seulement : jamais la logique, jamais la partie.
-import * as SH from './shaders.js?v=0.179.0';
-import { INDICE } from '../palette.js?v=0.179.0';
-import { horloge } from '../bataille.js?v=0.179.0';
-import { hash2 } from '../lib/rng.js?v=0.179.0';
-import { ARBRES_TIRAGES, ARBRES_COUCHE } from '../data/arbres.js?v=0.179.0';
-import { MOTTES, FEU } from '../data/effets.js?v=0.179.0';
-import { OMBRE } from '../apparence.js?v=0.179.0';
-import { creerMottes } from './mottes.js?v=0.179.0';
-import { creerFlammes } from './flammes.js?v=0.179.0';
+import * as SH from './shaders.js?v=0.180.0';
+import { INDICE } from '../palette.js?v=0.180.0';
+import { horloge } from '../bataille.js?v=0.180.0';
+import { hash2 } from '../lib/rng.js?v=0.180.0';
+import { ARBRES_TIRAGES, ARBRES_COUCHE } from '../data/arbres.js?v=0.180.0';
+import { MOTTES, FEU } from '../data/effets.js?v=0.180.0';
+import { OMBRE } from '../apparence.js?v=0.180.0';
+import { creerMottes } from './mottes.js?v=0.180.0';
+import { creerFlammes } from './flammes.js?v=0.180.0';
 
 const ECLATS = 6000;     // (v0.24.0 ; 2 400 avant : une salve de 220 — ~200 éclats chacun, dont de la fumée de 8 à 16 s — faisait le tour du tampon et effaçait les éclats encore en vol)
 
@@ -336,6 +336,7 @@ export function creerEclats({ THREE, scene, col, palTex, NP, effets, surface, pr
       const so = ecl.sorte[s], f = ecl.age[s] / ecl.vie[s];
       if (so === 1 || so === 8) ecl.vy[s] -= 18 * dt;
       // la fumée monte de moins en moins vite (Jérôme, 1er novembre : « certaines volutes restent seules à voler dans le ciel ») : sans cela une colonne de 40 à 90 s montait de 60 à 150 m, tout droit, et ses volutes planaient seules très haut
+      if (so === 11) { ecl.vy[s] *= Math.exp(-dt / 1.2); ecl.vx[s] *= Math.exp(-dt / 1.5); ecl.vz[s] *= Math.exp(-dt / 1.5); if (effets.derive) { ecl.vx[s] += ventX * dt * 0.2; ecl.vz[s] += ventZ * dt * 0.2; } }
       if (so === 2 || so === 10) { ecl.vy[s] *= Math.exp(-dt / (so === 10 ? 7 : 4)); ecl.vx[s] *= 0.97; ecl.vz[s] *= 0.97; if (effets.derive) { ecl.vx[s] += (ventX - ecl.vx[s]) * dt * 0.5; ecl.vz[s] += (ventZ - ecl.vz[s]) * dt * 0.5; } }
       if (so === 6) {
         // la fusée : elle monte, freine, puis descend lentement sous son parachute ; une fumée derrière elle
@@ -346,13 +347,16 @@ export function creerEclats({ THREE, scene, col, palTex, NP, effets, surface, pr
       // la terre retombe au sol et s'y arrête
       if ((so === 1 || so === 8) && T && ecl.y[s] < surface(ecl.x[s], ecl.z[s])) ecl.age[s] = 99;
       eclPos[s * 3] = ecl.x[s]; eclPos[s * 3 + 1] = ecl.y[s]; eclPos[s * 3 + 2] = ecl.z[s];
-      eclTaille[s] = so === 2 || so === 10 ? ecl.taille[s] * (1 + f * 0.8) * (f > 0.7 ? Math.max(0, 1 - (f - 0.7) / 0.3) ** 1.5 : 1) : ecl.taille[s];   // (toute fumée se dissipe sur la fin de sa vie, jusqu'à rien : une volute ne reste pas seule dans le ciel)
-      if ((so === 2 || so === 10) && f > 0.7 && (1 - (f - 0.7) / 0.3) ** 1.5 < 0.2) { eclTon[s] = -1; continue; }     // (un point d'un pixel, plancher du nuanceur, resterait seul : on le retire)
+      eclTaille[s] = so === 11 ? ecl.taille[s] * (1 + f * 1.6) * (f > 0.6 ? Math.max(0, 1 - (f - 0.6) / 0.4) ** 1.5 : 1)
+        : so === 2 || so === 10 ? ecl.taille[s] * (1 + f * 0.8) * (f > 0.7 ? Math.max(0, 1 - (f - 0.7) / 0.3) ** 1.5 : 1) : ecl.taille[s];   // (toute fumée se dissipe sur la fin de sa vie, jusqu'à rien : une volute ne reste pas seule dans le ciel)
+      if ((so === 2 || so === 10) && f > 0.7 && (1 - (f - 0.7) / 0.3) ** 1.5 < 0.2) { eclTon[s] = -1; continue; }
+      if (so === 11 && f > 0.6 && (1 - (f - 0.6) / 0.4) ** 1.5 < 0.2) { eclTon[s] = -1; continue; }     // (un point d'un pixel, plancher du nuanceur, resterait seul : on le retire)
       eclTon[s] = so === 0 || so === 6 || so === 9 ? INDICE.o
         : so === 1 ? INDICE.b : so === 8 ? INDICE.s
         : so === 10 ? 100 + (f < 0.6 ? INDICE.t : INDICE.s)
         : so === 3 || so === 4 ? INDICE.r
         : so === 5 ? (alea() < 0.5 ? INDICE.o : INDICE.h)
+        : so === 11 ? 100 + (f < 0.35 ? INDICE.o : INDICE.r)
         : 100 + (f < 0.3 ? INDICE.r : INDICE.g);
     }
     eclGeo.attributes.position.needsUpdate = true; eclGeo.attributes.aTon.needsUpdate = true; eclGeo.attributes.aTaille.needsUpdate = true;
@@ -389,6 +393,14 @@ export function creerEclats({ THREE, scene, col, palTex, NP, effets, surface, pr
       if (!terrain()) return;
       const h = surface(x, z) + 1.2, dx = tx - x, dz = tz - z, l = Math.hypot(dx, dz) || 1;
       for (let k = 0; k < 7; k++) { const v = 7 + alea() * 9; flammes.lancer(x + dx / l * 0.6, h, z + dz / l * 0.6, dx / l * v + (alea() - 0.5) * 2, 0.4 + alea(), dz / l * v + (alea() - 0.5) * 2, 0.45 + alea() * 0.4); }
+    },
+    // la poussière d'un pan qui s'écrase (v0.180.0) : des bouffées claires de plâtre et de brique qui roulent au ras du sol, s'étalent et retombent (sorte 11)
+    poussiere(x, y, z, vol = 1) {
+      const n = Math.min(14, 3 + Math.round(vol * 2.5)), r = 0.4 + Math.sqrt(vol) * 0.5;
+      for (let k = 0; k < n; k++) {
+        const a = alea() * Math.PI * 2, d = r * Math.sqrt(alea()), v = 0.8 + alea() * 1.8;
+        particule(11, x + Math.cos(a) * d, y + alea() * 0.4, z + Math.sin(a) * d, Math.cos(a) * v, 0.4 + alea() * 0.9, Math.sin(a) * v * 0.8, 3.5 + alea() * 3, 1 + Math.min(1.5, vol * 0.25) * alea());
+      }
     },
     allumerArbre(k) { const T = terrain(); if (T?.arbres[k]) allumer(k, T.arbres[k].abattu ? 1.2 : 3 + alea() * 3); },      // un arbre prend feu (le labo des bâtiments : le feu d'une maison gagne les arbres)
     ecl, feux, ECLATS,                                           // lus par temps.js : les fusées et les incendies éclairent la nuit

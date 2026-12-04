@@ -2,12 +2,12 @@
 // Une carte est un secteur de `data/secteur.js` (mêmes lignes de tranchées, mêmes 400 × 300 m) dont on tire le sol : bosses et nappe, des montagnes et des chaînes, des collines et des plateaux (`retouches`, `formes.js`),
 // un fleuve en travers du no man's land avec ses ponts, un fleuve ou des lacs derrière les lignes, une côte (un grand disque d'eau d'un des quatre côtés), et ce qui pousse. Chaque tirage est contrôlé par `validerSecteur` :
 // l'eau ne touche jamais une tranchée (la même règle que l'atelier) ; sans accord après `essais` tirages, la carte n'a pas d'eau. `genererCarte(graine)` rend toujours la même carte.
-import { createRng } from './lib/rng.js?v=0.179.0';
-import { SECTEURS } from './data/secteur.js?v=0.179.0';
-import { validerSecteur } from './tranchees.js?v=0.179.0';
-import { GENERATEUR as G, ID_ALEATOIRE } from './data/generateur.js?v=0.179.0';
-import { PONTS_JEU } from './data/ponts.js?v=0.179.0';
-import { fleuveEn, VARIATION } from './eaux.js?v=0.179.0';
+import { createRng } from './lib/rng.js?v=0.180.0';
+import { SECTEURS } from './data/secteur.js?v=0.180.0';
+import { validerSecteur } from './tranchees.js?v=0.180.0';
+import { GENERATEUR as G, ID_ALEATOIRE } from './data/generateur.js?v=0.180.0';
+import { PONTS_JEU } from './data/ponts.js?v=0.180.0';
+import { fleuveEn, VARIATION } from './eaux.js?v=0.180.0';
 
 const dans = (rng, [a, b]) => a + rng() * (b - a);
 const entier = (rng, [a, b]) => Math.floor(dans(rng, [a, b + 1]));
@@ -113,6 +113,40 @@ function decrire(traits, S) {
   return phrase.charAt(0).toUpperCase() + phrase.slice(1) + '. Tirée de la graine : elle change à chaque fois.';
 }
 
+/* Les bâtiments d'une carte tirée (v0.180.0) : un hameau, une ferme isolée ou une église et quelques maisons, ou rien ; jamais dans l'eau ni
+   près d'elle (les tranchées, les ponts et le recouvrement : `poserBatis` de bati-bataille.js les écarte encore). Un générateur à part. */
+function tirerBatis(graine, S) {
+  const B = G.batis, rng = createRng(graine | 0).fork('batis');
+  if (rng() >= B.chance) return null;
+  let u = rng(), gabarit = 'hameau';
+  for (const [id, p] of Object.entries(B.gabarits)) { if (u < p) { gabarit = id; break; } u -= p; }
+  const eaux = S.objets.filter(o => o.o === 'fleuve' || o.o === 'lac' || o.o === 'marecage');
+  const auSec = (x, y) => eaux.every(o => {
+    if (o.o !== 'fleuve') return Math.hypot(x - o.x, y - o.y) > o.r + B.eau;
+    const { y: fy, demi } = fleuveEn(o, x); return Math.abs(y - fy) > demi + B.eau;
+  });
+  const usure = () => Math.round(dans(rng, B.usure) * (0.4 + 0.6 * rng()) + (rng() < 0.3 ? dans(rng, [0, 12]) : 0));
+  const sortes = gabarit === 'ferme' ? ['ferme'] : gabarit === 'eglise' ? ['eglise', ...Array(entier(rng, B.eglise.maisons)).fill('maison')] : Array(entier(rng, B.hameau.n)).fill('maison');
+  const rayon = gabarit === 'eglise' ? B.eglise.rayon : B.hameau.rayon;
+  for (let essai = 0; essai < B.essais; essai++) {
+    const cx = arrondi(dans(rng, B.x)), cy = arrondi(dans(rng, B.y)), places = [];
+    for (const s of sortes) {
+      let pose = null;
+      for (let k = 0; k < 8 && !pose; k++) {
+        const a = rng() * Math.PI * 2, d = places.length ? rayon * (0.35 + 0.65 * rng()) : 0;
+        const x = arrondi(cx + Math.cos(a) * d), y = arrondi(Math.min(B.y[1], Math.max(B.y[0], cy + Math.sin(a) * d * 0.6)));
+        if (auSec(x, y) && places.every(p => Math.hypot(p.x - x, p.y - y) > B.ecart)) pose = { s, x, y, usure: Math.min(30, usure()) };
+      }
+      if (pose) places.push(pose);
+    }
+    if (places.length === sortes.length || (places.length && essai === B.essais - 1)) {
+      if (rng() < B.feu * places.length) places[Math.floor(rng() * places.length)].feu = true;
+      return places;
+    }
+  }
+  return null;
+}
+
 /* La carte de cette graine : un secteur complet (sans `profil` calculé : voir `profilCarte`). */
 export function genererCarte(graine, opts = {}) {      // opts.sansEau : ni fleuve, ni lac, ni marécage (la campagne en arbre, tant que l'eau n'est pas arrivée)
   const rng = createRng(graine | 0).fork('carte'), base = SECTEURS.essai;
@@ -135,6 +169,8 @@ export function genererCarte(graine, opts = {}) {      // opts.sansEau : ni fleu
   S.nom = `${n[dominant][Math.floor(rng() * n[dominant].length)]} ${n.lieux[Math.floor(rng() * n.lieux.length)]}`;
   S.resume = decrire(traits, S);
   S.profil = SECTEURS.essai.profil;
+  const batis = tirerBatis(graine, S);
+  if (batis) S.batis = batis;
   S.genere = { graine: graine | 0, traits };
   return S;
 }
