@@ -22,43 +22,44 @@
    - Les soldats : instanciés (une boîte et son ombre) ; au zoom 1 et 2, un
      point de 2 × 2 pixels (la couleur du camp sur son ombre).
    - Les corps : un homme couché (instancié) ; au zoom 1 et 2, un pixel. */
-import { loadThree } from './three-lib.js?v=0.180.0';
-import * as SH from './rendu/shaders.js?v=0.180.0';
-import { creerSoldats } from './rendu/soldats.js?v=0.180.0';
-import { creerFusilVue } from './rendu/fusil-vue.js?v=0.180.0';
-import { creerMitrailleuseVue } from './rendu/mitrailleuse-vue.js?v=0.180.0';
-import { creerChars } from './rendu/chars.js?v=0.180.0';
-import { creerGenies } from './rendu/genies.js?v=0.180.0';
-import { creerLargages } from './rendu/largages.js?v=0.180.0';
-import { creerCaprices } from './rendu/caprices.js?v=0.180.0';
-import { creerCamp } from './rendu/camp.js?v=0.180.0';
-import { creerBatisJeu } from './rendu/batis-jeu.js?v=0.180.0';
-import { creerAvions } from './rendu/avions.js?v=0.180.0';
-import { creerPonts } from './rendu/ponts.js?v=0.180.0';
-import { creerCiel, crepuscule } from './rendu/ciel.js?v=0.180.0';
-import { creerMeteoLisse, TEMPS_LISSE } from './rendu/meteo-lisse.js?v=0.180.0';
-import { creerMeteo } from './rendu/meteo.js?v=0.180.0';
-import { creerTroncons } from './rendu/troncons.js?v=0.180.0';
-import { BUISSONS_JEU } from './data/buissons.js?v=0.180.0';
-import { ARBRES_JEU } from './data/arbres.js?v=0.180.0';
-import { MATIERES, GRAIN_VARIANTES, GRAIN_JEU } from './data/grain-sol.js?v=0.180.0';
-import { creerVegetation } from './rendu/vegetation.js?v=0.180.0';
-import { creerTemps } from './rendu/temps.js?v=0.180.0';
-import { creerEclats } from './rendu/eclats.js?v=0.180.0';
-import { creerOmbresRelief } from './rendu/ombres-relief.js?v=0.180.0';
-import { creerAOSol, soleilDuJeu } from './rendu/ao-sol.js?v=0.180.0';
-import { cadrerOmbre } from './lumiere/ombres.js?v=0.180.0';
-import { semerOmbres, emballerOmbres, OMBRE_FUMEE } from './rendu/ombre-fumee.js?v=0.180.0';
-import { creerLampesSol } from './rendu/lampes-sol.js?v=0.180.0';
-import { OMBRES_RELIEF as OMB, NUAGES, NUAGES_VENT } from './data/soleil.js?v=0.180.0';
-import { PALETTE, ORDRE, INDICE, ALERTES } from './palette.js?v=0.180.0';
-import { OMBRE, couleursLigne, reglerVerdure } from './apparence.js?v=0.180.0';
-import { MORCEAU, hauteurVueQ as hauteurQ, hauteurVueM as hauteurM, etat as etatCase, ETAT } from './terrain.js?v=0.180.0';
-import { horloge, secteurDuJeu, rangDe } from './bataille.js?v=0.180.0';
-import { GRADES } from './data/grades.js?v=0.180.0';
-import { profilFleuve } from './eaux.js?v=0.180.0';
-import { ligneY } from './tranchees.js?v=0.180.0';
-import { vent as ventDuJour } from './data/meteo.js?v=0.180.0';
+import { loadThree } from './three-lib.js?v=0.181.0';
+import * as SH from './rendu/shaders.js?v=0.181.0';
+import { creerSoldats } from './rendu/soldats.js?v=0.181.0';
+import { creerFusilVue } from './rendu/fusil-vue.js?v=0.181.0';
+import { creerMitrailleuseVue } from './rendu/mitrailleuse-vue.js?v=0.181.0';
+import { creerChars } from './rendu/chars.js?v=0.181.0';
+import { creerGenies } from './rendu/genies.js?v=0.181.0';
+import { creerLargages } from './rendu/largages.js?v=0.181.0';
+import { creerCaprices } from './rendu/caprices.js?v=0.181.0';
+import { creerCamp } from './rendu/camp.js?v=0.181.0';
+import { creerBatisJeu } from './rendu/batis-jeu.js?v=0.181.0';
+import { creerAvions } from './rendu/avions.js?v=0.181.0';
+import { creerPonts } from './rendu/ponts.js?v=0.181.0';
+import { creerCiel, crepuscule } from './rendu/ciel.js?v=0.181.0';
+import { creerMeteoLisse, TEMPS_LISSE } from './rendu/meteo-lisse.js?v=0.181.0';
+import { creerMeteo } from './rendu/meteo.js?v=0.181.0';
+import { creerTroncons } from './rendu/troncons.js?v=0.181.0';
+import { BUISSONS_JEU } from './data/buissons.js?v=0.181.0';
+import { ARBRES_JEU } from './data/arbres.js?v=0.181.0';
+import { MATIERES, GRAIN_VARIANTES, GRAIN_JEU } from './data/grain-sol.js?v=0.181.0';
+import { creerVegetation } from './rendu/vegetation.js?v=0.181.0';
+import { creerTemps } from './rendu/temps.js?v=0.181.0';
+import { creerEclats } from './rendu/eclats.js?v=0.181.0';
+import { creerOmbresRelief } from './rendu/ombres-relief.js?v=0.181.0';
+import { creerAOSol, soleilDuJeu } from './rendu/ao-sol.js?v=0.181.0';
+import { cadrerOmbre } from './lumiere/ombres.js?v=0.181.0';
+import { semerOmbres, emballerOmbres, OMBRE_FUMEE } from './rendu/ombre-fumee.js?v=0.181.0';
+import { creerLampesSol } from './rendu/lampes-sol.js?v=0.181.0';
+import { OMBRES_RELIEF as OMB, NUAGES, NUAGES_VENT } from './data/soleil.js?v=0.181.0';
+import { PALETTE, ORDRE, INDICE, ALERTES } from './palette.js?v=0.181.0';
+import { OMBRE, couleursLigne, reglerVerdure } from './apparence.js?v=0.181.0';
+import { grilleFaux, dansRiviere } from './rendu/faux-terrain.js?v=0.181.0';
+import { MORCEAU, hauteurVueQ as hauteurQ, hauteurVueM as hauteurM, etat as etatCase, ETAT } from './terrain.js?v=0.181.0';
+import { horloge, secteurDuJeu, rangDe } from './bataille.js?v=0.181.0';
+import { GRADES } from './data/grades.js?v=0.181.0';
+import { profilFleuve } from './eaux.js?v=0.181.0';
+import { ligneY } from './tranchees.js?v=0.181.0';
+import { vent as ventDuJour } from './data/meteo.js?v=0.181.0';
 
 export const CAMERA = { yaw: 0.15, tangage: 0.95, fov: 30 };   // au départ : tournée de 9°, plongée de 54°, angle de 30°
 // la caméra respire : un balancement très lent, 2° en 23 s (Jérôme, v0.3.1 : variante D du labo retenue)
@@ -140,7 +141,9 @@ export async function creerRendu(canvas, { budgetMs = 4, mesure = false, camera:
   // Le bord du terrain (v0.32.0, labo « Le bord de la carte ») : coupé net sur le ciel de brume (null, le jeu), ou se fondant dans une couleur
   // (`ciel` : la couleur du fond, `fondu` : mètres), ou prolongé par un faux terrain qui se perd dans la brume (`faux`)
   const BORDS = { noir: { ciel: 't', fondu: 60 }, brume: { ciel: 'r', fondu: 100 }, papier: { ciel: 'o', fondu: 45 }, faux: { ciel: 'r', fondu: 0, faux: 1 }, 'faux-noir': { ciel: 't', fondu: 0, faux: 1, brume: 't' },
-    'faux-ciel': { ciel: 'r', fondu: 0, faux: 1, meteo: 1 } };   // (le jeu, v0.36.7 : le ciel et le bout du champ prennent la couleur du temps qu'il fait, `cielDeMeteo`)
+    'faux-ciel': { ciel: 'r', fondu: 0, faux: 1, meteo: 1 },
+    // (v0.181.0, labo : le relief et le sol continuent hors de la carte, `rendu/faux-terrain.js` ; et le front des secteurs voisins)
+    relief: { ciel: 'r', fondu: 0, faux: 2, meteo: 1 }, front: { ciel: 'r', fondu: 0, faux: 2, meteo: 1, front: 1 } };   // (le jeu, v0.36.7 : le ciel et le bout du champ prennent la couleur du temps qu'il fait, `cielDeMeteo`)
   let leBord = BORDS[bord] || null;
   const cielCoul = () => col(leBord ? leBord.ciel : 'r');
   const cielMeteo = new THREE.Color(), meteoLisse = creerMeteoLisse();      // la météo continue (« Éclairage : haut »)
@@ -456,7 +459,7 @@ export async function creerRendu(canvas, { budgetMs = 4, mesure = false, camera:
     return bas;
   }
   function faireFaux() {
-    if (faux) { scene.remove(faux); faux.geometry.dispose(); faux.material.dispose(); faux = null; }
+    if (faux) { scene.remove(faux); faux.geometry.dispose(); faux.material.dispose(); faux.userData.texL?.dispose(); faux = null; }
     solMat.uniforms.uDissoudre.value = 0;
     if (!leBord?.faux || !T) return;
     // la saison au-delà du bord (v0.54.0) : l'hiver, un champ blanc où la terre perce ; l'été, une herbe jaunie sans verdure ; l'automne, le sol d'avant
@@ -468,8 +471,48 @@ export async function creerRendu(canvas, { budgetMs = 4, mesure = false, camera:
     solMat.uniforms.uDissoudre.value = 80;                 // m : la largeur sur laquelle le bord du champ se dissout
     u.uEau = { value: col('e') }; u.uClair = { value: col('r') };
     const riv = fleuvesSortants(); u.uNRiv = { value: riv.length / 2 }; u.uRiv = { value: Array.from({ length: 8 }, (_, k) => riv[k] || new THREE.Vector4()) };
+    if (leBord.faux === 2) { faireFauxRelief(u, riv); return; }
     faux = new THREE.Mesh(new THREE.PlaneGeometry(6000, 6000).rotateX(-Math.PI / 2).translate(T.W / 2, hauteurFaux(), T.H / 2), new THREE.ShaderMaterial({ uniforms: u, vertexShader: SH.fauxMat.v, fragmentShader: SH.fauxMat.f }));
     faux.frustumCulled = false; scene.add(faux);
+  }
+  // le faux terrain en relief (le bord `relief` et `front`) : une grille qui prolonge le relief de la graine (`T.reliefLoin`), collée sous le bord du champ ;
+  // l'eau : un lac ou un fleuve qui touche le bord continue (le niveau de l'eau de la case du bord), les fleuves qui sortent creusent leur lit
+  function faireFauxRelief(u, riv) {
+    const W = T.W, H = T.H, m = B.etat.marges, S = secteurDuJeu(B.etat);
+    const caseBord = (x, z) => Math.min(H - 1, Math.max(0, Math.floor(z))) * W + Math.min(W - 1, Math.max(0, Math.floor(x)));
+    const bord = (x, z) => hauteurM(T, caseBord(x, z));
+    let bas = Infinity;
+    for (let i = 0; i < W; i++) for (const j of [0, H - 1]) if (T.profond[j * W + i]) bas = Math.min(bas, hauteurM(T, j * W + i));
+    for (let j = 0; j < H; j++) for (const i of [0, W - 1]) if (T.profond[j * W + i]) bas = Math.min(bas, hauteurM(T, j * W + i));
+    const lacs = (S.objets || []).filter(O => O.o === 'lac' && O.r > 0).map(O => [O.x + m.x, O.y + m.y, O.r]);
+    const rivs = [];
+    for (let k = 0; k < riv.length; k += 2) { const a = riv[k], b = riv[k + 1]; rivs.push([[a.x, a.y, a.z, a.w], [b.x, b.y, b.z, b.w], hauteurM(T, caseBord(a.x - a.z, a.y - a.w))]); }
+    const eau = (x, z) => {
+      const dx = Math.max(0, -x, x - W), dz = Math.max(0, -z, z - H);
+      if (Math.hypot(dx, dz) < 6) { const c = caseBord(x, z); if (T.profond[c]) return hauteurM(T, c); }
+      for (const [lx, lz, r] of lacs) if ((x - lx) ** 2 + (z - lz) ** 2 < r * r) return Number.isFinite(bas) ? bas : null;
+      for (const [a, b, n] of rivs) if (dansRiviere(a, b, x, z)) return n;
+      return null;
+    };
+    const g = grilleFaux({ W, H, relief: T.reliefLoin, bord, eau });
+    const geo = new THREE.BufferGeometry();
+    geo.setAttribute('position', new THREE.BufferAttribute(g.positions, 3));
+    geo.setAttribute('normal', new THREE.BufferAttribute(g.normales, 3));
+    geo.setAttribute('aEau', new THREE.BufferAttribute(g.eau, 1));
+    geo.setIndex(new THREE.BufferAttribute(g.index, 1));
+    // le front qui continue : chaque ligne de tranchée (B.lignes : nous, eux) suit son propre tracé au-delà du bord (`ligneY`, le même que le creusement :
+    // ses ondulations et la courbe du camp) ; le tracé est lu dans une texture, un échantillon tous les 2 m de −1 500 à W + 1 500 m (au-delà, la brume)
+    const L8 = (B.lignes || []).slice().sort((p, q) => p.y0 - q.y0).slice(0, 8), PAS = 2, X0 = -1500, NX = Math.ceil((W + 3000) / PAS) + 1;
+    const ys = new Float32Array(NX * 8);
+    L8.forEach((L, k) => { for (let i = 0; i < NX; i++) ys[k * NX + i] = ligneY(L, X0 + i * PAS); });
+    const texL = new THREE.DataTexture(ys, NX, 8, THREE.RedFormat, THREE.FloatType); texL.magFilter = texL.minFilter = THREE.NearestFilter; texL.needsUpdate = true;
+    const eux = L8.filter(L => L.camp === 1), nous = L8.filter(L => L.camp === 0);
+    u.uFront = { value: leBord.front ? 1 : 0 }; u.uNLignes = { value: L8.length }; u.uLig = { value: texL }; u.uLigX = { value: new THREE.Vector2(X0, (NX - 1) * PAS) };
+    u.uNEux = { value: eux.length };
+    u.uNoMan = { value: new THREE.Vector2(eux.length ? Math.max(...eux.map(L => L.y0)) : 0, nous.length ? Math.min(...nous.map(L => L.y0)) : 0) };
+    u.uTerre = { value: col('t') }; u.uBoue = { value: col('s') };
+    faux = new THREE.Mesh(geo, new THREE.ShaderMaterial({ uniforms: u, vertexShader: SH.fauxRelief.v, fragmentShader: SH.fauxRelief.f }));
+    faux.frustumCulled = false; faux.userData.triangles = g.triangles; faux.userData.texL = texL; scene.add(faux);
   }
   // un morceau dépend aussi de ses voisins (les parois au sud, à l'est, à l'ouest) : leurs versions comptent
   function versionAutour(mx, my) {

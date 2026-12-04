@@ -1,5 +1,8 @@
 # Journal des versions
 
+## 0.181.0 — 2026-12-04
+- Au labo : le bord de la carte, le relief et le sol qui continuent hors du champ, et le front des secteurs voisins (rien ne change encore en jeu)
+
 ## 0.180.0 — 2026-12-04
 - Un mur abattu se brise en ses blocs, qui tombent, roulent et forment le tas ; un nuage de poussière s'élève à l'impact
 - Les cartes tirées au hasard (et la campagne de l'édition itch) ont souvent un hameau, une ferme ou une église dans le no man's land

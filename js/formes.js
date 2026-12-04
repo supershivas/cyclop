@@ -33,3 +33,17 @@ export function appliquerFormes(base, W, H, ox, oy, formes) {
     }
   }
 }
+
+/* La même chose en un seul point (x, y du secteur), sur une hauteur en quarts (`q`) : le relief au-delà du terrain (le faux terrain du
+   dessin, v0.181.0). Les mêmes calculs que `appliquerFormes`, sans arrondi (le dessin ne garde pas le quart). */
+export function formesEn(q, x, y, formes) {
+  for (const F of formes || []) {
+    const r = F.r;
+    if (!(r > 0)) continue;
+    const d = distanceForme(F, x, y);
+    if (d >= r) continue;
+    if (F.f === 'plateau') q = q + (F.h * 4 - q) * lisse(Math.min(1, (1 - d / r) / 0.4));
+    else q += (F.f === 'creux' ? -1 : 1) * F.h * 4 * (0.5 + 0.5 * Math.cos(Math.PI * d / r));
+  }
+  return q;
+}

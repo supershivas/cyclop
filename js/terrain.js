@@ -16,13 +16,13 @@
      nuit elle se fait en lot.
    - Les versions (`versionLigne`, `versionMorceau`) disent au rendu ce qui a
      changé ; le terrain ne connaît pas le rendu. */
-import { hash2 } from './lib/rng.js?v=0.180.0';
-import { CALIBRES } from './data/calibres.js?v=0.180.0';
-import { creuxRond, levreJetee, eclatsAutour, bordDuCreux, FORME_JEU } from './cratere.js?v=0.180.0';
-import { appliquerFormes } from './formes.js?v=0.180.0';
-import { poserObjets } from './objets.js?v=0.180.0';
-import { SAISONS } from './data/meteo.js?v=0.180.0';
-import { poserEaux, poserMarecages, poserPonts, abimerPont, viderLesEaux } from './eaux.js?v=0.180.0';
+import { hash2 } from './lib/rng.js?v=0.181.0';
+import { CALIBRES } from './data/calibres.js?v=0.181.0';
+import { creuxRond, levreJetee, eclatsAutour, bordDuCreux, FORME_JEU } from './cratere.js?v=0.181.0';
+import { appliquerFormes, formesEn } from './formes.js?v=0.181.0';
+import { poserObjets } from './objets.js?v=0.181.0';
+import { SAISONS } from './data/meteo.js?v=0.181.0';
+import { poserEaux, poserMarecages, poserPonts, abimerPont, viderLesEaux } from './eaux.js?v=0.181.0';
 
 export const ETAT = { SEC: 0, HUMIDE: 1, BOUE: 2, EAU: 3, GLACE: 4 };
 export const MORCEAU = 25;             // cases : le côté d'un morceau de maillage (mesuré, rendu logiciel : à 100, la moitié du champ restait dessinée au zoom 4 ; à 25, 6 500 triangles au lieu de 15 600 au zoom 8)
@@ -56,14 +56,16 @@ export function creerTerrain(graine, secteur, R) {
   const Rf = secteur.relief || {}, fB = Rf.bosses ?? 1, fO = Rf.ondulation ?? 1, cr = Rf.crete;
   const niveau = R.terrain.nappeMin + bruit(7, 3, 1, g + 99) * (R.terrain.nappeMax - R.terrain.nappeMin) + (Rf.nappe ?? 0) + (SAISONS[secteur.saison]?.nappe ?? 0);       // la saison : l'été, un sol qui boit (v0.51.0)
   const humidSaison = SAISONS[secteur.saison]?.humidite ?? 1;
-  for (let j = 0; j < H; j++) for (let i = 0; i < W; i++) {
-    const c = j * W + i, x = i - ox, y = j - oy;
-    const lent = bruit(x, y, 150, g + 1);                     // le relief lissé (la nappe le suit)
-    const h = (lent - 0.5) * 2 * R.terrain.bosses * 0.6 * fB
+  // le relief tiré de la graine en un point du secteur (m) : le même partout, dedans comme au-delà du terrain (le faux terrain du dessin le prolonge : `reliefLoin`)
+  const naturel = (x, y, lent = bruit(x, y, 150, g + 1)) => (lent - 0.5) * 2 * R.terrain.bosses * 0.6 * fB
       + (bruit(x, y, 46, g + 2) - 0.5) * 2 * R.terrain.bosses * 0.55 * fB
       + (bruit(x, y, 15, g + 3) - 0.5) * 2 * R.terrain.ondulation * fO
       + (cr ? cr.hauteur * Math.exp(-(((y - cr.y - (bruit(x, 0, 120, g + 21) - 0.5) * 30) / cr.largeur) ** 2)) : 0)       // la crête : une bosse qui serpente
       + 3;                                                    // m au-dessus du zéro du secteur
+  for (let j = 0; j < H; j++) for (let i = 0; i < W; i++) {
+    const c = j * W + i, x = i - ox, y = j - oy;
+    const lent = bruit(x, y, 150, g + 1);                     // le relief lissé (la nappe le suit)
+    const h = naturel(x, y, lent);
     base[c] = Math.round(h * 4);
     nappe[c] = (lent - 0.5) * 2 * R.terrain.bosses * 0.6 * fB + 3 - niveau;
     tache[c] = Math.round((bruit(x, y, 9, g + 31) * 0.65 + bruit(x, y, 3.5, g + 32) * 0.35 - 0.5) * 2 * 127);
@@ -121,6 +123,9 @@ export function creerTerrain(graine, secteur, R) {
     versionLigne: new Uint32Array(H),           // couleur d'une rangée changée (rendu)
     versionMorceau: new Uint32Array(mw * mh),   // hauteurs d'un morceau changées (rendu)
     mw, mh, version: 1,                         // version : relief changé (champs de coûts)
+    // (v0.181.0) le relief de la graine et des retouches en un point du TERRAIN (i, j en m, même hors de lui ; sans les eaux ni les tranchées) : le dessin
+    // en tire le faux terrain qui prolonge le champ ; la logique ne le lit jamais
+    reliefLoin: (i, j) => formesEn(naturel(i - ox, j - oy) * 4, i + 0.5 - ox, j + 0.5 - oy, secteur.retouches) * 0.25,
   };
 }
 

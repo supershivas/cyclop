@@ -196,6 +196,73 @@ export const fauxMat = {
       }`,
 };
 
+// Le faux terrain en relief (v0.181.0, labo « Le bord de la carte » ; rendu/faux-terrain.js) : les mêmes plaques que `fauxMat`, sur une grille qui
+// prolonge le relief ; un ombrage doux selon la pente (un fondu continu des tons de la palette) ; l'eau des lacs et des fleuves qui sortent (aEau, et les
+// méandres de uRiv) ; et, si uFront, LE FRONT QUI CONTINUE à l'est et à l'ouest : les tranchées des secteurs voisins (aux mêmes rangées que les nôtres,
+// en créneaux, leurs traverses et quelques boyaux) et les cratères du no man's land, de moins en moins serrés en s'éloignant.
+export const fauxRelief = {
+  v: `attribute float aEau; varying vec2 vXZ; varying vec3 vN; varying float vEau;
+      void main() { vXZ = position.xz; vN = normal; vEau = aEau; gl_Position = projectionMatrix * viewMatrix * vec4(position, 1.0); }`,
+  f: `uniform vec3 uKaki, uVert, uGlaise, uBrume, uEau, uClair, uTerre, uBoue; uniform vec2 uCentre, uDemi; uniform float uPortee;
+      uniform sampler2D uSol; uniform vec2 uTaille;
+      uniform vec4 uRiv[8]; uniform int uNRiv;
+      uniform float uFront; uniform sampler2D uLig; uniform vec2 uLigX; uniform int uNLignes, uNEux; uniform vec2 uNoMan;
+      varying vec2 vXZ; varying vec3 vN; varying float vEau;
+      float h(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+      void main() {
+        vec3 c = uKaki;
+        float grand = h(floor(vXZ / 22.0)), petit = h(floor(vXZ / 2.0));
+        if (grand > 0.6) c = uVert; else if (grand < 0.1) c = uGlaise;
+        if (petit > 0.94) c = uGlaise;
+        bool eau = vEau > 0.5;
+        // le front des secteurs voisins : seulement à l'est et à l'ouest du terrain
+        float dehors = max(-vXZ.x, vXZ.x - uTaille.x);
+        if (uFront > 0.5 && dehors > 0.0 && !eau) {
+          // les cratères du no man's land (et quelques-uns entre les lignes), plus rares en s'éloignant
+          float dens = (vXZ.y > uNoMan.x && vXZ.y < uNoMan.y ? 0.45 : 0.06) * (1.0 - smoothstep(300.0, 1400.0, dehors));
+          vec2 cel = floor(vXZ / 6.0), ctr = (cel + 0.2 + 0.6 * vec2(h(cel + 11.0), h(cel + 23.0))) * 6.0;
+          float rr = 1.2 + 1.6 * h(cel + 37.0), d = length(vXZ - ctr);
+          if (h(cel + 5.0) < dens && d < rr) c = d < rr * 0.55 ? uBoue : uGlaise;
+          // les tranchées : chaque ligne suit son tracé (la texture uLig : une rangée par ligne, du nord au sud), une traverse tous les 10 m ;
+          // un boyau tous les ~70 m relie les lignes d'un même camp
+          float u = (vXZ.x - uLigX.x) / uLigX.y, yl[8];
+          for (int k = 0; k < 8; k++) {
+            yl[k] = 0.0;
+            if (k >= uNLignes) break;
+            yl[k] = texture2D(uLig, vec2(u, (float(k) + 0.5) / 8.0)).r;
+            float dz = abs(vXZ.y - yl[k]);
+            if (dz < 1.1 || (fract(vXZ.x / 10.0) < 0.1 && dz < 1.9)) c = dz < 0.7 ? uTerre : uBoue;
+          }
+          float bx = mod(vXZ.x + 13.0 * h(vec2(floor(vXZ.x / 70.0), 3.0)), 70.0);
+          if (bx < 1.0 && uNEux > 1 && vXZ.y > yl[0] && vXZ.y < yl[uNEux - 1]) c = uBoue;
+          if (bx < 1.0 && uNLignes - uNEux > 1 && vXZ.y > yl[uNEux] && vXZ.y < yl[uNLignes - 1]) c = uBoue;
+        }
+        for (int k = 0; k < 4; k++) {
+          if (k >= uNRiv) break;
+          vec4 a = uRiv[k * 2], b = uRiv[k * 2 + 1];
+          vec2 rel = vXZ - a.xy, dir = a.zw, nor = vec2(-dir.y, dir.x);
+          float t = dot(rel, dir), o = dot(rel, nor);
+          if (t > -30.0 && t < 3500.0) {
+            float tt = max(t, 0.0), ramp = smoothstep(0.0, 80.0, tt), lam = 190.0 + 110.0 * b.w, lam2 = lam * 0.37;
+            float cen = ramp * b.z * (sin(tt / lam + b.y) - sin(b.y) + 0.4 * (sin(tt / lam2 + b.y * 2.3) - sin(b.y * 2.3)));
+            float pente = ramp * b.z * (cos(tt / lam + b.y) / lam + 0.4 * cos(tt / lam2 + b.y * 2.3) / lam2);
+            float larg = b.x * (1.0 + 0.3 * ramp * sin(tt / 137.0 + b.w * 6.0)) * sqrt(1.0 + pente * pente);
+            if (abs(o - cen) < larg) eau = true;
+          }
+        }
+        if (eau) c = h(floor(vXZ / 3.0)) > 0.93 ? uClair : uEau;
+        else {
+          // la pente : les versants tournés vers le nord-ouest (la lumière du jeu) un peu plus clairs, les autres plus sombres
+          vec3 n = normalize(vN);
+          float l = dot(n, normalize(vec3(-0.45, 1.0, -0.35)));
+          c *= mix(0.72, 1.08, clamp((l - 0.55) / 0.45, 0.0, 1.0));
+        }
+        vec2 q = max(abs(vXZ - uCentre) - uDemi, 0.0);
+        c = mix(c, uBrume, smoothstep(30.0, uPortee, length(q)));
+        gl_FragColor = vec4(c, 1.0);
+      }`,
+};
+
 export const soldatMat = {
   v: `
       attribute vec3 aPos; attribute float aCamp; attribute float aPart; attribute float aJambe; attribute float aVit; attribute float aBras; attribute vec2 aTir; attribute float aGr; attribute float aGrade; attribute vec2 aVar; attribute float aBless; attribute float aBand;

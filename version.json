@@ -1,8 +1,7 @@
 {
-  "version": "0.180.0",
+  "version": "0.181.0",
   "date": "2026-12-04",
   "changes": [
-    "Un mur abattu se brise en ses blocs, qui tombent, roulent et forment le tas ; un nuage de poussière s'élève à l'impact",
-    "Les cartes tirées au hasard (et la campagne de l'édition itch) ont souvent un hameau, une ferme ou une église dans le no man's land"
+    "Au labo : le bord de la carte, le relief et le sol qui continuent hors du champ, et le front des secteurs voisins (rien ne change encore en jeu)"
   ]
 }

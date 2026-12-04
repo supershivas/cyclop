@@ -264,6 +264,33 @@ refaite au changement de carte) ; `scripts/mesure.mjs` au zoom 1 (tout dézoomé
 après. Recommandation : **1 + 2 + 5** d'abord (le relief qui continue, le sol qui continue, le front qui continue),
 au labo (sujet « Le bord de la carte », qui existe), puis en jeu.
 
+### Au labo (v0.181.0, Jérôme, 4 déc. : « le bord de la carte », C1 + C2 + C5)
+
+Sujet `bord` de la famille Terrain et engins (`vuesDuBord` de `js/labo.js`, le secteur de la crête), trois variantes :
+**A** le bord d'aujourd'hui (`faux-ciel`), **B** le relief et le sol continuent (`relief`), **C** et le front continue
+(`front`). Rien ne change en jeu tant que `main.js` garde `faux-ciel` (`rendu-empreinte` : 40 images identiques).
+
+- **Le relief** : `T.reliefLoin(i, j)` de `terrain.js` (m, coordonnées du terrain, valable dehors) refait le relief tiré
+  (`naturel` : le bruit de la graine, la crête du secteur) et ses retouches (`formesEn` de `formes.js`, la même formule que
+  `appliquerFormes` en un point) ; dedans, il rend la `base` à 0,5 m près hors de l'eau (test « le relief tiré hors du
+  terrain »). Sans l'eau, les tranchées ni les cratères.
+- **La grille** : `grilleFaux` de `rendu/faux-terrain.js` (logique pure) : lignes à 16 m le long du terrain, 4 m jusqu'à
+  64 m du bord, 16 m jusqu'à 320, 240 m jusqu'à 3 km ; aucune case sous le terrain ; collée à 0,8 m sous le bord du champ
+  (`hauteurVueM` de la case la plus proche ; ses parois descendent au socle et cachent la couture), elle rejoint le
+  relief tiré en 40 m. **17 780 sommets, 30 788 triangles** pour 840 × 640 (×1,15 sur les ~200 000 du labo tout dézoomé ;
+  une fois par bataille). L'eau : une case du bord en eau profonde continue à son niveau, un lac qui déborde du terrain
+  aussi, et les fleuves qui sortent (`fleuvesSortants`) creusent leur lit au niveau de leur sortie (`dansRiviere`, le
+  même tracé que le nuanceur).
+- **Le nuanceur** (`fauxRelief` de `rendu/shaders.js`) : les plaques et les saisons de `fauxMat`, un ombrage doux selon
+  la pente (×0,72 à ×1,08, la lumière du nord-ouest), l'eau (`aEau` et les méandres), la brume à 500 m.
+- **Le front** : à l'est et à l'ouest seulement, chaque ligne de `B.lignes` suit son propre tracé au-delà du bord
+  (`ligneY` lu dans une texture flottante d'un échantillon tous les 2 m, de −1 500 à W + 1 500) ; une traverse tous les
+  10 m, un boyau tous les ~70 m ; des cratères peints, denses dans le no man's land, de plus en plus rares jusqu'à
+  1 400 m. **Limite** : les lignes reprennent au bord du terrain ; dans les marges (220 m), il n'y a pas de tranchée :
+  un vide entre le bout des nôtres et celles des voisins. Pas encore : les lueurs d'obus la nuit, les fumées.
+- Vu de l'ouest au-delà du bord (la vue « Le bord, de dehors ») : A montre le champ posé comme une dalle (sa paroi),
+  B le relief qui continue sans marche.
+
 ---
 
 ## Ordre proposé

@@ -2,53 +2,53 @@
 // Chaque sujet utilise les mêmes modules que le jeu (terrain, apparence,
 // rendu three.js) : ce qu'on voit ici est ce que le jeu dessinera. Ajouter un
 // sujet ou une variante = ajouter une entrée dans GROUPES.
-import { afficherVersion } from './version-tag.js?v=0.180.0';
-import { mountLabo } from './lib/labo-shell.js?v=0.180.0';
-import { spriteCanvas, paletteToGPL, paletteToHex } from './lib/sprites.js?v=0.180.0';
-import { PALETTE, ROLES } from './palette.js?v=0.180.0';
-import { chargerContenu } from './design-store.js?v=0.180.0';
-import { tuile, ETAT } from './tuiles.js?v=0.180.0';
-import { creerTerrain, impact, hydroLignes, toucher } from './terrain.js?v=0.180.0';
-import { FORMES } from './cratere.js?v=0.180.0';
-import { CALIBRES } from './data/calibres.js?v=0.180.0';
-import { METEO } from './data/meteo.js?v=0.180.0';
-import { nouvelleBataille, avancer, ordonnerMarche, ordonnerBarrage, mourir, regarderAu, aube, horloge, ticksParJour, rangDe } from './bataille.js?v=0.180.0';
-import { BOUE_SOLDATS, SANG, VARIETE_SOLDATS } from './data/aspect-soldat.js?v=0.180.0';
-import { AZIMUTS, COTES } from './data/soleil.js?v=0.180.0';
-import { creerRendu, ZOOMS } from './rendu3d.js?v=0.180.0';
-import { placesCommandement } from './army.js?v=0.180.0';
-import { hash2 } from './lib/rng.js?v=0.180.0';
-import { reglerVerdure } from './apparence.js?v=0.180.0';
-import { maquetteChars } from './labo-chars.js?v=0.180.0';
-import { maquetteEpaves } from './labo-epaves.js?v=0.180.0';
-import { maquetteBati } from './labo-bati.js?v=0.180.0';
-import { maquetteLargages } from './labo-largages.js?v=0.180.0';
-import { maquetteCasques } from './labo-casques.js?v=0.180.0';
-import { maquetteDemarches } from './labo-demarches.js?v=0.180.0';
-import { fondations, boutons, unites, fenetres, revision } from './labo-design-system.js?v=0.180.0';
-import { clic } from './labo-clic.js?v=0.180.0';
-import { cartesSecteur } from './labo-cartes.js?v=0.180.0';
-import { cartesRaretes, choixBoosters, dechirer, toutesLesCartes } from './labo-cartes-soir.js?v=0.180.0';
-import { patrouilleLabo } from './labo-patrouille.js?v=0.180.0';
-import { EFFETS } from './rendu3d.js?v=0.180.0';
-import { calqueEcussons } from './labo-ecussons.js?v=0.180.0';
-import { plancheEcussons } from './labo-ecussons-armes.js?v=0.180.0';
-import { gainTampon, gainCachets, gainFil, gainBordereau, victoireFanion, victoireTampon, victoireChevrons, victoireAube } from './labo-recompenses.js?v=0.180.0';
-import { maquetteBatiment, maquetteCamp } from './labo-batiments.js?v=0.180.0';
-import { BATIMENTS } from './data/batiments.js?v=0.180.0';
-import { JOURNAL } from './labo-journal.js?v=0.180.0';
-import { loadVersion } from './lib/app-update.js?v=0.180.0';
-import { maquetteEffets, maquetteAmbiance, maquetteEspace, maquetteBruitages } from './labo-son.js?v=0.180.0';
-import { calqueMoral } from './labo-moral.js?v=0.180.0';
-import { bilanTuiles } from './labo-donnees.js?v=0.180.0';
-import { finDePartie } from './labo-papiers.js?v=0.180.0';
-import { soiree3 } from './labo-soiree3.js?v=0.180.0';
-import { fiches2 } from './labo-fiches2.js?v=0.180.0';
-import { calqueEnnemis } from './labo-engins-ennemis.js?v=0.180.0';
-import { maquetteTranchees, NOTES_TRANCHEES, NOMS_TRANCHEES } from './labo-tranchees.js?v=0.180.0';
-import { maquetteFabrique } from './labo-fabrique.js?v=0.180.0';
-import { atelierTerrain } from './labo-atelier-terrain.js?v=0.180.0';
-import { entrees as encEntrees, lexiqueAZ, planche as encPlanche } from './labo-encyclopedie.js?v=0.180.0';
+import { afficherVersion } from './version-tag.js?v=0.181.0';
+import { mountLabo } from './lib/labo-shell.js?v=0.181.0';
+import { spriteCanvas, paletteToGPL, paletteToHex } from './lib/sprites.js?v=0.181.0';
+import { PALETTE, ROLES } from './palette.js?v=0.181.0';
+import { chargerContenu } from './design-store.js?v=0.181.0';
+import { tuile, ETAT } from './tuiles.js?v=0.181.0';
+import { creerTerrain, impact, hydroLignes, toucher } from './terrain.js?v=0.181.0';
+import { FORMES } from './cratere.js?v=0.181.0';
+import { CALIBRES } from './data/calibres.js?v=0.181.0';
+import { METEO } from './data/meteo.js?v=0.181.0';
+import { nouvelleBataille, avancer, ordonnerMarche, ordonnerBarrage, mourir, regarderAu, aube, horloge, ticksParJour, rangDe } from './bataille.js?v=0.181.0';
+import { BOUE_SOLDATS, SANG, VARIETE_SOLDATS } from './data/aspect-soldat.js?v=0.181.0';
+import { AZIMUTS, COTES } from './data/soleil.js?v=0.181.0';
+import { creerRendu, ZOOMS } from './rendu3d.js?v=0.181.0';
+import { placesCommandement } from './army.js?v=0.181.0';
+import { hash2 } from './lib/rng.js?v=0.181.0';
+import { reglerVerdure } from './apparence.js?v=0.181.0';
+import { maquetteChars } from './labo-chars.js?v=0.181.0';
+import { maquetteEpaves } from './labo-epaves.js?v=0.181.0';
+import { maquetteBati } from './labo-bati.js?v=0.181.0';
+import { maquetteLargages } from './labo-largages.js?v=0.181.0';
+import { maquetteCasques } from './labo-casques.js?v=0.181.0';
+import { maquetteDemarches } from './labo-demarches.js?v=0.181.0';
+import { fondations, boutons, unites, fenetres, revision } from './labo-design-system.js?v=0.181.0';
+import { clic } from './labo-clic.js?v=0.181.0';
+import { cartesSecteur } from './labo-cartes.js?v=0.181.0';
+import { cartesRaretes, choixBoosters, dechirer, toutesLesCartes } from './labo-cartes-soir.js?v=0.181.0';
+import { patrouilleLabo } from './labo-patrouille.js?v=0.181.0';
+import { EFFETS } from './rendu3d.js?v=0.181.0';
+import { calqueEcussons } from './labo-ecussons.js?v=0.181.0';
+import { plancheEcussons } from './labo-ecussons-armes.js?v=0.181.0';
+import { gainTampon, gainCachets, gainFil, gainBordereau, victoireFanion, victoireTampon, victoireChevrons, victoireAube } from './labo-recompenses.js?v=0.181.0';
+import { maquetteBatiment, maquetteCamp } from './labo-batiments.js?v=0.181.0';
+import { BATIMENTS } from './data/batiments.js?v=0.181.0';
+import { JOURNAL } from './labo-journal.js?v=0.181.0';
+import { loadVersion } from './lib/app-update.js?v=0.181.0';
+import { maquetteEffets, maquetteAmbiance, maquetteEspace, maquetteBruitages } from './labo-son.js?v=0.181.0';
+import { calqueMoral } from './labo-moral.js?v=0.181.0';
+import { bilanTuiles } from './labo-donnees.js?v=0.181.0';
+import { finDePartie } from './labo-papiers.js?v=0.181.0';
+import { soiree3 } from './labo-soiree3.js?v=0.181.0';
+import { fiches2 } from './labo-fiches2.js?v=0.181.0';
+import { calqueEnnemis } from './labo-engins-ennemis.js?v=0.181.0';
+import { maquetteTranchees, NOTES_TRANCHEES, NOMS_TRANCHEES } from './labo-tranchees.js?v=0.181.0';
+import { maquetteFabrique } from './labo-fabrique.js?v=0.181.0';
+import { atelierTerrain } from './labo-atelier-terrain.js?v=0.181.0';
+import { entrees as encEntrees, lexiqueAZ, planche as encPlanche } from './labo-encyclopedie.js?v=0.181.0';
 
 document.documentElement.style.setProperty('--jeu-accent', ROLES.accent);
 const NOM = document.title.replace(/^Labo — /, ''); // le nom vient de la page (une apostrophe ne casse rien)
@@ -174,7 +174,14 @@ function poserColline(B, { dx = 0, dz = 0, r = 22, h = 9 }, cz) {
   }
 }
 
-function moteur(stage, { zoom = 3, pluie = false, gel = false, soldats = 600, cz = 185, camera = null, respiration = undefined, soldat = undefined, cadavre = undefined, morts = 0, effets = undefined, barrages = false, surLesArbres = false, vue = null, verdure = undefined, nuit = null, tombee = false, calque = null, bord = null, centre = null, finesse = 1, biseau = false, cratere = null, arbres = undefined, saison = null, jours = undefined, versLesArbres = false, buissons = undefined, versLesBuissons = false, lumiere = null, colline = null, journee = null, grades = undefined, parade = false, boue = null, variete = undefined, pilote = null, apres = null, demarches = undefined, suivreMarche = false } = {}) {
+// Le bord de la carte (v0.181.0) : la crête, vue depuis l'ouest au-delà du bord (là où le champ finissait en marche), et deux autres vues
+function vuesDuBord(stage, bord) {
+  const VUES = [['Le bord, de dehors', -1.57, 0.25, 2, 40, 232], ['Vers le lointain', 1.57, 0.3, 1, 200, 240], ['De haut', 0.45, 0.8, 0, 140, 250]];
+  const aller = ([, yaw, tg, zoom, cx, cz]) => { const r = window.__laboRendu; if (!r) return; r.placerCamera(yaw, tg); r.vue.zoom = zoom; r.vue.cx = cx; r.vue.cz = cz; };
+  stage.append(el('p', {}, ...VUES.map(v => el('button', { className: 'essai', textContent: v[0], onclick: () => aller(v) }))));
+  moteur(stage, { zoom: VUES[0][3], soldats: 400, bord, secteur: 'crete', centre: [VUES[0][4], VUES[0][5]], vue: { yaw: VUES[0][1], tangage: VUES[0][2] } });
+}
+function moteur(stage, { zoom = 3, pluie = false, gel = false, soldats = 600, cz = 185, camera = null, respiration = undefined, soldat = undefined, cadavre = undefined, morts = 0, effets = undefined, barrages = false, surLesArbres = false, vue = null, verdure = undefined, nuit = null, tombee = false, calque = null, bord = null, centre = null, finesse = 1, biseau = false, cratere = null, arbres = undefined, saison = null, jours = undefined, versLesArbres = false, buissons = undefined, versLesBuissons = false, lumiere = null, colline = null, journee = null, grades = undefined, parade = false, boue = null, variete = undefined, pilote = null, apres = null, demarches = undefined, suivreMarche = false, secteur = undefined } = {}) {
   reglerVerdure(verdure);                                   // le sol vert (apparence.js) : avant que le sol ne se peigne
   const boite = el('div'); boite.style.cssText = 'position:relative;width:100%;height:min(70vh,560px);overflow:hidden';
   const canvas = el('canvas'); canvas.style.cssText = 'position:absolute;left:0;top:0;image-rendering:pixelated';
@@ -220,7 +227,7 @@ function moteur(stage, { zoom = 3, pluie = false, gel = false, soldats = 600, cz
   } }))));
   let raf = 0, rendu = null, fini = false;
   (async () => {
-    const B = nouvelleBataille(5, R, { soldats, jours: journee?.jours ?? jours, ...(journee ? { saison: journee.saison } : {}) });
+    const B = nouvelleBataille(5, R, { soldats, jours: journee?.jours ?? jours, ...(journee ? { saison: journee.saison } : {}), ...(secteur ? { secteur } : {}) });
     if (tombee) B.etat.phase = 'nuit';                       // la nuit : l'obscurité du jeu, ses lanternes
     if (pluie || gel) {
       // une journée de pluie sur un champ labouré, calculée d'un coup
@@ -240,6 +247,7 @@ function moteur(stage, { zoom = 3, pluie = false, gel = false, soldats = 600, cz
     ordonnerMarche(B, B.etat.regiments.filter(r => r.camp === 0).slice(2, 6).map(r => r.id), B.etat.marges.x + 200, B.etat.marges.y + 175);
     rendu = await creerRendu(canvas, { mesure: true, camera, respiration, soldat, cadavre, effets, bord, arbres, buissons: buissons ? {} : null, grades });
     if (fini) { rendu.detruire(); return; }
+    window.__laboRendu = rendu;                              // (les scripts de capture du labo)
     if (nuit) rendu.styleNuit = nuit;
     rendu.finesse = finesse;
     if (boue != null) rendu.boueSoldats = boue;
@@ -461,6 +469,11 @@ const GROUPES = [
   { id: 'terrain', title: 'Terrain et engins', topics: [
     { id: 'atelier-terrain', title: 'Atelier de terrain', variants: [
       { title: 'Heures, saisons et météo', status: 'actuelle', depuis: '0.134.9', note: 'Le rendu du jeu sur une vraie bataille, avec des curseurs : l\'heure (de 6 h à 18 h) ou la nuit, la saison, le temps qu\'il fait, le réglage « Éclairage » (bas, moyen, haut), le zoom, l\'inclinaison de la caméra (jusqu\'à l\'horizon, pour voir le ciel) et sa rotation. Le temps peut passer (un jour en une minute) et des obus tomber au centre de la vue (les éclairs, les incendies et, la nuit, les fusées).', render: s => atelierTerrain(s, R, el) },
+    ] },
+    { id: 'bord', title: 'Le bord de la carte', variants: [
+      { title: 'Le bord d\'aujourd\'hui', status: 'actuelle', depuis: '0.36.7', note: "Le jeu aujourd'hui : au-delà du terrain, un plan plat posé sous lui (le faux terrain), ses plaques et ses fleuves qui continuent, la brume qui mange le lointain. Le bord du champ se dissout dans ses couleurs, mais le relief s'arrête : une colline coupée net, une marche. Le secteur de la crête, vu de l'ouest au-delà du bord : le champ finit en marche, posé comme une dalle. Trois vues aux boutons : le bord de dehors, le lointain, de haut.", render: s => vuesDuBord(s, 'faux-ciel') },
+      { title: 'Le relief et le sol continuent', status: 'candidate', depuis: '0.181.0', note: "PROPOSITION (Jérôme, 4 déc. : « le bord de la carte », C1 et C2 de docs/chantiers/batiments-et-cartes.md). Le faux terrain n'est plus un plan : une grille qui prolonge LE MÊME relief que le champ (le bruit de la graine, la crête, les retouches du secteur), collée sous le bord du champ puis rejoignant le relief en 40 m ; plus de marche. Ses cases font 4 m près du bord, puis 16 et 240 m (la brume mange le lointain). Les versants sont un peu plus clairs ou plus sombres selon la lumière ; un lac ou un fleuve qui touche le bord continue, à son niveau. Coût : une grille d'environ 31 000 triangles (×1,15 sur 200 000 tout dézoomé), faite une fois par bataille.", render: s => vuesDuBord(s, 'relief') },
+      { title: 'Et le front continue', status: 'candidate', depuis: '0.181.0', note: "PROPOSITION (C5). Le relief de la variante précédente, et le front des secteurs voisins, à l'est et à l'ouest : chaque ligne, la nôtre et la leur, continue au-delà du bord en suivant son propre tracé (ses ondulations, la courbe du camp), avec une traverse tous les 10 m et un boyau tous les 70 m environ ; elles reprennent au bord du terrain, pas au bout de nos tranchées : entre les deux, les marges du secteur (220 m) restent vides ; le no man's land entre les deux premières lignes est criblé de cratères, de moins en moins serrés en s'éloignant. Peint sur le sol (aucun objet de plus) ; personne n'y vit. La suite possible : des lueurs d'obus au loin, la nuit.", render: s => vuesDuBord(s, 'front') },
     ] },
     { id: 'tranchees', title: 'Les tranchées', variants: [
       { title: NOMS_TRANCHEES.A, status: 'actuelle', depuis: '0.88.1', note: `${NOTES_TRANCHEES.A} Trois tronçons de la première ligne : intact, légèrement détruit (six 75 et deux 155), complètement détruit (quatorze 155 et six 75) ; chacun dit son état et sa solidité (la barre du coin de l'écran, v0.84.0). Le tableau dessous donne le coût de chaque niveau et le bouton « Mesurer dans la scène » le dessin entier.`, render: s => maquetteTranchees(s, R, 'A') },
