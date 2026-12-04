@@ -43,12 +43,14 @@ test('le tirage est pur (même graine, même soir : même offre) et suit les rè
   assert.ok(!rar.peuCommun && rar.commun > rar.rare && rar.rare > rar.epique);
 });
 
-test('sans doublon : une famille réduite par la campagne fait un paquet plus petit, jamais deux fois la même carte (Jérôme, 4 déc.)', () => {
+test('sans doublon : une famille réduite par la campagne fait un paquet plus petit, jamais deux fois la même carte ; jamais un paquet d\'une seule carte (Jérôme, 4 déc.)', () => {
   const famille = ORDRE_FAMILLES[0], ids = cartesProposables(famille, {}, null).map(C => C.id);
   const exclues = Object.keys(CARTES).filter(id => CARTES[id].famille === famille && id !== ids[0] && id !== ids[1]);
+  const seule = Object.keys(CARTES).filter(id => CARTES[id].famille === famille && id !== ids[0]);      // une seule carte : la famille n'est plus proposée
+  for (let s = 1; s <= 100; s++) assert.ok(!tirerOffre(5, s, {}, seule).paquets.some(p => p.famille === famille));
   for (let s = 1; s <= 300; s++) for (const p of tirerOffre(5, s, {}, exclues).paquets) {
     assert.equal(new Set(p.cartes.map(([id]) => id)).size, p.cartes.length);
-    if (p.famille === famille) assert.ok(p.cartes.length <= 2 && p.cartes.length >= 1, JSON.stringify(p.cartes));
+    if (p.famille === famille) assert.equal(p.cartes.length, 2, JSON.stringify(p.cartes));
   }
 });
 

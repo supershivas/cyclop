@@ -4,10 +4,10 @@
 // s'expliquent au survol (la bulle et la place de son image : le glossaire du document).
 // Trois façons de dessiner le paquet, trois ouvertures, trois façons de dessiner la carte. Couleurs : la palette du jeu, plus celles des raretés
 // (l'exception des objets parachutés, RARETES_COULEURS) et la brillance du mythique. `prefers-reduced-motion` : tout est posé d'un coup.
-import { PALETTE as P, RARETES_COULEURS as RC, RARETES_BRILLANCE } from './palette.js?v=0.176.9';
-import { RARETES } from './data/largages.js?v=0.176.9';
-import { IMAGES_CARTES } from './data/cartes-images.js?v=0.176.9';
-import { CARTES as CARTES_JEU, FAMILLES_CARTES, GLOSSAIRE_CARTES, ORDRE_RARETES_CARTES, RARETES_CARTES } from './data/cartes.js?v=0.176.9';
+import { PALETTE as P, RARETES_COULEURS as RC, RARETES_BRILLANCE } from './palette.js?v=0.176.10';
+import { RARETES } from './data/largages.js?v=0.176.10';
+import { IMAGES_CARTES } from './data/cartes-images.js?v=0.176.10';
+import { CARTES as CARTES_JEU, FAMILLES_CARTES, GLOSSAIRE_CARTES, ORDRE_RARETES_CARTES, RARETES_CARTES } from './data/cartes.js?v=0.176.10';
 
 const reduit = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 const el = (tag, cls = '', ...kids) => { const e = document.createElement(tag); if (cls) e.className = cls; e.append(...kids.flat().filter(k => k != null)); return e; };
@@ -746,6 +746,9 @@ export function deroulerOuverture(table, p, { u, graine, vivant = () => true, su
       carteEl.getAnimations().forEach(a => a.cancel());
       carteEl.style.position = 'static';
       place.append(carteEl); place.style.zIndex = 10 + k; table.append(place);
+      // la lumière et les rayons s'éteignent dès que la première carte se pose (Jérôme, 4 déc. : « les rais de lumière ne cachent pas les cartes à l'ouverture » ;
+      // le sachet passe au-dessus des cartes posées, z-index 60 : allumés jusqu'à la fin, ils les voilaient)
+      if (k === 0) for (const x of [lumiere, rayons].filter(Boolean)) anim(x, [{ opacity: getComputedStyle(x).opacity }, { opacity: 0 }], { duration: 300, fill: 'forwards' });
       const f = eventail(k), cx = boite.width / 2 + f.x - 75 - (rc.left - boite.left), cy = 30 + f.y - (rc.top - boite.top);
       anim(place, [{ transform: 'translate(0,0) rotate(0)' }, { transform: `translate(${cx.toFixed(1)}px,${cy.toFixed(1)}px) rotate(${f.a}deg)` }], { duration: 420 });
       // en se posant, elle se cabre puis retombe à plat : son relief et ses reflets jouent
@@ -762,7 +765,6 @@ export function deroulerOuverture(table, p, { u, graine, vivant = () => true, su
     }
     if (!vivant()) return;
     anim(b, [{ transform: 'translateY(0)', opacity: 1 }, { transform: 'translateY(120px)', opacity: 0 }], { duration: 500, easing: 'ease-in' });
-    for (const x of [lumiere, rayons].filter(Boolean)) anim(x, [{ opacity: getComputedStyle(x).opacity }, { opacity: 0 }], { duration: 400 });
     b.style.pointerEvents = 'none';
     const faces = [...table.querySelectorAll('.bo-place .cs-carte')];
     surChoix(faces, cartes);

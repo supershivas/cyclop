@@ -1,5 +1,9 @@
 # Journal des versions
 
+## 0.176.10 — 2026-12-04
+- Édition itch : jamais un paquet d'une seule carte, une famille n'est proposée qu'avec deux cartes au moins
+- À l'ouverture d'un paquet, la lumière et les rayons s'éteignent dès que la première carte se pose : ils ne cachent plus les cartes
+
 ## 0.176.9 — 2026-12-04
 - Édition itch : un paquet du soir ne contient jamais deux fois la même carte ; une famille qui a peu de cartes débloquées fait un paquet plus petit
 

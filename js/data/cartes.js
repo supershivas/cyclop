@@ -32,6 +32,7 @@ export const PAQUETS = {
 export const SOIR_CARTES = {
   familles: 3,           // paquets proposés chaque soir
   cartes: [3, 5],        // cartes par paquet (au hasard, bornes comprises)
+  minimum: 2,           // une famille n'est proposée que si elle a encore au moins ce nombre de cartes (Jérôme, 4 déc. : un paquet d'une seule carte, non)
 };
 
 // Les raretés des cartes : celles des largages, sans le peu commun (Jérôme, 2 déc., v0.176.0 : « enlever un niveau de rareté » ; les caisses gardent les six).
