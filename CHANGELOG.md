@@ -1,5 +1,9 @@
 # Journal des versions
 
+## 0.178.1 — 2026-12-04
+- Labo : les bâtiments brûlent ; un obus allume parfois le bois, le feu gagne, ronge et fait tomber ; la pierre noircit, les gravats couvent
+- Labo : la description des bâtiments tient en deux lignes, la vue est visible
+
 ## 0.178.0 — 2026-12-04
 - Labo : les bâtiments du champ (maison, ferme, église) s'effondrent sous les obus, ce qui n'est plus porté tombe
 - Labo : les gravats restent et s'usent ; une route pavée et un chemin de terre se creusent de trous

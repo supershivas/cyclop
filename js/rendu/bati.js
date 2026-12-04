@@ -2,12 +2,26 @@
 // `boitesPiece` (pur, sans THREE) décompose une pièce en boîtes selon son état et le STYLE des dégâts : `bloc` null (A : un pan d'un mètre, le trou
 // en cadre), 0.5 (B : blocs de 50 cm) ou 0.25 (C : blocs de 25 cm) ; les blocs voisins de même couleur d'un rang sont fusionnés. `monterBati` (THREE)
 // pose les boîtes en instances (une par couleur), fait basculer les pièces qui tombent, puis dessine leurs gravats au sol.
-import { COULEURS_BATI as K } from '../palette.js?v=0.178.0';
-import { MATERIAUX } from '../data/bati.js?v=0.178.0';
-import { etatPiece } from '../bati.js?v=0.178.0';
-import { hash2 } from '../lib/rng.js?v=0.178.0';
+import { COULEURS_BATI as K } from '../palette.js?v=0.178.1';
+import { MATERIAUX } from '../data/bati.js?v=0.178.1';
+import { etatPiece } from '../bati.js?v=0.178.1';
+import { hash2 } from '../lib/rng.js?v=0.178.1';
 
 const coul = c => (c && c[0] === '#') ? c : (K[c] ?? K[{ plancher: 'boisClair', cheminee: 'brique' }[c]] ?? '#ff00ff');
+// le feu (js/bati.js, `bruler`) : le bois charbonne vers CHARBON, la pierre noircit vers SUIE, par quarts (peu de matières) ; les braises luisent
+const CHARBON = '#1d1916', SUIE = '#2c2724', BRAISES = ['#b8461f', '#d9752c'];
+const LUEURS = new Set(BRAISES);
+const melange = new Map();
+function noircir(hex, f, vers) {
+  if (f <= 0) return hex;
+  const cle = hex + vers + f;
+  if (!melange.has(cle)) {
+    const a = parseInt(hex.slice(1), 16), b = parseInt(vers.slice(1), 16), m = (s) => Math.round(((a >> s) & 255) * (1 - f) + ((b >> s) & 255) * f);
+    melange.set(cle, '#' + ((m(16) << 16) | (m(8) << 8) | m(0)).toString(16).padStart(6, '0'));
+  }
+  return melange.get(cle);
+}
+const quart = v => Math.round(Math.min(1, v ?? 0) * 4) / 4;
 const FACE_N = { S: [0, -1], N: [0, 1], O: [-1, 0], E: [1, 0] };
 
 // l'ouverture d'un pan : [u0, u1, v0, v1] (u le long du mur, 0 à 1 ; v la hauteur, 0 à h)
@@ -31,7 +45,8 @@ const trou = (p, h) => ({ uc: 0.25 + 0.5 * hash2(p.k, 1, 61), vc: h * (0.22 + 0.
 export function boitesPiece(b, p, style) {
   const C = b.corps[p.c], e = etatPiece(p), out = [];
   if (e === 3) return out;
-  const B = (x, y, z, w, h, d, c, rx = 0, ry = 0) => { if (w > 0.005 && h > 0.005 && d > 0.005) out.push({ x, y, z, w, h, d, c: coul(c), rx, ry }); };
+  const fb = quart((p.brule ?? 0) * 1.15) * 0.9, fs = quart(p.suie) * 0.7;
+  const B = (x, y, z, w, h, d, c, rx = 0, ry = 0) => { if (w > 0.005 && h > 0.005 && d > 0.005) out.push({ x, y, z, w, h, d, c: noircir(noircir(coul(c), fs, SUIE), fb, CHARBON), rx, ry }); };
   switch (p.type) {
     case 'mur': case 'pignon': murEnBoites(b, C, p, e, style, B); break;
     case 'plancher': plancherEnBoites(b, C, p, e, style, B); break;
@@ -226,7 +241,8 @@ function meubleEnBoites(p, B) {
 // ─── Les gravats : un tas bas et des morceaux tirés du numéro de la pièce, autour de là où elle est tombée ; un pan entier couché, parfois.
 // Usés par les coups suivants (`g.usure`, js/bati.js) : plus de morceaux, plus petits, plus étalés, le tas plus plat, le pan couché brisé. ───
 export function boitesGravat(g, sol) {
-  const out = [], u = g.usure ?? 0, k = g.coups ?? 0, petit = 1 / (1 + 0.55 * u);
+  const out0 = [], u = g.usure ?? 0, k = g.coups ?? 0, petit = 1 / (1 + 0.55 * u);
+  const out = { push: o => { if (g.brule) o.c = noircir(o.c, quart(g.brule) * 0.85, CHARBON); out0.push(o); } };
   const n = Math.max(3, Math.min(30, Math.round(g.vol * 6 * (1 + 0.7 * u)))), rr = (0.45 + Math.sqrt(g.vol) * 0.6) * (1 + 0.45 * u);
   if (g.vol > 0.3 && g.type !== 'meuble') {                       // le tas : bas, plus plat à chaque coup
     const h = Math.min(0.55, 0.12 + g.vol * 0.09) * petit, a = hash2(g.n, k, 90) * Math.PI;
@@ -249,7 +265,12 @@ export function boitesGravat(g, sol) {
     const x = g.x + (hash2(g.n, 3, 97) - 0.5), z = g.z + (hash2(g.n, 4, 97) - 0.5), long = (2 + hash2(g.n, 5, 97) * 2) * (u >= 1 ? 0.5 : 1);
     out.push({ x, y: sol(x, z) + 0.2, z, w: 0.14, h: 0.14, d: long, c: coul('bois'), rx: 0.3 * (hash2(g.n, 6, 97) - 0.3), ry: hash2(g.n, 7, 97) * Math.PI + k });
   }
-  return out;
+  if (g.braise > 0) {                                            // les braises : des morceaux qui luisent dans le tas, de moins en moins
+    const nb = Math.ceil(Math.min(8, 2 + g.vol * 3) * Math.min(1, g.braise / 20)), rr = 0.3 + Math.sqrt(g.vol) * 0.5;
+    for (let q = 0; q < nb; q++) { const a = hash2(g.n, q, 120) * Math.PI * 2, d = rr * Math.sqrt(hash2(g.n, q, 121)), x = g.x + Math.cos(a) * d, z = g.z + Math.sin(a) * d, t = 0.12 + 0.18 * hash2(g.n, q, 122);
+      out0.push({ x, y: sol(x, z) + t * 0.5, z, w: t * 1.4, h: t * 0.6, d: t, c: BRAISES[q % 2], rx: 0, ry: a }); }
+  }
+  return out0;
 }
 
 /* Le bâtiment dans la scène. `sol(bx, bz)` : la hauteur du sol (m) dans le repère du bâtiment, relative à sa base. Rend
@@ -259,7 +280,7 @@ export function monterBati(THREE, b, style0, sol) {
   const racine = new THREE.Group(), statique = new THREE.Group(), chutes = new THREE.Group();
   racine.add(statique, chutes);
   const geo = new THREE.BoxGeometry(1, 1, 1), mats = new Map();
-  const mat = c => { if (!mats.has(c)) mats.set(c, new THREE.MeshLambertMaterial({ color: new THREE.Color(c) })); return mats.get(c); };
+  const mat = c => { if (!mats.has(c)) mats.set(c, LUEURS.has(c) ? new THREE.MeshBasicMaterial({ color: new THREE.Color(c) }) : new THREE.MeshLambertMaterial({ color: new THREE.Color(c) })); return mats.get(c); };
   const corpsM = b.corps.map(C => new THREE.Matrix4().compose(new THREE.Vector3(C.ox, 0, C.oz), new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), (C.rot & 3) * Math.PI / 2), new THREE.Vector3(1, 1, 1)));
   const m4 = new THREE.Matrix4(), q4 = new THREE.Quaternion(), e3 = new THREE.Euler(0, 0, 0, 'YXZ'), v3 = new THREE.Vector3(), s3 = new THREE.Vector3();
   const matriceBoite = (o, base) => { e3.set(o.rx, o.ry, 0); q4.setFromEuler(e3); m4.compose(v3.set(o.x, o.y, o.z), q4, s3.set(o.w, o.h, o.d)); return base ? m4.premultiply(base) : m4; };

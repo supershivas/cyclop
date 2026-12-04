@@ -62,3 +62,20 @@ export const SORTES_BATI = {
     meubles: { nef: ['banc'], choeur: ['autel', 'chaire'] },
   },
 };
+
+// Le feu (Jérôme, 4 déc. : « il y a des incendies à ajouter »). Un obus allume parfois ce qui brûle ; le feu ronge la pièce, gagne ses voisines
+// (plus vite vers le haut), noircit la pierre autour ; une pièce rongée tombe, et ce qu'elle portait avec elle ; ses gravats couvent un moment.
+// Des durées de labo, en secondes (un vrai incendie dure des heures) : une maison de bois brûle en deux à trois minutes.
+export const FEU_BATI = {
+  pas: 0.5,                                                     // la règle avance par pas fixes (rejouable : même dt cumulé, mêmes pas)
+  // ce qui brûle, et combien (0 : rien) ; les murs de pierre ne brûlent pas, ils noircissent (`suie`)
+  combustible: { plancher: 1, charpente: 1.1, meuble: 1, foin: 2.2, chaume: 1.6, planches: 1.2, colombage: 0.6, tuile: 0, ardoise: 0 },
+  allumage: { '75': 0.18, '155': 0.3, '220': 0.42 },           // la chance qu'un coup allume une pièce qui brûle (× combustible × la force du coup)
+  duree: { meuble: 35, plancher: 70, ferme: 85, toit: 45, mur: 90, pignon: 90, lucarne: 45, fleche: 80, autre: 60 },
+  tenue: 0.8,                                                   // une pièce tombe quand elle a brûlé 80 % de sa durée
+  gagne: 0.022,                                                 // par seconde et par voisine qui brûle (× son combustible)
+  monte: 2.2,                                                   // vers le haut, le feu gagne plus vite
+  portee: 0.7,                                                  // deux pièces se touchent si leurs centres sont à moins de r + r' + portee
+  suie: 0.05,                                                   // la pierre qui touche une pièce en feu noircit de tant par seconde
+  braises: 45,                                                  // les gravats de ce qui a brûlé couvent (s)
+};

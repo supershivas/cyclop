@@ -1,7 +1,7 @@
 // Les bâtiments du champ et les routes (labo, 4 déc. 2026 : js/bati.js, js/routes.js) : la graine fait le bâtiment, un obus l'abîme, ce qui
 // n'est plus porté tombe, les gravats s'usent ; une route prend ses trous. Logique pure, sans navigateur.
 import { readFileSync } from 'node:fs';
-import { genererBati, abimer, debout, user, contient, sommet, etatPiece } from '../js/bati.js';
+import { genererBati, abimer, debout, user, contient, sommet, etatPiece, allumer, bruler, enFeu, foyers, combustible } from '../js/bati.js';
 import { genererRoute, abimerRoute, trace, cellules, etatCellule } from '../js/routes.js';
 import { boitesPiece, boitesGravat } from '../js/rendu/bati.js';
 import { boitesRoute } from '../js/rendu/routes.js';
@@ -62,6 +62,39 @@ test('les boîtes du dessin : finies, aux trois styles, à tous les états ; l\'
     for (const st of [{ bloc: null }, { bloc: 0.5 }, { bloc: 0.25 }]) for (const p of b.pieces) for (const o of boitesPiece(b, p, st)) assert.ok(fini(o) && o.w > 0 && o.h > 0 && o.d > 0, `${s} ${p.type} ${etatPiece(p)}`);
     assert.ok(debout(b) < b.pieces.length);
   }
+});
+
+group('le feu');
+const premierMeuble = b => b.pieces.find(p => p.type === 'meuble' && combustible(p)).k;
+test('un meuble allumé embrase la maison, puis le feu s\'éteint ; la pierre noircit sans brûler ; le bois tombe, et ce qu\'il portait', () => {
+  const b = genererBati('maison', 1); assert.ok(allumer(b, premierMeuble(b)));
+  let max = 0; for (let t = 0; t < 400; t++) { bruler(b, 1); max = Math.max(max, enFeu(b)); }
+  assert.ok(max > 20, `au plus ${max} pièces en flammes`); assert.equal(enFeu(b), 0, 'éteint au bout de 400 s');
+  assert.ok(b.pieces.filter(p => p.cause === 'feu').length > 10);
+  for (const p of b.pieces) if (!combustible(p)) assert.ok(!(p.brule > 0) && p.cause !== 'feu', `${p.type} ${p.mat} ne brûle pas`);
+  assert.ok(b.pieces.some(p => !combustible(p) && p.suie > 0.5), 'la pierre noircit');
+  assert.ok(b.gravats.some(g => g.brule > 0), 'des gravats charbonnés');
+  for (const p of b.pieces) if (!p.tombe && p.appuis.length) assert.ok(p.appuis.some(gr => gr.every(k => k >= 0 && !b.pieces[k].tombe)), 'tout ce qui est debout est porté');
+});
+test('le feu est rejouable : même dt cumulé, même incendie, que la règle avance par 1 s ou par 1/60 s', () => {
+  const a = genererBati('ferme', 2), c = genererBati('ferme', 2);
+  allumer(a, premierMeuble(a)); allumer(c, premierMeuble(c));
+  for (let t = 0; t < 120; t++) bruler(a, 1);
+  for (let t = 0; t < 120 * 64; t++) bruler(c, 1 / 64);
+  assert.equal(photo(a), photo(c));
+});
+test('un obus allume parfois le bois ; sans feu rien ne bouge ; les foyers sont où brûlent les pièces', () => {
+  const b = genererBati('maison', 6), n = b.pieces.length; bruler(b, 100); assert.equal(debout(b), n);
+  let pris = 0; for (let k = 0; k < 40 && !pris; k++) { const C = b.corps[0]; pris += abimer(b, 1 + (k * 3) % C.L, 1.2, C.P / 2, '220', 50 + k).allumees ?? 0; }
+  assert.ok(pris > 0, 'un 220 au cœur d\'une maison finit par allumer quelque chose');
+  bruler(b, 5);
+  const f = foyers(b); assert.ok(f.length > 0 && f.every(o => Number.isFinite(o.x + o.y + o.z + o.n)));
+});
+test('le dessin du feu : bois charbonné, braises ; boîtes finies', () => {
+  const b = genererBati('maison', 4); allumer(b, premierMeuble(b));
+  for (let t = 0; t < 70; t++) { bruler(b, 1); for (const p of b.pieces) for (const o of boitesPiece(b, p, { bloc: 0.5 })) assert.ok(fini(o) && /^#[0-9a-f]{6}$/.test(o.c)); }
+  const g = b.gravats.find(g => g.braise > 0); assert.ok(g, 'un tas couve');
+  assert.ok(boitesGravat(g, () => 0).some(o => o.c === '#b8461f' || o.c === '#d9752c'), 'des braises');
 });
 
 group('routes');

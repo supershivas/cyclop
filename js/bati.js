@@ -10,8 +10,8 @@
    Repères : chaque corps a le sien (x le long du faîtage, de 0 à L ; z en travers, de 0 à P ; y vers le haut depuis le sol) ; le bâtiment
    place ses corps (`ox`, `oz`, `rot` en quarts de tour : bx = ox + x cos + z sin, bz = oz − x sin + z cos, la rotation de three.js autour de y).
    Les coups (`abimer`) se donnent dans le repère du bâtiment ; le dessin (rendu/bati.js) le pose dans le monde. */
-import { hash2 } from './lib/rng.js?v=0.178.0';
-import { MATERIAUX, DEGATS_BATI, SEUILS_BATI, MEUBLES, SORTES_BATI, USURE_GRAVATS } from './data/bati.js?v=0.178.0';
+import { hash2 } from './lib/rng.js?v=0.178.1';
+import { MATERIAUX, DEGATS_BATI, SEUILS_BATI, MEUBLES, SORTES_BATI, USURE_GRAVATS, FEU_BATI } from './data/bati.js?v=0.178.1';
 
 // ─── Les tirages : une suite de nombres de la graine (hash2), jamais le hasard du navigateur ───
 function tireur(graine, sel) {
@@ -322,7 +322,10 @@ function tomber(b, p, dir, cause, res) {
   const vol = t === 'toit' ? p.w * p.d * p.h : t === 'meuble' ? p.w * p.h * p.d * 0.35 : t === 'ferme' ? 0.5 : p.w * p.h * p.d;
   const couleur = t === 'meuble' || t === 'ferme' ? 'bois' : t === 'plancher' ? 'plancher' : t === 'cheminee' ? (p.couleur ?? 'brique') : (MATERIAUX[p.mat].couleur ?? 'bois');
   const dessous = t === 'meuble' || t === 'ferme' || t === 'plancher' ? 'bois' : MATERIAUX[p.mat]?.dessous ?? couleur;
-  b.gravats.push({ x: p.bx + dir[0] * portee, z: p.bz + dir[1] * portee, vol, couleur, dessous, n: p.k, type: t, dalle: t === 'mur' && hash2(p.k, b.coups, 77) < 0.45, w: p.w, h: p.h, d: p.d, nb: p.nb, dir });
+  const g = { x: p.bx + dir[0] * portee, z: p.bz + dir[1] * portee, vol, couleur, dessous, n: p.k, type: t, dalle: t === 'mur' && hash2(p.k, b.coups, 77) < 0.45, w: p.w, h: p.h, d: p.d, nb: p.nb, dir };
+  if (p.feu >= 0) { g.braise = FEU_BATI.braises; g.brule = Math.max(0.6, p.brule ?? 0); g.dalle = false; }       // ce qui tombe en flammes couve au sol
+  else if (p.brule) g.brule = p.brule;
+  b.gravats.push(g);
   res.tombees.push({ k: p.k, dir, cause });
 }
 
@@ -374,6 +377,8 @@ export function abimer(b, x, y, z, cal, n) {
     if (dist >= D.r) continue;
     const dmg = D.d * (1 - dist / D.r) ** 1.5 * (0.7 + 0.6 * hash2(n, p.k, 311));
     p.pv = Math.max(0, p.pv - dmg); res.touchees++;
+    const cb = combustible(p);
+    if (cb && p.feu === undefined && hash2(n, p.k, 601) < FEU_BATI.allumage[cal] * cb * (1 - dist / D.r)) { p.feu = 0; res.allumees = (res.allumees ?? 0) + 1; }
     if (!p.coup || dmg > p.coup.d) p.coup = { x, y, z, d: dmg, n };
     if (p.pv <= 0) tomber(b, p, direction(b, p, x, z, true), 'coup', res);
     else if (p.type === 'meuble' && etatPiece(p) >= 1 && !p.renverse && p.meuble !== 'autel' && p.meuble !== 'cloche') p.renverse = 1 + Math.floor(hash2(n, p.k, 7) * 4);
@@ -411,4 +416,72 @@ export function user(b, graine, nombre = 6) {
     out.push(abimer(b, x, sommet(b, x, z), z, cal, 100000 + graine * 37 + k));
   }
   return out;
+}
+
+// ─── Le feu (Jérôme, 4 déc. : « il y a des incendies à ajouter » ; les nombres : FEU_BATI) ───
+// p.feu : secondes depuis qu'elle brûle (absent : jamais allumée ; −1 : éteinte, rien à brûler) ; p.brule : 0 à 1, la part consumée ;
+// p.suie : 0 à 1, la pierre noircie ; g.braise : secondes qu'un tas couve encore ; g.brule : le tas charbonné.
+export function combustible(p) {
+  const F = FEU_BATI.combustible;
+  if (p.type === 'meuble') return p.meuble === 'foin' ? F.foin : p.meuble === 'cloche' || p.meuble === 'poele' ? 0 : F.meuble;
+  return F[p.mat] ?? 0;
+}
+// les voisines de chaque pièce (une fois par bâtiment : quelques centaines de pièces)
+function voisines(b) {
+  if (b.voisines) return b.voisines;
+  const P = b.pieces, port = FEU_BATI.portee;
+  b.voisines = P.map(p => { const l = []; for (const q of P) if (q !== p && Math.hypot(q.bx - p.bx, q.by - p.by, q.bz - p.bz) < p.r + q.r + port) l.push(q.k); return l; });
+  return b.voisines;
+}
+// allume la pièce k (le labo : « Mettre le feu ») ; rend vrai si elle a pris
+export function allumer(b, k) {
+  const p = b.pieces[k];
+  if (!p || p.tombe || p.feu !== undefined || !combustible(p)) return false;
+  p.feu = 0; b.version++; return true;
+}
+// les pièces qui brûlent
+export const enFeu = b => b.pieces.filter(p => !p.tombe && p.feu >= 0).length;
+// un ton tiré de brule et suie, par quarts : le dessin n'est refait que s'il change
+const ton = p => Math.round((p.brule ?? 0) * 4) * 8 + Math.round((p.suie ?? 0) * 4);
+
+/* Le feu avance de dt secondes (par pas fixes de FEU_BATI.pas). Rend { tombees, change } comme `abimer` (`cause` « feu » ou « appui »),
+   `change` : un ton a changé (le dessin est à refaire). */
+export function bruler(b, dt) {
+  const F = FEU_BATI, res = { tombees: [], gravats: 0, change: false };
+  b.feuT = (b.feuT ?? 0) + dt;
+  while (b.feuT >= F.pas) {
+    b.feuT -= F.pas; b.pasFeu = (b.pasFeu ?? 0) + 1;
+    const s = b.pasFeu, V = voisines(b), prend = [];
+    for (const g of b.gravats) if (g.braise > 0) { g.braise = Math.max(0, g.braise - F.pas); if (!g.braise) res.change = true; }
+    for (const p of b.pieces) {
+      if (p.tombe || !(p.feu >= 0)) continue;
+      const t0 = ton(p), duree = F.duree[p.type] ?? F.duree.autre;
+      p.feu += F.pas; p.brule = Math.min(1, p.feu / duree);
+      p.pv = Math.max(0, p.pv - p.pv0 * F.pas / (duree * F.tenue));
+      for (const k of V[p.k]) {
+        const q = b.pieces[k];
+        if (q.tombe || q.feu !== undefined) continue;
+        const cq = combustible(q);
+        if (!cq) { const t1 = ton(q); q.suie = Math.min(1, (q.suie ?? 0) + F.suie * F.pas); if (ton(q) !== t1) res.change = true; continue; }
+        if (hash2(s, q.k * 7 + p.k, 611) < F.gagne * cq * (q.by > p.by + 0.3 ? F.monte : 1) * F.pas) prend.push(q);
+      }
+      if (p.pv <= 0) tomber(b, p, direction(b, p, 0, 0, false), 'feu', res);
+      else if (p.brule >= 1) p.feu = -1;
+      if (ton(p) !== t0) res.change = true;
+    }
+    for (const q of prend) if (q.feu === undefined) { q.feu = 0; res.change = true; }
+    if (res.tombees.length) cascade(b, res);
+  }
+  if (res.tombees.length || res.change) b.version++;
+  return res;
+}
+// où sont les flammes : les pièces qui brûlent et les tas qui couvent, regroupés par cases de 2,5 m (repère du bâtiment) ; { x, y, z, n, haut }
+export function foyers(b) {
+  const m = new Map(), mettre = (x, y, z, f) => {
+    const cle = `${Math.round(x / 2.5)},${Math.round(y / 3)},${Math.round(z / 2.5)}`, e = m.get(cle);
+    if (e) e.n += f; else m.set(cle, { x, y, z, n: f, cle });
+  };
+  for (const p of b.pieces) if (!p.tombe && p.feu >= 0) mettre(p.bx, p.by, p.bz, 1 - 0.6 * (p.brule ?? 0) ** 2);
+  for (const g of b.gravats) if (g.braise > 0) mettre(g.x, 0.3, g.z, 0.4 * g.braise / FEU_BATI.braises);
+  return [...m.values()];
 }

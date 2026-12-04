@@ -2,6 +2,9 @@
 // Une entrée par version qui touche au labo, la plus récente en haut. `ref` : « sujet-Lettre » (la lettre est celle de la variante,
 // A étant l'actuelle). À chaque changement du labo : une entrée ici, avec `depuis` sur les variantes ajoutées ou changées (labo.js).
 export const JOURNAL = [
+  { version: '0.178.1', date: '2026-12-04', items: [
+    { genre: 'nouveau', texte: 'Les incendies : un obus allume parfois le bois, le chaume, le foin ; le feu gagne, ronge et fait tomber, la pierre noircit, les gravats couvent ; « Mettre le feu »', ref: 'bati-B' },
+  ] },
   { version: '0.178.0', date: '2026-12-04', items: [
     { genre: 'nouveau', texte: 'Les bâtiments du champ : maison, ferme, église tirées de leur graine, un obus au clic, ce qui n\'est plus porté tombe ; trois façons de dessiner les dégâts, douze maisons', ref: 'bati-A' },
     { genre: 'nouveau', texte: 'Les gravats restent et s\'usent sous les coups suivants ; une route pavée et un chemin de terre prennent leurs trous', ref: 'bati-B' },
