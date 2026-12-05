@@ -459,6 +459,20 @@ test('une carte aléatoire est celle de sa graine, passe le contrôle, et varie 
   for (const t of ['fleuve', 'cote', 'montagne', 'lac', 'collines']) assert.ok(traits[t] > 10, `des cartes avec ${t} : ${traits[t]}`);
   assert.ok(noms.size > 60, 'des cartes différentes');
 });
+test('le nom du lieu dit ce que la carte porte : sa ferme, son village, sa cote ; ses bâtiments portent le même lieu (v0.185.0)', async () => {
+  const { genererCarte } = await import('../js/generateur.js');
+  const vus = new Set();
+  for (let g = 1; g <= 160; g++) {
+    const S = genererCarte(g, { sansEau: true }), sortes = (S.batis ?? []).map(b => b.s), lieu = n => n.slice(n.search(/ (de|des|du) /) + 1);
+    vus.add(S.nom.split(' ')[0] + ' ' + S.nom.split(' ')[1]);
+    if (['cote', 'fleuve', 'marecage'].some(t => S.genere.traits.includes(t))) continue;      // (l'eau nomme d'abord)
+    if (sortes.includes('eglise')) assert.match(S.nom, /^(Le village|Le clocher) /, `la carte ${g} a une église : ${S.nom}`);
+    else if (sortes.includes('ferme')) assert.match(S.nom, /^La ferme /, `la carte ${g} a une ferme : ${S.nom}`);
+    else if (!sortes.length && S.genere.traits.includes('montagne')) assert.match(S.nom, /^Cote \d{3}$/, `la carte ${g} a une hauteur : ${S.nom}`);
+    for (const b of S.batis ?? []) assert.equal(lieu(b.nom), lieu(S.nom), `la carte ${g} : « ${b.nom} » et « ${S.nom} »`);
+  }
+  assert.ok(vus.size >= 8, `des noms variés : ${[...vus].join(', ')}`);
+});
 test('le terrain d\'une carte aléatoire se monte, ses eaux sont de l\'eau profonde, et une bataille y tourne', async () => {
   const { genererCarte } = await import('../js/generateur.js');
   const { terrainDuSecteur } = await import('../js/secteur-terrain.js');

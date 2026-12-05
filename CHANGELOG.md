@@ -1,5 +1,9 @@
 # Journal des versions
 
+## 0.184.1 — 2026-12-05
+- Une carte tirée porte un nom de lieu selon ce qu'elle porte : « La ferme des Fusillés », « Cote 237 », « Le gué de la Tuilerie »
+- Ses bâtiments portent le même lieu, et l'ordre du premier matin le nomme
+
 ## 0.184.0 — 2026-12-05
 - Un vieux secteur a ses barbelés rouillés, où l'on s'empêtre, et ses tombes
 - Les obus coupent les barbelés et couchent les croix

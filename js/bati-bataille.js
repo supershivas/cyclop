@@ -8,15 +8,15 @@
 
    Repères : le bâtiment `Bt` est posé à (`wx`, `wz`) du terrain (x, y de la bataille) ; son repère à lui a x vers l'est, z vers le sud (le y du
    terrain), y vers le haut depuis `base` (m, le plus haut du sol sous son emprise au départ). */
-import { hash2 } from './lib/rng.js?v=0.184.0';
-import { genererBati, abimer, user, sommet, bruler, chauffer, foyers, allumer, combustible, debout } from './bati.js?v=0.184.0';
-import { hauteurM } from './terrain.js?v=0.184.0';
-import { effrayer } from './army.js?v=0.184.0';
-import { BATIS_BATAILLE as BB, FEU_BATI, DEGATS_BATI, SORTES_BATI } from './data/bati.js?v=0.184.0';
+import { hash2 } from './lib/rng.js?v=0.184.1';
+import { genererBati, abimer, user, sommet, bruler, chauffer, foyers, allumer, combustible, debout } from './bati.js?v=0.184.1';
+import { hauteurM } from './terrain.js?v=0.184.1';
+import { effrayer } from './army.js?v=0.184.1';
+import { BATIS_BATAILLE as BB, FEU_BATI, DEGATS_BATI, SORTES_BATI } from './data/bati.js?v=0.184.1';
 
 /* Les bâtiments du secteur, neufs, posés sur le terrain (au départ et à la relecture : les mêmes, dans le même ordre). Les arbres et les buissons
    sous leurs murs sont ôtés (avant tout le reste : les numéros d'arbres de la sauvegarde sont ceux d'après). `places` : [{ s, x, y, usure, feu }]
-   (m, repère du secteur). */
+   (m, repère du secteur ; `nom` : son nom de lieu, s'il en a un). */
 export function poserBatis(T, places, marges, graine) {
   const out = [];
   (places ?? []).forEach((P, k) => {
@@ -35,7 +35,7 @@ export function poserBatis(T, places, marges, graine) {
         base = Math.max(base, hauteurM(T, c));
       }
       if (!libre) continue;
-      out.push({ k, b, wx, wz, base, place: P });
+      out.push({ k, b, wx, wz, base, place: P, nom: P.nom });      // (`nom` : le lieu d'une carte tirée, « La ferme de Maucourt », v0.185.0)
       break;
     }
   });
@@ -183,7 +183,7 @@ export function batiSous(B, x, y) {
     if (bx < e.x0 || bx > e.x1 || bz < e.z0 || bz > e.z1) continue;
     const part = debout(Bt.b) / Bt.b.pieces.length, feu = Bt.b.pieces.some(p => !p.tombe && p.feu >= 0);
     const etat = part > 0.92 ? '' : part > 0.65 ? ', abîmée' : part > 0.3 ? ', en ruine' : ', rasée';
-    return `${Bt.b.nom}${etat}${feu ? ', en flammes' : ''}`;      // (les trois sortes sont féminines : maison, ferme, église)
+    return `${Bt.nom ?? Bt.b.nom}${etat}${feu ? ', en flammes' : ''}`;      // (les trois sortes sont féminines : maison, ferme, église)
   }
   return null;
 }

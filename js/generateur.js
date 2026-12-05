@@ -2,12 +2,12 @@
 // Une carte est un secteur de `data/secteur.js` (mêmes lignes de tranchées, mêmes 400 × 300 m) dont on tire le sol : bosses et nappe, des montagnes et des chaînes, des collines et des plateaux (`retouches`, `formes.js`),
 // un fleuve en travers du no man's land avec ses ponts, un fleuve ou des lacs derrière les lignes, une côte (un grand disque d'eau d'un des quatre côtés), et ce qui pousse. Chaque tirage est contrôlé par `validerSecteur` :
 // l'eau ne touche jamais une tranchée (la même règle que l'atelier) ; sans accord après `essais` tirages, la carte n'a pas d'eau. `genererCarte(graine)` rend toujours la même carte.
-import { createRng } from './lib/rng.js?v=0.184.0';
-import { SECTEURS } from './data/secteur.js?v=0.184.0';
-import { validerSecteur } from './tranchees.js?v=0.184.0';
-import { GENERATEUR as G, ID_ALEATOIRE } from './data/generateur.js?v=0.184.0';
-import { PONTS_JEU } from './data/ponts.js?v=0.184.0';
-import { fleuveEn, VARIATION } from './eaux.js?v=0.184.0';
+import { createRng } from './lib/rng.js?v=0.184.1';
+import { SECTEURS } from './data/secteur.js?v=0.184.1';
+import { validerSecteur } from './tranchees.js?v=0.184.1';
+import { GENERATEUR as G, ID_ALEATOIRE } from './data/generateur.js?v=0.184.1';
+import { PONTS_JEU } from './data/ponts.js?v=0.184.1';
+import { fleuveEn, VARIATION } from './eaux.js?v=0.184.1';
 
 const dans = (rng, [a, b]) => a + rng() * (b - a);
 const entier = (rng, [a, b]) => Math.floor(dans(rng, [a, b + 1]));
@@ -188,8 +188,6 @@ export function genererCarte(graine, opts = {}) {      // opts.sansEau : ni fleu
   S.arbres = entier(rng, v.arbres); S.bois = entier(rng, v.bois); S.haies = entier(rng, v.haies); S.buissons = entier(rng, v.buissons);
   S.pluieAuMoins = entier(rng, G.pluieAuMoins);
   { const u = rng(); let a = 0; for (const [id, p] of Object.entries(G.saisons)) { a += p; if (u < a) { S.saison = id; break; } } S.saison ??= 'automne'; }      // la saison, tirée en dernier : les autres tirages sont ceux d'avant
-  const n = G.noms, dominant = traits.includes('cote') ? 'cote' : traits.includes('fleuve') ? 'fleuve' : traits.includes('marecage') ? 'marecage' : traits.includes('montagne') ? 'montagne' : traits.includes('lac') ? 'lac' : 'plaine';
-  S.nom = `${n[dominant][Math.floor(rng() * n[dominant].length)]} ${n.lieux[Math.floor(rng() * n.lieux.length)]}`;
   if (createRng(graine | 0).fork('passe')() < G.passe.ancien) S.passe = 'ancien';      // le passé du secteur (v0.183.0) : un tirage à part, les autres ne bougent pas
   S.resume = decrire(traits, S);
   S.profil = SECTEURS.essai.profil;
@@ -197,8 +195,24 @@ export function genererCarte(graine, opts = {}) {      // opts.sansEau : ni fleu
   if (batis) S.batis = batis;
   const routes = tirerRoutes(graine, S, batis ?? []);
   if (routes) S.routes = routes;
+  nommer(graine, S, traits, batis);
   S.genere = { graine: graine | 0, traits };
   return S;
+}
+
+/* Le nom du lieu (v0.185.0) : ce qui domine la carte (l'eau, ses bâtiments, une hauteur, un grand bois) et un lieu ; ses bâtiments portent le même lieu
+   (`nom` de chaque place, lu par la bulle). Un générateur à part : les autres tirages ne bougent pas. */
+function nommer(graine, S, traits, batis) {
+  const n = G.noms, rng = createRng(graine | 0).fork('nom'), un = L => L[Math.floor(rng() * L.length)];
+  const lieu = un(n.lieux), eau = ['cote', 'fleuve', 'marecage'].find(t => traits.includes(t));      // (les étangs des marges ne nomment la carte qu'à défaut d'autre chose)
+  const sortes = (batis ?? []).map(b => b.s), gabarit = sortes.includes('eglise') ? 'eglise' : sortes.includes('ferme') ? 'ferme' : sortes.length ? 'hameau' : null;
+  if (eau) S.nom = `${un(n[eau])} ${lieu}`;
+  else if (gabarit) S.nom = `${un(n[gabarit])} ${lieu}`;
+  else if (traits.includes('montagne')) { const H = n.hauteur; S.nom = `${un(H.noms)} ${Math.round(H.cote[0] + rng() * (H.cote[1] - H.cote[0]))}`; }
+  else if (traits.includes('lac')) S.nom = `${un(n.lac)} ${lieu}`;
+  else if (S.bois >= n.bois.au) S.nom = `${un(n.bois.noms)} ${lieu}`;
+  else S.nom = `${un(n.plaine)} ${lieu}`;
+  for (const b of batis ?? []) if (n.batis[b.s]) b.nom = `${n.batis[b.s]} ${lieu}`;
 }
 
 /* Pose la carte de la graine sous l'id `aleatoire` de SECTEURS (les règles et le moteur lisent SECTEURS) et la rend */

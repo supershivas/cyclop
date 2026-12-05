@@ -36,10 +36,18 @@ export const GENERATEUR = {
   routes: { chance: 0.7, x: [50, 350], bati: 16, lac: 12, essais: 12, ondule: 12, cheminDes: 30, devant: 10, creux: 0.5 },      // creux : la part des chemins en contrebas (v0.182.1)
   arriere: 20,           // m : l'eau reste à 20 m au moins de la bande des tranchées (les blessés qui marchent et la relève s'arrêtent à 12 m derrière)
   essais: 24,            // tirages d'une carte avant de renoncer aux eaux et de rendre une plaine
-  // les noms : un nom commun selon ce qui domine, un lieu
+  // les noms (v0.185.0 : le lieu dit ce que la carte porte) : `lieux`, le complément d'un nom de lieu ; le nom vient de ce qui domine, dans l'ordre :
+  // l'eau (`cote`, `fleuve`, `marecage` : un nom commun), les bâtiments (`ferme`, `eglise`, `hameau`), la hauteur
+  // (« Cote 304 » : une cote tirée dans `cote`, en mètres), les étangs des marges (`lac`), un grand bois (`bois` bois et plus), sinon `plaine`. Les bâtiments d'une carte tirée portent le même lieu (`batis`).
   noms: {
-    cote: ['La côte', 'Le littoral', 'Les dunes'], fleuve: ['La rivière', 'Le fleuve', 'Le gué'],
-    montagne: ['Les hauteurs', 'La montagne', 'Le massif'], marecage: ['Les marais', 'Le marécage', 'Les roselières'], lac: ['Les étangs', 'Le lac'], plaine: ['La plaine', 'Les champs', 'Les friches'],
-    lieux: ['de Verdelle', 'de Montmorel', 'de Sarrazin', 'de la Vauxbelle', 'des Corbeaux', 'de Rouvreuil', 'de Maucourt', 'de Brandelot', 'des Pendus', 'de Haute-Eau', 'de Sainte-Ursule', 'de Quinquin'],
+    cote: ['La grève', 'Le littoral', 'Les dunes'], fleuve: ['La rivière', 'Le fleuve', 'Le gué'],
+    marecage: ['Les marais', 'Le marécage', 'Les roselières'], lac: ['Les étangs', 'Le lac'], plaine: ['La plaine', 'Les champs', 'Les friches'],
+    hauteur: { cote: [146, 388], noms: ['Cote'] },
+    ferme: ['La ferme', 'La ferme fortifiée'], eglise: ['Le village', 'Le clocher'], hameau: ['Le hameau', 'Les maisons'],
+    bois: { au: 4, noms: ['Le bois', 'La corne du bois', 'Le bosquet'] },
+    batis: { ferme: 'La ferme', eglise: "L'église", maison: 'Une maison' },
+    lieux: ['de Verdelle', 'de Montmorel', 'de Sarrazin', 'de la Vauxbelle', 'des Corbeaux', 'de Rouvreuil', 'de Maucourt', 'de Brandelot', 'des Pendus', 'de Haute-Eau', 'de Sainte-Ursule', 'de Quinquin',
+      'de la Folie', 'des Loges', 'de Morteau', 'de la Malmaison', 'des Chaumes', 'de Vauquois-le-Haut', 'de Beaurepaire', 'de Fontenelle', 'du Mort-Homme', 'de la Croix-Blanche',
+      'des Quatre-Vents', 'de Gravelotte-sur-Aisne', 'de la Caillette', 'de Saint-Hilaire', 'des Éparges-Basses', 'de Moulinvert', 'de la Tuilerie', 'des Fusillés', 'de Grandpré', 'de Bellecroix'],
   },
 };

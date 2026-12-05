@@ -213,7 +213,7 @@ Classés du moins cher (données dans `data/secteur.js` et `generateur.js`) au p
    caprice ou mission).
 8. **Des repères de l'horizon** : une saucisse (ballon captif) de chaque côté, la cheminée d'une sucrerie, un clocher,
    un crassier, un fort sur la hauteur : on reconnaît la carte à sa silhouette (voir C5).
-9. **Le nom** : chaque carte tirée a un nom de lieu (« Bois de … », « Ferme de la … », « Cote 304 ») tiré de
+9. **Le nom** (en partie, v0.185.0 : le nom du lieu selon ce que la carte porte, les bâtiments nommés ; reste la carte d'état-major) : chaque carte tirée a un nom de lieu (« Bois de … », « Ferme de la … », « Cote 304 ») tiré de
    `data/noms.js`, une **carte d'état-major** au premier matin (les courbes, le village, l'église : le briefing),
    et les bâtiments ont un nom (« la ferme Navarin ») dans la bulle, comme les ponts.
 10. **Une asymétrie forte** : l'un tient la hauteur, l'autre le village ; un fleuve derrière une seule ligne ; un front
