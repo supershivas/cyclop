@@ -1,5 +1,9 @@
 # Journal des versions
 
+## 0.184.2 — 2026-12-05
+- Une saucisse d'observation flotte au-dessus de leurs arrières, et souvent la nôtre au-dessus du camp
+- Au-delà du bord, dans la brume : un village et son clocher, une sucrerie et sa cheminée, parfois un crassier
+
 ## 0.184.1 — 2026-12-05
 - Une carte tirée porte un nom de lieu selon ce qu'elle porte : « La ferme des Fusillés », « Cote 237 », « Le gué de la Tuilerie »
 - Ses bâtiments portent le même lieu, et l'ordre du premier matin le nomme

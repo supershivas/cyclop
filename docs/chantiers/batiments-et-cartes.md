@@ -211,9 +211,9 @@ Classés du moins cher (données dans `data/secteur.js` et `generateur.js`) au p
 7. **Le dessous** : des carrières et des creutes (Chemin des Dames : des abris immenses sous le plateau), des
    entonnoirs de mines (Les Éparges, la Boisselle : des cratères de 30 à 50 m pré-creusés, et la guerre des mines comme
    caprice ou mission).
-8. **Des repères de l'horizon** : une saucisse (ballon captif) de chaque côté, la cheminée d'une sucrerie, un clocher,
+8. **Des repères de l'horizon** (fait, v0.184.2 : les saucisses, le village et son clocher, la sucrerie, le crassier ; pas le fort, `rendu/reperes.js`) : une saucisse (ballon captif) de chaque côté, la cheminée d'une sucrerie, un clocher,
    un crassier, un fort sur la hauteur : on reconnaît la carte à sa silhouette (voir C5).
-9. **Le nom** (en partie, v0.185.0 : le nom du lieu selon ce que la carte porte, les bâtiments nommés ; reste la carte d'état-major) : chaque carte tirée a un nom de lieu (« Bois de … », « Ferme de la … », « Cote 304 ») tiré de
+9. **Le nom** (en partie, v0.184.1 : le nom du lieu selon ce que la carte porte, les bâtiments nommés ; reste la carte d'état-major) : chaque carte tirée a un nom de lieu (« Bois de … », « Ferme de la … », « Cote 304 ») tiré de
    `data/noms.js`, une **carte d'état-major** au premier matin (les courbes, le village, l'église : le briefing),
    et les bâtiments ont un nom (« la ferme Navarin ») dans la bulle, comme les ponts.
 10. **Une asymétrie forte** : l'un tient la hauteur, l'autre le village ; un fleuve derrière une seule ligne ; un front

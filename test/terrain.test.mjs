@@ -459,7 +459,7 @@ test('une carte aléatoire est celle de sa graine, passe le contrôle, et varie 
   for (const t of ['fleuve', 'cote', 'montagne', 'lac', 'collines']) assert.ok(traits[t] > 10, `des cartes avec ${t} : ${traits[t]}`);
   assert.ok(noms.size > 60, 'des cartes différentes');
 });
-test('le nom du lieu dit ce que la carte porte : sa ferme, son village, sa cote ; ses bâtiments portent le même lieu (v0.185.0)', async () => {
+test('le nom du lieu dit ce que la carte porte : sa ferme, son village, sa cote ; ses bâtiments portent le même lieu (v0.184.1)', async () => {
   const { genererCarte } = await import('../js/generateur.js');
   const vus = new Set();
   for (let g = 1; g <= 160; g++) {

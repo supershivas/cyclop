@@ -8,11 +8,11 @@
 
    Repères : le bâtiment `Bt` est posé à (`wx`, `wz`) du terrain (x, y de la bataille) ; son repère à lui a x vers l'est, z vers le sud (le y du
    terrain), y vers le haut depuis `base` (m, le plus haut du sol sous son emprise au départ). */
-import { hash2 } from './lib/rng.js?v=0.184.1';
-import { genererBati, abimer, user, sommet, bruler, chauffer, foyers, allumer, combustible, debout } from './bati.js?v=0.184.1';
-import { hauteurM } from './terrain.js?v=0.184.1';
-import { effrayer } from './army.js?v=0.184.1';
-import { BATIS_BATAILLE as BB, FEU_BATI, DEGATS_BATI, SORTES_BATI } from './data/bati.js?v=0.184.1';
+import { hash2 } from './lib/rng.js?v=0.184.2';
+import { genererBati, abimer, user, sommet, bruler, chauffer, foyers, allumer, combustible, debout } from './bati.js?v=0.184.2';
+import { hauteurM } from './terrain.js?v=0.184.2';
+import { effrayer } from './army.js?v=0.184.2';
+import { BATIS_BATAILLE as BB, FEU_BATI, DEGATS_BATI, SORTES_BATI } from './data/bati.js?v=0.184.2';
 
 /* Les bâtiments du secteur, neufs, posés sur le terrain (au départ et à la relecture : les mêmes, dans le même ordre). Les arbres et les buissons
    sous leurs murs sont ôtés (avant tout le reste : les numéros d'arbres de la sauvegarde sont ceux d'après). `places` : [{ s, x, y, usure, feu }]
@@ -35,7 +35,7 @@ export function poserBatis(T, places, marges, graine) {
         base = Math.max(base, hauteurM(T, c));
       }
       if (!libre) continue;
-      out.push({ k, b, wx, wz, base, place: P, nom: P.nom });      // (`nom` : le lieu d'une carte tirée, « La ferme de Maucourt », v0.185.0)
+      out.push({ k, b, wx, wz, base, place: P, nom: P.nom });      // (`nom` : le lieu d'une carte tirée, « La ferme de Maucourt », v0.184.1)
       break;
     }
   });

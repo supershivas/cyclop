@@ -2,12 +2,12 @@
 // Une carte est un secteur de `data/secteur.js` (mêmes lignes de tranchées, mêmes 400 × 300 m) dont on tire le sol : bosses et nappe, des montagnes et des chaînes, des collines et des plateaux (`retouches`, `formes.js`),
 // un fleuve en travers du no man's land avec ses ponts, un fleuve ou des lacs derrière les lignes, une côte (un grand disque d'eau d'un des quatre côtés), et ce qui pousse. Chaque tirage est contrôlé par `validerSecteur` :
 // l'eau ne touche jamais une tranchée (la même règle que l'atelier) ; sans accord après `essais` tirages, la carte n'a pas d'eau. `genererCarte(graine)` rend toujours la même carte.
-import { createRng } from './lib/rng.js?v=0.184.1';
-import { SECTEURS } from './data/secteur.js?v=0.184.1';
-import { validerSecteur } from './tranchees.js?v=0.184.1';
-import { GENERATEUR as G, ID_ALEATOIRE } from './data/generateur.js?v=0.184.1';
-import { PONTS_JEU } from './data/ponts.js?v=0.184.1';
-import { fleuveEn, VARIATION } from './eaux.js?v=0.184.1';
+import { createRng } from './lib/rng.js?v=0.184.2';
+import { SECTEURS } from './data/secteur.js?v=0.184.2';
+import { validerSecteur } from './tranchees.js?v=0.184.2';
+import { GENERATEUR as G, ID_ALEATOIRE } from './data/generateur.js?v=0.184.2';
+import { PONTS_JEU } from './data/ponts.js?v=0.184.2';
+import { fleuveEn, VARIATION } from './eaux.js?v=0.184.2';
 
 const dans = (rng, [a, b]) => a + rng() * (b - a);
 const entier = (rng, [a, b]) => Math.floor(dans(rng, [a, b + 1]));
@@ -200,7 +200,7 @@ export function genererCarte(graine, opts = {}) {      // opts.sansEau : ni fleu
   return S;
 }
 
-/* Le nom du lieu (v0.185.0) : ce qui domine la carte (l'eau, ses bâtiments, une hauteur, un grand bois) et un lieu ; ses bâtiments portent le même lieu
+/* Le nom du lieu (v0.184.1) : ce qui domine la carte (l'eau, ses bâtiments, une hauteur, un grand bois) et un lieu ; ses bâtiments portent le même lieu
    (`nom` de chaque place, lu par la bulle). Un générateur à part : les autres tirages ne bougent pas. */
 function nommer(graine, S, traits, batis) {
   const n = G.noms, rng = createRng(graine | 0).fork('nom'), un = L => L[Math.floor(rng() * L.length)];

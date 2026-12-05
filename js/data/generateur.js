@@ -36,7 +36,7 @@ export const GENERATEUR = {
   routes: { chance: 0.7, x: [50, 350], bati: 16, lac: 12, essais: 12, ondule: 12, cheminDes: 30, devant: 10, creux: 0.5 },      // creux : la part des chemins en contrebas (v0.182.1)
   arriere: 20,           // m : l'eau reste à 20 m au moins de la bande des tranchées (les blessés qui marchent et la relève s'arrêtent à 12 m derrière)
   essais: 24,            // tirages d'une carte avant de renoncer aux eaux et de rendre une plaine
-  // les noms (v0.185.0 : le lieu dit ce que la carte porte) : `lieux`, le complément d'un nom de lieu ; le nom vient de ce qui domine, dans l'ordre :
+  // les noms (v0.184.1 : le lieu dit ce que la carte porte) : `lieux`, le complément d'un nom de lieu ; le nom vient de ce qui domine, dans l'ordre :
   // l'eau (`cote`, `fleuve`, `marecage` : un nom commun), les bâtiments (`ferme`, `eglise`, `hameau`), la hauteur
   // (« Cote 304 » : une cote tirée dans `cote`, en mètres), les étangs des marges (`lac`), un grand bois (`bois` bois et plus), sinon `plaine`. Les bâtiments d'une carte tirée portent le même lieu (`batis`).
   noms: {

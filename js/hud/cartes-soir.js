@@ -3,13 +3,13 @@
    (js/labo-cartes-soir.js : `booster`, `carte`, `deroulerOuverture`) ; la règle est celle de cartes.js (`offrirCartes`, `ouvrirPaquet`, `garderCarte`), qui dit ses refus.
    Reprise : une partie relue le soir retrouve son offre (`etat.cartes.offre`) ; un paquet déjà ouvert se rejoue d'un clic, une carte déjà gardée se montre avec « Continuer ».
    `ctx` : { $, bataille, passer, sauvegarder, dire, bruit (un son de l'interface : 'papier', 'dechire') }. Même forme que la soirée (`montrer`, `fermer`) : nuit.js choisit l'écran du soir selon l'édition. */
-import { el, bouton, info } from './papier-nuit.js?v=0.184.1';
-import { booster, carte, brancherBulles, deroulerOuverture, miseEnScene, alea, typographier, CSS_CARTES } from '../labo-cartes-soir.js?v=0.184.1';
-import { offrirCartes, ouvrirPaquet, garderCarte } from '../cartes.js?v=0.184.1';
-import { CARTES, FAMILLES_CARTES, PAQUETS } from '../data/cartes.js?v=0.184.1';
-import { RARETES } from '../data/largages.js?v=0.184.1';
-import { t } from '../textes.js?v=0.184.1';
-import { PALETTE as P } from '../palette.js?v=0.184.1';
+import { el, bouton, info } from './papier-nuit.js?v=0.184.2';
+import { booster, carte, brancherBulles, deroulerOuverture, miseEnScene, alea, typographier, CSS_CARTES } from '../labo-cartes-soir.js?v=0.184.2';
+import { offrirCartes, ouvrirPaquet, garderCarte } from '../cartes.js?v=0.184.2';
+import { CARTES, FAMILLES_CARTES, PAQUETS } from '../data/cartes.js?v=0.184.2';
+import { RARETES } from '../data/largages.js?v=0.184.2';
+import { t } from '../textes.js?v=0.184.2';
+import { PALETTE as P } from '../palette.js?v=0.184.2';
 
 export function creerCartesSoir(ctx) {
   const { $, bataille, passer, sauvegarder, dire, bruit = () => {} } = ctx, p = $('cartes-soir');
