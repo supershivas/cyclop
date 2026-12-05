@@ -72,6 +72,7 @@ export const REGLAGES = {
     sec: 1, humide: 0.8, boue: 0.38, eau: 0.25, glace: 0.75,
     profond: 0.03,        // l'eau profonde d'un lac ou d'un fleuve : on n'y passe pas (v0.43.0)
     route: { pavee: 1.25, chemin: 1.1 },      // sur la chaussée (v0.182.1, js/routes.js) : une route pavée ne s'embourbe pas (×1,25, la glace seule la ralentit) ; un chemin de terre, ×1,1 de ce que son sol permet
+    ronce: 0.3,           // dans un réseau de barbelés rouillés encore debout (v0.184.0, js/vestiges.js) : on s'y empêtre
     pente1: 0.6,          // marche d'un demi-mètre
     pente2: 0.25,         // marche d'un mètre : très lent
     mur: 8,               // quarts : 2 m, infranchissable sans pente ni échelle

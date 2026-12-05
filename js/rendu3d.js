@@ -34,6 +34,7 @@ import { creerCaprices } from './rendu/caprices.js?v=0.183.0';
 import { creerCamp } from './rendu/camp.js?v=0.183.0';
 import { creerBatisJeu } from './rendu/batis-jeu.js?v=0.183.0';
 import { creerRoutesJeu } from './rendu/routes-jeu.js?v=0.183.0';
+import { creerVestigesJeu } from './rendu/vestiges-jeu.js?v=0.183.0';
 import { creerAvions } from './rendu/avions.js?v=0.183.0';
 import { creerPonts } from './rendu/ponts.js?v=0.183.0';
 import { creerCiel, crepuscule } from './rendu/ciel.js?v=0.183.0';
@@ -398,6 +399,7 @@ export async function creerRendu(canvas, { budgetMs = 4, mesure = false, camera:
   const avions = creerAvions({ THREE, scene, bataille: () => B, hauteur: (x, y) => surfaceLisse(x, y), effets: eclats });
   const batisJeu = creerBatisJeu({ THREE, scene, bataille: () => B, surface: (x, z) => surface(x, z), effets: eclats });      // les bâtiments du champ (4 déc. 2026)
   const routesJeu = creerRoutesJeu({ THREE, scene, bataille: () => B, surface: (x, z) => surface(x, z), ppm: () => ZOOMS[vue.zoom] });      // les routes et les chemins : leurs pavés de près (v0.182.0)
+  const vestigesJeu = creerVestigesJeu({ THREE, scene, bataille: () => B, surface: (x, z) => surface(x, z), ppm: () => ZOOMS[vue.zoom] });      // les barbelés rouillés et les tombes d'un vieux secteur (v0.184.0)
   let verdurePrintemps = false;
   function attacher(bataille) {
     B = bataille; T = B.terrain;
@@ -946,7 +948,7 @@ export async function creerRendu(canvas, { budgetMs = 4, mesure = false, camera:
     }
     const sombre = temps.majNuit(h); temps.setTemps(tAnim); sombreVu = sombre || 0;
     chars.maj(dt, sombre || 0); genies.maj(dt); largages.maj(dt, sombre || 0, tAnim); caprices.maj(dt, sombre || 0, tAnim); camp.maj(sombre || 0, tAnim, surligneEngins, marquesParc); avions.maj(dt, sombre || 0); ponts.maj(sombre || 0, aretesPonts);
-    batisJeu.maj(dt, evenements, sombre || 0); routesJeu.maj(sombre || 0);
+    batisJeu.maj(dt, evenements, sombre || 0); routesJeu.maj(sombre || 0); vestigesJeu.maj(sombre || 0);
     ciel.derive(vent.ciel.x, vent.ciel.z);
     ciel.nuit(sombre || 0, tAnim, h.jour, B.etat.graine, h.meteo);       // les étoiles, la lune et les nuages de la nuit (v0.40.0)
     meteo.afficher(h, vide); meteo.cielPluie(h, vide, ciel.visible());

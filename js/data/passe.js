@@ -18,5 +18,12 @@ export const PASSES = {
     tranchees: { n: 2, place: [0.3, 0.7], longueur: [70, 180], largeur: 2, creneau: 3, pas: 9, prof: 4, herbe: 1 },
     // les arbres fauchés : la part des arbres déjà abattus (des souches) entre les premières lignes, et ailleurs
     arbres: { bande: 0.7, ailleurs: 0.2 },
+    // les barbelés rouillés (v0.184.0, js/vestiges.js) : `n` réseaux dans le no man's land (à une hauteur tirée entre `place` des premières lignes), longs de
+    // `longueur` m, un piquet tous les `pas` m (le tracé dévie de `devie` m d'un piquet à l'autre) ; une bande de `largeur` m où l'on passe à `R.vitesse.ronce` ;
+    // `rompus` : la part des travées déjà coupées au premier matin ; un obus coupe les travées à moins de `coupe` × le rayon de son calibre.
+    barbeles: { n: 4, place: [0.2, 0.8], longueur: [30, 90], pas: 3, devie: 0.8, largeur: 3, rompus: 0.25, coupe: 0.8 },
+    // les tombes : un petit cimetière derrière la dernière ligne de chaque camp (`rangs` × `colonnes`, tous les `ecart` m, à `recul` m derrière elle), et
+    // `isolees` croix plantées où les hommes sont tombés, entre les premières lignes ; un obus à moins de `renverse` m couche une croix.
+    tombes: { rangs: 3, colonnes: 7, ecart: [2.4, 3], recul: 14, isolees: 14, renverse: 3 },
   },
 };

@@ -14,6 +14,7 @@
    La sauvegarde (photo) garde la graine, la liste compacte des impacts, l'état
    de la foule et les petites couches de logique ; jamais le relief : il se
    rejoue depuis la graine et les impacts (rejouerTerrain). */
+import { vestigeSous } from './vestiges.js?v=0.183.0';
 import { noterMoments } from './moments.js?v=0.183.0';
 import { createRng, hash2 } from './lib/rng.js?v=0.183.0';
 import { impact, trouBalle, toucher, hydroLignes, etat as etatCase, vitesseEtat, vitesseCase, ETAT } from './terrain.js?v=0.183.0';
@@ -1218,6 +1219,7 @@ export function terrainSous(B, x, y, meta = null) {   // `meta.iSol` : l'indice 
   lignes.push(T.profond[c] ? 'Eau profonde : on n\'y passe pas' : e === ETAT.EAU ? `Eau, ${Math.round(T.eau[c] * 100)} cm` : NOMS_ETAT[e]);
   if (T.pont[c]) lignes.push('Un pont');
   { const b = batiSous(B, x, y); if (b) lignes.push(b); }
+  { const v = vestigeSous(T, x, y); if (v) lignes.push(v); }      // les barbelés rouillés, les tombes (vestiges.js, v0.184.0)
   const arbre = T.arbres.find(a => a.i === i && a.j === j);
   if (arbre) lignes.push(arbre.abattu ? 'Un arbre abattu' : 'Un arbre');
   const buisson = T.buissons.find(b => Math.abs(b.i - i) <= 1 && Math.abs(b.j - j) <= 1);

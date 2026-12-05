@@ -1,11 +1,12 @@
 /* Le passé du secteur (data/passe.js) : un secteur « ancien » a déjà vu la guerre avant le premier matin. Des cratères d'avant, à demi refermés et repris
-   par l'herbe ; des tranchées abandonnées, à demi comblées (on s'y abrite des éclats : `T.creux`) ; des arbres fauchés. Posé une fois, à la création du
+   par l'herbe ; des tranchées abandonnées, à demi comblées (on s'y abrite des éclats : `T.creux`) ; des arbres fauchés ; des barbelés rouillés et des tombes (`T.vestiges`, vestiges.js, v0.184.0). Posé une fois, à la création du
    terrain, entre les routes et les tranchées du jour (qui le recoupent) : la sauvegarde n'en garde rien, la graine et le secteur le refont.
    Logique pure : aucun DOM, aucune horloge, aucun hasard hors de `hash2`. */
 import { hash2 } from './lib/rng.js?v=0.183.0';
 import { impact } from './terrain.js?v=0.183.0';
 import { lignesDu, ligneY } from './tranchees.js?v=0.183.0';
 import { PASSES } from './data/passe.js?v=0.183.0';
+import { ronceTravee } from './vestiges.js?v=0.183.0';
 
 const FENETRE = 7;      // m : autour d'un cratère, ce que l'obus a pu toucher (le motif du 220 et son herbe soufflée)
 
@@ -92,5 +93,39 @@ export function poserPasse(T, S, marges, graine, R) {
     const x = a.i + 0.5, [y0, y1] = bande(x), dans = x >= ox && x < ox + S.largeur && a.j + 0.5 > y0 - C.deborde && a.j + 0.5 < y1 + C.deborde;
     if (hash2(a.i, a.j, g + 2) < (dans ? A.bande : A.ailleurs)) a.abattu = 1;
   }
+  // les barbelés rouillés : des réseaux à travers le no man's land, des travées déjà rompues ; on s'empêtre dans ce qui tient (`T.ronce`, vestiges.js)
+  const Fb = P.barbeles, fils = [];
+  T.ronce = new Uint8Array(W * T.H);
+  for (let k = 0; k < Fb.n; k++) {
+    const f = Fb.place[0] + hash2(k, 11, g) * (Fb.place[1] - Fb.place[0]);
+    const long = Fb.longueur[0] + hash2(k, 12, g) * (Fb.longueur[1] - Fb.longueur[0]);
+    const x0 = ox + hash2(k, 13, g) * Math.max(1, S.largeur - long), pts = [];
+    for (let q = 0; q * Fb.pas <= long; q++) {
+      const x = x0 + q * Fb.pas, [y0, y1] = bande(x);
+      pts.push([x, y0 + f * (y1 - y0) + (hash2(k * 97 + q, 14, g) - 0.5) * 2 * Fb.devie]);
+    }
+    const rompu = new Uint8Array(pts.length - 1).map((_, q) => hash2(k * 97 + q, 15, g) < Fb.rompus ? 1 : 0);
+    fils.push({ pts, rompu });
+  }
+  // les tombes : un petit cimetière derrière la dernière ligne de chaque camp, des croix isolées entre les premières lignes
+  const Tb = P.tombes, tombes = [];
+  for (const camp of [0, 1]) {
+    const L = lignes.filter(l => l.camp === camp).reduce((a, l) => l.rang > a.rang ? l : a), dos = -L.face;
+    const larg = (Tb.colonnes - 1) * Tb.ecart[0], prof = (Tb.rangs - 1) * Tb.ecart[1];
+    for (let essai = 0; essai < 8; essai++) {
+      const x = ox + 20 + hash2(camp, 16 + essai, g) * Math.max(1, S.largeur - 40 - larg), y = ligneY(L, x) + dos * Tb.recul;
+      const coins = [[x, y], [x + larg, y], [x, y + dos * prof], [x + larg, y + dos * prof]];
+      if (!coins.every(([a, b]) => libre(a, b))) continue;
+      for (let r = 0; r < Tb.rangs; r++) for (let q = 0; q < Tb.colonnes; q++)
+        tombes.push({ x: x + q * Tb.ecart[0], z: y + dos * r * Tb.ecart[1], ry: (hash2(r * 31 + q, 17 + camp, g) - 0.5) * 0.12, cim: 1, tombee: 0 });
+      break;
+    }
+  }
+  for (let k = 0; k < Tb.isolees; k++) {
+    const x = ox + hash2(k, 18, g) * S.largeur, [y0, y1] = bande(x), y = y0 + 8 + hash2(k, 19, g) * Math.max(1, y1 - y0 - 16);
+    if (libre(x, y)) tombes.push({ x, z: y, ry: (hash2(k, 20, g) - 0.5) * 0.6, cim: 0, tombee: hash2(k, 21, g) < 0.3 ? 1 : 0 });
+  }
+  T.vestiges = { fils, tombes, version: 0 };
+  for (const f of fils) for (let k = 0; k < f.rompu.length; k++) if (!f.rompu[k]) ronceTravee(T, f, k, 1);
   return n;
 }

@@ -22,6 +22,7 @@ import { creuxRond, levreJetee, eclatsAutour, bordDuCreux, FORME_JEU } from './c
 import { appliquerFormes, formesEn } from './formes.js?v=0.183.0';
 import { poserObjets } from './objets.js?v=0.183.0';
 import { trouerRoutes } from './routes.js?v=0.183.0';
+import { toucherVestiges } from './vestiges.js?v=0.183.0';
 import { SAISONS } from './data/meteo.js?v=0.183.0';
 import { poserEaux, poserMarecages, poserPonts, abimerPont, viderLesEaux } from './eaux.js?v=0.183.0';
 
@@ -170,7 +171,7 @@ export function etat(T, c, R, gel = false) {
 }
 const VITESSE_ETAT = ['sec', 'humide', 'boue', 'eau', 'glace'];
 // la vitesse sur une case : l'eau profonde ne se traverse pas (presque à l'arrêt : un homme qui y tombe en ressort)
-export const vitesseCase = (T, c, R, gel = false) => T.profond[c] ? R.vitesse.profond : T.route?.[c] && T.diff[c] === 0 ? vitesseRoute(T, c, R, gel) : vitesseEtat(etat(T, c, R, gel), R);
+export const vitesseCase = (T, c, R, gel = false) => T.profond[c] ? R.vitesse.profond : T.route?.[c] && T.diff[c] === 0 ? vitesseRoute(T, c, R, gel) : vitesseEtat(etat(T, c, R, gel), R) * (T.ronce?.[c] ? R.vitesse.ronce : 1);      // (les barbelés rouillés : v0.184.0)
 // sur la chaussée d'une route (v0.182.1) : un trou d'obus la rend au terrain (`diff` n'est plus nul)
 function vitesseRoute(T, c, R, gel) {
   const V = R.vitesse, e = etat(T, c, R, gel);
@@ -193,6 +194,7 @@ export function impact(T, x, y, nomCal, R, n = 0, gel = false, forme = FORME_JEU
   const i0 = Math.floor(x), j0 = Math.floor(y);
   if (i0 < 0 || j0 < 0 || i0 >= T.W || j0 >= T.H) return { rayon: 0 };
   if (T.routes?.length) trouerRoutes(T, x, y, nomCal, n);      // les pavés arrachés d'une route touchée (routes.js ; au rejeu aussi)
+  if (T.vestiges) toucherVestiges(T, x, y, nomCal);      // les barbelés rouillés coupés, les croix couchées (vestiges.js, v0.184.0 ; au rejeu aussi)
   const c0 = j0 * T.W + i0;
   const e0 = etat(T, c0, R, gel);
   const enfoui = e0 === ETAT.BOUE || e0 === ETAT.EAU ? R.obus.boue : 1;
