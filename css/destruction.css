@@ -4,6 +4,8 @@ body { --de-t: #16130f; --de-s: #2c2720; --de-b: #42392e; --de-o: #e4dfd0; --de-
 #de-scene { image-rendering: pixelated; cursor: crosshair; }
 .de-calque { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; overflow: visible; }
 .de-barres { position: absolute; inset: 0; pointer-events: none; }
+/* l'éclair de la Colère : tout l'écran blanchit, puis s'éteint (js/destruction.js règle l'opacité) */
+.de-eclair { position: absolute; inset: 0; pointer-events: none; background: #fff6e0; opacity: 0; }
 
 .de-entete { position: absolute; top: 10px; left: 12px; }
 .de-nom { color: var(--de-o); text-decoration: none; font-size: 13px; padding: 6px 10px; background: var(--de-t); border: 1px solid var(--de-b);

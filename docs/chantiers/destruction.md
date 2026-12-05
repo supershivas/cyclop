@@ -6,38 +6,56 @@ la taille habituelle. On a infiniment de tir (3 puissances + puissance extra qui
 côté destruction est fun. » L'idée derrière : un jeu où l'on incarne la Guerre (*Der Krieg* de Heym, l'œil de Balor), qui rase villages, ponts et
 régiments face au flux des hommes.
 
-Choix tranchés avant le code (Jérôme) : terrain de **1 200 × 900 m** ; **3 régiments qui fuient** ; le **coup géant** (un cratère trois fois plus
-large, l'onde de choc) **plus tard** — en attendant, la quatrième puissance est une salve concentrée de gros obus.
+Choix tranchés avant le code (Jérôme) : terrain de **1 200 × 900 m** ; **3 régiments qui fuient** ; le coup géant plus tard (v0.185.0).
+
+**Deuxième jet (Jérôme, 5 déc., v0.186.0)** : « L'extra se remplit avec la destruction. Il agit comme une mini explosion atomique (champignon,
+ondes, poussière, etc). Ajouter des comportements pour les soldats, des renforts. Plus de routes et de bâtiments. »
 
 ## Où, quoi
 
 - `destruction.html` (racine : l'estampille de version la tient à jour) ; `destruction/index.html` y renvoie, pour l'adresse courte
   `…/cyclop/destruction/`. `css/destruction.css`.
 - `js/destruction.js` : la page (boucle à pas fixes, caméra, visée, tirs, HUD). `js/data/destruction.js` : tous les nombres (terrain, village,
-  chemins, garnison, puissances, colère, heure, secousse, seuil « rasé »).
+  chemins, garnison, postes, comportements, renforts, puissances, colère, champignon, heure, secousse, seuil « rasé »).
+- `js/destruction-colere.js` : la règle de la Colère (pure). La jauge = pièces tombées × 1 + hommes tués × 5 depuis la dernière, pleine à 450 ;
+  ce que l'explosion abat (et les 6 s qui suivent) ne compte pas. L'explosion : 31 obus de 220 ensemble en anneaux (le cratère, par le moteur),
+  puis une onde à 90 m/s qui tue sur 55 m et jette les corps (`mourir`), abat les bâtiments sur 75 m (`abimer`, jusqu'à 9 coups) et y met le feu,
+  allume les arbres sur 60 m ; à l'éclair, la peur sur 260 m et le moral des régiments à moins de 160 m tombe à 0,12 (la déroute du moteur).
+- `js/destruction-champignon.js` : le dessin seul (1 600 cubes instanciés) : boule de feu, pied, chapeau en tore qui roule, poussière au ras du
+  sol, débris balistiques, anneau clair de l'onde ; dissipé en 16 s ; un éclair blanc sur l'écran (`#de-eclair`, atténué sous
+  `prefers-reduced-motion`).
+- `js/destruction-garnison.js` : le commandant d'en face, une fois par seconde de jeu, par les ordres du moteur (`ordonnerMarche`) : sous le feu
+  (6 % perdus en 4 s) au poste couvert le plus proche (un bâtiment à moitié debout à moins de 22 m) ; en déroute, fuite à l'opposé du dernier coup,
+  140 m au-delà du bord du carré (`depart` tenu à jour) ; rallié, au poste libre le plus proche ; réduit au tiers, il rejoint les siens. Les
+  renforts (`creerRegiment` de nuit.js) : un régiment de 100 par une des quatre routes, à 20 s puis toutes les 28 s (14 s sous 150 hommes), 8 au
+  plus, vers le poste libre le plus loin des coups.
 - **Le moteur tel quel, le jeu intact** : ni `main.js`, ni `bataille.js`, ni aucun module partagé n'a changé. `nouvelleBataille` reçoit le secteur
   par `taille` (il n'entre pas dans `SECTEURS`, donc pas dans la liste des parties) ; comme les maquettes du labo (`labo-arcade.js`), la page ôte
   nos régiments (`compacter`), fait taire l'IA (`R.ia.barrage = R.ia.offensive = 1e12`), fige l'heure (`tickJour` remis à 11 h à chaque pas : pas
   de nuit, pas de fin) et met la dispersion des calibres à 0 (le dieu vise juste ; la page est la seule à charger ce module dans son onglet).
-- La garnison : trois régiments de 100 dans la grand-rue et sur la place (`GARNISON.places`) ; leur « départ » est un point à 110 m au nord du
-  carré : en déroute, ils y fuient (la règle du moral du jeu), hors de portée.
-- Les chemins : les routes du moteur (`routes` du secteur, `js/routes.js` : pavés, platanes, trous des obus).
+- Le bourg : un carrefour de deux routes pavées (la grand-rue d'un bord du terrain à l'autre, la route du nord au sud), trois chemins vers trois
+  fermes ; l'église, 24 maisons, 3 fermes (28 bâtiments). Les routes sont celles du moteur (`routes` du secteur, `js/routes.js`).
+- La garnison : trois régiments de 100 dans la grand-rue et au carrefour (`GARNISON.places`).
 - Le curseur : la visée suit le rayon de l'écran jusqu'à la première pièce debout d'un bâtiment (un toit visé est touché), sinon le sol, puis elle
   est ramenée dans le carré (un clic hors du carré tombe sur son bord).
 
 ## Commandes
 
-Clic : tirer (aucune recharge) ; 1, 2, 3 : Pierre (75), Poing (155), Masse (220) ; 4 : Colère (10 obus de 220 sur 16 m en 1,2 s, se charge en 20 s
-de jeu, refusée à voix haute avant) ; molette : zoom ; clic droit glissé : déplacer ; ZQSD ou flèches : déplacer ; A/E : tourner ; R/F : incliner ;
+Clic : tirer (aucune recharge) ; 1, 2, 3 : Pierre (75), Poing (155), Masse (220) ; 4 : Colère (se remplit de la destruction, refusée à voix haute
+avant) ; molette : zoom ; clic droit glissé : déplacer ; ZQSD ou flèches : déplacer ; A/E : tourner ; R/F : incliner ;
 Espace : pause (aussi à la perte du focus) ; N : un autre village (autre graine). `?seed=7` impose la graine. Aucune sauvegarde, aucun son.
 
-## Mesures (v0.185.0, rendu logiciel du conteneur, 1 280 × 800)
+## Mesures (v0.186.0, rendu logiciel du conteneur, 1 280 × 800)
 
-`node outils/destruction.mjs` : 16 bâtiments posés, 300 hommes ; 60 obus et une colère : ~35 hommes tués, ~660 pièces tombées, 2 bâtiments rasés,
-le feu gagne un bois. Temps d'image : ~95 à 135 ms au départ, ~120 ms tout dézoomé (à comparer d'une version à l'autre seulement).
+`node outils/destruction.mjs` : 28 bâtiments posés, 300 hommes ; 60 obus remplissent ~60 % de la jauge (282 pièces, l'outil la force ensuite) ;
+un renfort entré à 20 s ; la Colère au carrefour : ~30 hommes tués, ~450 pièces tombées de plus, 3 bâtiments rasés, les trois régiments proches en
+déroute. Temps d'image : ~100 à 120 ms au départ, ~120 à 140 ms tout dézoomé, champignon compris (à comparer d'une version à l'autre seulement).
 
-## Piège
+## Pièges
 
+- **L'heure figée bloquait le moral** (v0.186.0) : le moteur ne calcule le moral que quand `tickJour % 30 === 0` ; la page remettait `tickJour`
+  à la même valeur à chaque pas, qui n'était pas un multiple de 30 : aucun régiment ne fuyait jamais. Désormais `tickJour` tourne sur une seconde
+  à partir d'un multiple de 30 (l'heure ne bouge pas à l'œil) ; l'outil imprime les moraux après l'éclair.
 - **Cadrer après la mise en page** : la page dimensionnait le canvas après avoir placé la vue ; selon le moment, `borner` (rendu3d.js) voyait un
   canvas qui n'avait pas sa taille, jugeait que la vue ne tenait pas dans le terrain et rapprochait la caméra jusqu'au zoom 5, ailleurs que sur le
   village (une ouverture sur deux, à peu près). Désormais : une image d'attente, `redimensionner()`, puis le cadrage ; l'outil le vérifie.
@@ -46,6 +64,5 @@ le feu gagne un bois. Temps d'image : ~95 à 135 ms au départ, ~120 ms tout dé
 
 - **Les bords noirs** : le bord `noir` du rendu (le terrain se fond dans `t` sur 60 m) ; la caméra (`borner`) ne laisse voir qu'une lisière
   au-delà du terrain, si bien que tout dézoomé on voit à peine le noir.
-- **Peu de morts par obus** sur des hommes en ordre dispersé dans les rues ; aucune déroute dans le scénario de l'outil (les obus visaient les
-  maisons). Si le jeu se décide, la terreur comme ressource (`DESIGN` de l'idée : la Guerre se nourrit de la fuite) demandera un réglage du moral.
-- À venir si l'on continue : le coup géant ; le flux des hommes qui attaquent ; les sceaux ; un son.
+- **Peu de morts par obus** sur des hommes en ordre dispersé dans les rues. La jauge (450 points) n'est pas encore réglée sur une vraie partie.
+- À venir si l'on continue : le flux des hommes qui attaquent ; la terreur comme ressource ; les sceaux ; un son.

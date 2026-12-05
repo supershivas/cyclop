@@ -1,5 +1,10 @@
 # Journal des versions
 
+## 0.186.0 — 2026-12-05
+- Destruction : la Colère se remplit de ce qu'on rase et éclate en champignon, onde de choc et poussière
+- Destruction : la garnison se met à couvert, fuit, se rallie ; des renforts arrivent par les routes
+- Destruction : un bourg plus grand, 28 bâtiments et cinq routes
+
 ## 0.185.0 — 2026-12-05
 - Un prototype à part, Destruction : on rase un village et sa garnison, à tirs infinis (…/cyclop/destruction/)
 - Trois puissances au clic, une quatrième qui se charge ; une barre de vie au-dessus de chaque régiment

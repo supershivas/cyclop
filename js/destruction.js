@@ -1,22 +1,28 @@
-/* Le prototype « Destruction » (Jérôme, 5 déc. 2026) : on est le dieu de la guerre. Un village, sa garnison de trois régiments, un terrain de
-   1 200 × 900 m aux bords noirs ; le curseur ne sort pas du carré central (400 × 300 m, la taille habituelle) ; des tirs infinis (trois puissances,
-   et une quatrième qui se charge) ; une barre de vie au-dessus de chaque régiment. « Juste pour voir si le côté destruction est fun. »
+/* Le prototype « Destruction » (Jérôme, 5 déc. 2026) : on est le dieu de la guerre. Un bourg, sa garnison de trois régiments et ses renforts, un
+   terrain de 1 200 × 900 m aux bords noirs ; le curseur ne sort pas du carré central (400 × 300 m, la taille habituelle) ; des tirs infinis (trois
+   puissances) et la Colère, qui se remplit de ce qu'on détruit et éclate en champignon ; une barre de vie au-dessus de chaque régiment.
+   « Juste pour voir si le côté destruction est fun. » La Colère : destruction-colere.js (la règle) et destruction-champignon.js (le dessin) ;
+   les comportements et les renforts : destruction-garnison.js.
 
    Le moteur est celui du jeu, tel quel : `nouvelleBataille` monte un secteur à part (passé par `taille`, il n'entre pas dans la liste des parties),
    `avancer` fait tomber les obus (cratères, pavés arrachés, bâtiments qui s'abattent, feu, hommes tués, moral, déroute). Comme les maquettes du labo (labo-arcade.js),
    la page ôte nos régiments, fait taire l'IA d'en face et fige l'heure : pas de nuit, pas de fin. Les chemins sont les routes
    du moteur. Aucune sauvegarde. Le jeu (main.js) n'en sait rien. */
-import { PALETTE, ALERTES } from './palette.js?v=0.185.0';
-import { nouvelleBataille, avancer, zone, PAS, NOUS, EUX } from './bataille.js?v=0.185.0';
-import { compacter, place } from './army.js?v=0.185.0';
-import { creerRendu } from './rendu3d.js?v=0.185.0';
-import { REGLAGES } from './data/reglages.js?v=0.185.0';
-import { CALIBRES } from './data/calibres.js?v=0.185.0';
-import { SOLEIL_JEU } from './data/soleil.js?v=0.185.0';
-import { ARTICULE, BOUE_SOLDATS, SANG, VARIETE_SOLDATS } from './data/aspect-soldat.js?v=0.185.0';
-import { contient, debout } from './bati.js?v=0.185.0';
-import { hash2 } from './lib/rng.js?v=0.185.0';
-import { TERRAIN_DESTRUCTION, VILLAGE, CHEMINS, GARNISON, PUISSANCES, EXTRA, VOL, HEURE, SECOUSSE, RASE } from './data/destruction.js?v=0.185.0';
+import { PALETTE, ALERTES } from './palette.js?v=0.186.0';
+import { nouvelleBataille, avancer, zone, PAS, NOUS, EUX } from './bataille.js?v=0.186.0';
+import { compacter, place } from './army.js?v=0.186.0';
+import { creerRendu } from './rendu3d.js?v=0.186.0';
+import { loadThree } from './three-lib.js?v=0.186.0';
+import { REGLAGES } from './data/reglages.js?v=0.186.0';
+import { CALIBRES } from './data/calibres.js?v=0.186.0';
+import { SOLEIL_JEU } from './data/soleil.js?v=0.186.0';
+import { ARTICULE, BOUE_SOLDATS, SANG, VARIETE_SOLDATS } from './data/aspect-soldat.js?v=0.186.0';
+import { contient, debout } from './bati.js?v=0.186.0';
+import { hash2 } from './lib/rng.js?v=0.186.0';
+import { TERRAIN_DESTRUCTION, VILLAGE, CHEMINS, GARNISON, PUISSANCES, COLERE, CHAMPIGNON, VOL, HEURE, SECOUSSE, RASE } from './data/destruction.js?v=0.186.0';
+import { creerColere, chargeColere, declencher, pasColere } from './destruction-colere.js?v=0.186.0';
+import { creerChampignons } from './destruction-champignon.js?v=0.186.0';
+import { creerGarnison, pasGarnison } from './destruction-garnison.js?v=0.186.0';
 
 const $ = id => document.getElementById(id);
 const SVG = 'http://www.w3.org/2000/svg';
@@ -37,10 +43,11 @@ const rendu = await creerRendu(canvas, { bord: 'noir' });
 rendu.ombresRelief = true; rendu.ombresNuages = true; rendu.soleilReglage = { ...SOLEIL_JEU }; rendu.eclairage = 'moyen';
 rendu.articule = ARTICULE; rendu.sangSoldats = SANG.force; rendu.reposVivant = true; rendu.demarches = true;
 rendu.varieteSoldats = VARIETE_SOLDATS; rendu.boueSoldats = BOUE_SOLDATS; rendu.finesseDes = 4;
+const champignons = creerChampignons(await loadThree(), rendu.scene, (x, z) => rendu.hauteurSol(x, z));
 
 // ─── Une partie : le village, la garnison, les chemins ───
 let B = null, Z = null, tick0 = 0, nCoup = 0, graine = +(params.get('seed') ?? 0) || Math.floor(Date.now() % 1e6);
-let puissance = 0, tExtra = 0, horlogeJeu = 0, pause = false, secousse = 0, secousseForce = 0;
+let puissance = 0, colere = null, garnison = null, horlogeJeu = 0, eclair = 0, pause = false, secousse = 0, secousseForce = 0;
 const barresReg = new Map();
 
 function monterPartie() {
@@ -48,44 +55,36 @@ function monterPartie() {
   Z = zone(B);
   const { etat, armee: A } = B;
   etat.meteo = etat.meteo.map(() => 'sec');
-  // l'heure figée (le jour ne finit pas) : `tickJour` est remis là à chaque pas
-  tick0 = etat.tickJour = Math.round(R.jour.duree / (R.jour.heureFin - R.jour.heureDebut) / PAS * (HEURE - R.jour.heureDebut));
+  // l'heure figée (le jour ne finit pas) : `tickJour` tourne sur une seconde à partir de là (multiple de 30 : le moral du moteur se calcule
+  // quand `tickJour % 30 === 0` ; figé tout net, il ne se calculait jamais et personne ne fuyait)
+  tick0 = etat.tickJour = 30 * Math.round(R.jour.duree / (R.jour.heureFin - R.jour.heureDebut) / PAS * (HEURE - R.jour.heureDebut) / 30);
   // nos régiments sont ôtés : il ne reste que la garnison
   for (let i = 0; i < A.n; i++) if (A.camp[i] === NOUS) A.mort[i] = 1;
-  for (const r of etat.regiments) if (r.camp === NOUS) r.effectif = r.initial = 0;
+  for (const r of etat.regiments) if (r.camp === NOUS) r.effectif = 0;      // (leur `initial` reste : les numéros des renforts suivent ceux de tous les régiments)
   compacter(A);
-  // la garnison dans les rues et sur la place ; en déroute, elle fuit vers le nord, hors du carré (son « départ »)
+  // la garnison dans les rues et au carrefour (où elle fuit en déroute : destruction-garnison.js le tient à jour)
   const eux = etat.regiments.filter(r => r.camp === EUX), p = [0, 0];
   eux.forEach((reg, k) => {
     const P = GARNISON.places[k % GARNISON.places.length];
     reg.ordre = { ...reg.ordre, x: Z.x0 + P.x, y: Z.y0 + P.y, cols: P.cols, fx: 0, fy: 1 };
-    reg.depart = { ...reg.ordre, x: Z.x0 + GARNISON.fuite.x, y: Z.y0 + GARNISON.fuite.y };
+    reg.depart = { ...reg.ordre, y: Z.y0 - 110 };
     for (let i = 0; i < A.n; i++) if (A.reg[i] === reg.id) { place(reg.ordre, A.slot[i], p); A.x[i] = p[0] + (hash2(i, graine, 3) - 0.5) * 0.6; A.y[i] = p[1] + (hash2(i, graine, 4) - 0.5) * 0.6; A.vx[i] = A.vy[i] = 0; }
   });
   rendu.attacher(B);
   // la vue : tout le village
   rendu.vue.cx = Z.x0 + 200; rendu.vue.cz = Z.y0 + 155; rendu.vue.zoom = 1;      // (un indice de ZOOMS : 2 px/m, tout le village)
-  tExtra = horlogeJeu; nCoup = 0;
+  nCoup = 0; colere = creerColere(B); garnison = creerGarnison(B, Z);
   for (const el of barresReg.values()) el.remove();
   barresReg.clear();
-  window.__destruction = { B, Z, tirer, tirerExtra, rendu };       // pour les outils (outils/destruction.mjs) : lecture et tirs
+  window.__destruction = { B, Z, tirer, tirerExtra, rendu, colere, garnison, champignons };       // pour les outils (outils/destruction.mjs) : lecture et tirs
 }
 
 // ─── Les tirs ───
 const obus = (cal, x, y, delai) => B.etat.barrages.push({ camp: NOUS, cal, x, y, reste: 1, prochain: B.etat.temps + delai });
 const dansCarre = (x, y) => [Math.min(Z.x1 - 0.5, Math.max(Z.x0 + 0.5, x)), Math.min(Z.y1 - 0.5, Math.max(Z.y0 + 0.5, y))];
-const chargeExtra = () => Math.min(1, (horlogeJeu - tExtra) / EXTRA.charge);
+const chargeExtra = () => chargeColere(colere, B);
 function tirer(cal, x, y) { [x, y] = dansCarre(x, y); obus(cal, x, y, VOL); nCoup++; }
-function tirerExtra(x, y) {
-  if (chargeExtra() < 1) return { refus: `La colère monte : encore ${Math.ceil(EXTRA.charge * (1 - chargeExtra()))} s.` };
-  [x, y] = dansCarre(x, y);
-  for (let q = 0; q < EXTRA.obus; q++) {
-    const a = hash2(nCoup, q, 21) * Math.PI * 2, d = EXTRA.rayon * Math.sqrt(hash2(nCoup, q, 22));
-    obus(EXTRA.cal, ...dansCarre(x + Math.cos(a) * d, y + Math.sin(a) * d), VOL + q * EXTRA.duree / EXTRA.obus);
-  }
-  nCoup++; tExtra = horlogeJeu;
-  return { ok: true };
-}
+function tirerExtra(x, y) { [x, y] = dansCarre(x, y); return declencher(colere, B, x, y); }
 
 // Le point visé : le rayon de l'écran, jusqu'à la première pièce debout d'un bâtiment (un toit visé est touché), sinon le sol ; ramené dans le carré
 function viseAu(px, py) {
@@ -107,10 +106,10 @@ function viseAu(px, py) {
 }
 
 // ─── Les puissances (tuiles) ───
-const tuiles = [...PUISSANCES, EXTRA].map((P, k) => {
+const tuiles = [...PUISSANCES, COLERE].map((P, k) => {
   const b = document.createElement('button');
   b.className = 'de-puissance'; b.type = 'button'; b.title = `${P.nom} (touche ${P.touche})`;
-  const d = 8 + Math.sqrt(CALIBRES[P.cal].rayon) * (k === 3 ? 7 : 4);
+  const d = k === 3 ? 30 : 8 + Math.sqrt(CALIBRES[P.cal].rayon) * 4;
   b.innerHTML = `<span class="de-touche">${P.touche}</span><span class="de-disque" style="width:${d.toFixed(0)}px;height:${d.toFixed(0)}px"></span><span>${P.nom}</span>${k === 3 ? '<span class="de-charge"></span>' : ''}`;
   b.addEventListener('click', () => choisir(k));
   $('de-puissances').append(b);
@@ -173,7 +172,7 @@ function dessinerCalque() {
   // le réticule : le rayon où l'obus tue, au point visé (collé au bord du carré si la souris en sort)
   if (!survol || glisse?.bouge) return;
   const v = viseAu(...survol); if (!v) return;
-  const extra = puissance === 3, cal = extra ? EXTRA.cal : PUISSANCES[puissance].cal, r = extra ? EXTRA.rayon + CALIBRES[cal].rayon : CALIBRES[cal].rayon;
+  const extra = puissance === 3, r = extra ? COLERE.onde.mortel : CALIBRES[PUISSANCES[puissance].cal].rayon;
   const prete = !extra || chargeExtra() >= 1, couleur = extra ? (prete ? ALERTES.rouge : ALERTES.orange) : PALETTE.o;
   const cercle = []; for (let q = 0; q <= 36; q++) { const a = q / 36 * Math.PI * 2; cercle.push(proj(v[0] + Math.cos(a) * r, v[1] + Math.sin(a) * r)); }
   calque.append(svgEl('path', { d: chemin(cercle), fill: couleur, 'fill-opacity': 0.08, stroke: couleur, 'stroke-width': 1.5, 'stroke-dasharray': prete ? '' : '3 3' }));
@@ -222,15 +221,29 @@ function image(now) {
   let ev = [];
   if (!pause) {
     acc += dt;
-    for (let n = 0; acc >= PAS && n < 3; n++, acc -= PAS) { ev = ev.concat(avancer(B)); B.etat.tickJour = tick0; horlogeJeu += PAS; }
+    for (let n = 0; acc >= PAS && n < 3; n++, acc -= PAS) {
+      const pas = avancer(B).slice(), n0 = B.evenements.length;
+      B.etat.tickJour = tick0 + (B.etat.tickJour - tick0) % 30; horlogeJeu += PAS;
+      // la Colère (l'éclair, l'onde) puis le commandant de la garnison ; les morts de l'onde (`mourir`) sont aussi des événements du pas
+      const c = pasColere(colere, B);
+      pas.push(...B.evenements.slice(n0), ...c.evenements);
+      for (const k of c.arbres) rendu.allumerArbre(k);
+      for (const m of pasGarnison(garnison, B, pas)) if (m.type === 'renfort') dire(`Des renforts par la route ${m.entree}.`);
+      ev = ev.concat(pas);
+    }
     if (acc > 3 * PAS) acc = 0;
   }
-  // les coups : la vue tremble
-  for (const e of ev) if (e.type === 'impact') {
-    const f = SECOUSSE[e.cal] ?? 0; if (f >= secousseForce * (secousse / SECOUSSE.duree)) { secousseForce = f; secousse = SECOUSSE.duree; }
+  // les coups : la vue tremble ; la Colère : l'éclair, le champignon, la vue qui tremble longtemps
+  const calme = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  for (const e of ev) {
+    if (e.type === 'impact') { const f = SECOUSSE[e.cal] ?? 0; if (f >= secousseForce * (secousse / SECOUSSE.duree)) { secousseForce = f; secousse = SECOUSSE.duree; } }
+    if (e.type === 'colere') { champignons.declencher(e.x, e.y, colere.n); eclair = CHAMPIGNON.eclair; secousseForce = SECOUSSE.colere * SECOUSSE.duree / SECOUSSE.dureeColere; secousse = SECOUSSE.dureeColere; }
   }
   secousse = Math.max(0, secousse - dt);
-  rendu.vue.secousse = matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : secousseForce * (secousse / SECOUSSE.duree);
+  rendu.vue.secousse = calme ? 0 : secousseForce * (secousse / SECOUSSE.duree);
+  champignons.maj(pause ? 0 : dt);
+  eclair = Math.max(0, eclair - dt);
+  $('de-eclair').style.opacity = (eclair / CHAMPIGNON.eclair * (calme ? 0.3 : 1)).toFixed(3);
   // la caméra au clavier : ZQSD ou les flèches déplacent, A et E tournent, R et F inclinent (touches physiques, comme le jeu)
   const ax = (tenu('KeyD') || tenu('ArrowRight') ? 1 : 0) - (tenu('KeyA') || tenu('ArrowLeft') ? 1 : 0), ay = (tenu('KeyS') || tenu('ArrowDown') ? 1 : 0) - (tenu('KeyW') || tenu('ArrowUp') ? 1 : 0);
   if (ax || ay) rendu.deplacerEcran(ax * dt * 260 / rendu.ppm, ay * dt * 260 / rendu.ppm);

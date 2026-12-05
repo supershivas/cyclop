@@ -4,7 +4,7 @@
    4. un homme de chez nous, le plus près du centre de l'image. La vue elle-même est celle du suivi (hud/suivi.js : `verrouiller(genre, id, 'personne')`), qui dit ses refus.
    Le dessin seulement : rien n'écrit dans la bataille. `ctx` : { $, bataille, moi, rendu, suivi, choix() → { char, nid, avion, regs }, sous() → indice de l'homme sous le pointeur ou -1, dire }.
    Le bouton se montre le jour, hors d'une vue verrouillée, d'une fenêtre ouverte ou d'une nuit. */
-import { t } from '../textes.js?v=0.185.0';
+import { t } from '../textes.js?v=0.186.0';
 
 export function creerEntrer(ctx) {
   const { $, bataille, moi, rendu, suivi, choix, sous, dire } = ctx, b = $('entrer');

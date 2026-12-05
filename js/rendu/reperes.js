@@ -3,7 +3,7 @@
 // au bout de son câble) et souvent la nôtre, un village et son clocher, la sucrerie et sa cheminée, parfois un crassier. Tirés de la graine
 // (`tirerReperes`, logique pure, testée : test/reperes.test.mjs), jamais dans l'eau ; dessinés dans la brume du faux terrain (le même fondu que lui,
 // `uBrume` et `PORTEE`), assombris la nuit. Du décor : rien dans la bataille, rien dans la sauvegarde ; le rendu ne modifie jamais l'état.
-import { hash2 } from '../lib/rng.js?v=0.185.0';
+import { hash2 } from '../lib/rng.js?v=0.186.0';
 
 export const REPERES = {
   ecart: 140,                                   // m : entre deux repères au sol, au moins

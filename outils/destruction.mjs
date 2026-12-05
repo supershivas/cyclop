@@ -1,7 +1,7 @@
 // Vérifie le prototype « Destruction » (destruction.html) dans le vrai navigateur (Chromium, rendu logiciel) :
-//   node outils/destruction.mjs                → la page se charge sans erreur console ; le village (16 bâtiments) et la garnison (3 régiments) sont là ;
-//                                                60 obus des trois puissances et deux coups de colère ; des hommes tombent, des bâtiments s'abattent ;
-//                                                le temps d'image tout dézoomé ; captures dans --sortie (défaut : /tmp)
+//   node outils/destruction.mjs                → la page se charge sans erreur console ; le bourg (28 bâtiments) et la garnison (3 régiments) sont là ;
+//                                                60 obus des trois puissances : la Colère se remplit ; elle éclate (champignon, onde, morts, bâtiments) ;
+//                                                la garnison se met à couvert, des renforts arrivent ; le temps d'image ; captures dans --sortie (défaut : /tmp)
 // Code de sortie 1 s'il y a une erreur de console, une exception, ou une règle non tenue.
 import { servir, lancerChromium, options } from './navigateur.mjs';
 import { mkdirSync } from 'node:fs';
@@ -25,7 +25,7 @@ await p.waitForTimeout(2500);
 const depart = await J(() => { const { B, Z } = window.__destruction; const eux = B.etat.regiments.filter(r => r.camp === 1);
   return { batis: B.batis.length, regs: eux.length, hommes: eux.reduce((a, r) => a + r.effectif, 0), nous: B.armee.camp.filter((c, i) => i < B.armee.n && c === 0).length, W: B.terrain.W, H: B.terrain.H, Z }; });
 verifier(depart.W === 1200 && depart.H === 900, `le terrain fait 1 200 × 900 m (${depart.W} × ${depart.H})`);
-verifier(depart.batis === 16, `le village : 16 bâtiments posés (${depart.batis})`);
+verifier(depart.batis >= 26, `le bourg : ${depart.batis} bâtiments posés sur 28`);
 verifier(depart.regs === 3 && depart.hommes >= 290, `la garnison : 3 régiments, ${depart.hommes} hommes`);
 verifier(depart.nous === 0, 'aucun homme de notre camp');
 verifier(await J(() => document.querySelectorAll('.de-puissance').length === 4), 'quatre tuiles de puissance');
@@ -45,18 +45,30 @@ verifier(bord && bord.x >= depart.Z.x0 && bord.x <= depart.Z.x0 + 1, `un tir vis
 // 60 obus sur le village, les trois puissances
 await J(() => { const { Z, tirer } = window.__destruction; for (let q = 0; q < 60; q++) tirer(['75', '155', '220'][q % 3], Z.x0 + 90 + (q * 37) % 230, Z.y0 + 115 + (q * 23) % 75); });
 await p.waitForTimeout(6000);
-// la colère : refusée tant qu'elle n'est pas chargée, puis la salve
-const refus = await J(() => window.__destruction.tirerExtra(window.__destruction.Z.x0 + 200, window.__destruction.Z.y0 + 120));
-verifier(!!refus.refus, `la colère refusée tant qu'elle se charge (« ${refus.refus ?? ''} »)`);
-await p.waitForTimeout(20000);
-const extra = await J(() => window.__destruction.tirerExtra(window.__destruction.Z.x0 + 200, window.__destruction.Z.y0 + 120));
-verifier(!!extra.ok, 'la colère part une fois chargée');
+// la Colère : vide au départ et refusée, elle se remplit de ce qui tombe ; on la remplit ensuite pour la faire éclater
+const ch = await J(() => window.__destruction.colere && { charge: (() => { const d = window.__destruction; return d.B.batis.reduce((a, Bt) => a + Bt.b.pieces.filter(q => q.tombe).length, 0); })() });
+const refus = await J(() => { const d = window.__destruction; d.colere.base = 1e9; const r = d.tirerExtra(d.Z.x0 + 230, d.Z.y0 + 150); d.colere.base = 0; return r; });
+verifier(!!refus.refus, `la Colère refusée tant qu'elle n'est pas pleine (« ${refus.refus ?? ''} »)`);
+const jauge = await J(() => +document.querySelector('.de-puissance:nth-child(4) .de-charge').style.width.replace('%', ''));
+verifier(jauge > 0, `la jauge se remplit de la destruction : ${jauge.toFixed(0)} % après 60 obus (${ch.charge} pièces tombées)`);
+await p.waitForTimeout(16000);
+const avantC = await J(() => { const { B } = window.__destruction; const eux = B.etat.regiments.filter(r => r.camp === 1);
+  return { hommes: eux.reduce((a, r) => a + r.effectif, 0), tombees: B.batis.reduce((a, Bt) => a + Bt.b.pieces.filter(q => q.tombe).length, 0), regs: eux.length,
+    abris: eux.filter(r => r.ordre && !r.deroute && Math.hypot(r.ordre.x - r.depart.x, r.ordre.y - r.depart.y) > 0).length }; });
+verifier(avantC.regs > 3, `des renforts sont arrivés : ${avantC.regs} régiments d'en face`);
+const extra = await J(() => { const d = window.__destruction; d.colere.base = -1e6; return d.tirerExtra(d.Z.x0 + 230, d.Z.y0 + 150); });
+verifier(!!extra.ok, 'la Colère part une fois pleine');
+await p.waitForTimeout(2500);
+await image('colere');
+console.log('  moraux après l\'éclair :', await J(() => { const { B } = window.__destruction; return B.etat.regiments.filter(r => r.camp === 1 && r.effectif > 0).map(r => `${r.moral.toFixed(2)}${r.deroute ? 'D' : ''}`).join(' ') + ` (t=${B.etat.temps.toFixed(1)}, onde=${!!window.__destruction.colere.onde})`; }));
+verifier(await J(() => window.__destruction.champignons.actifs >= 1), 'le champignon monte');
 await p.waitForTimeout(4000);
 await image('apres');
 const apres = await J(() => { const { B } = window.__destruction; const eux = B.etat.regiments.filter(r => r.camp === 1);
-  return { hommes: eux.reduce((a, r) => a + r.effectif, 0), deroutes: eux.filter(r => r.deroute).length, tombees: B.batis.reduce((a, Bt) => a + Bt.b.pieces.filter(q => q.tombe).length, 0), barres: document.querySelectorAll('.de-reg:not([hidden])').length }; });
-verifier(apres.hommes < depart.hommes, `des hommes tombent : ${depart.hommes} → ${apres.hommes} (${apres.deroutes} régiment(s) en déroute)`);
-verifier(apres.tombees > 20, `des bâtiments s'abattent : ${apres.tombees} pièces tombées`);
+  return { hommes: eux.reduce((a, r) => a + r.effectif, 0), deroutes: eux.filter(r => r.deroute).length, tombees: B.batis.reduce((a, Bt) => a + Bt.b.pieces.filter(q => q.tombe).length, 0), barres: document.querySelectorAll('.de-reg:not([hidden])').length,
+    rases: B.batis.filter(Bt => Bt.b.pieces.filter(q => !q.tombe).length < 0.4 * Bt.b.pieces.length).length }; });
+verifier(apres.hommes < avantC.hommes, `la Colère tue : ${avantC.hommes} → ${apres.hommes} hommes, ${apres.deroutes} régiment(s) en déroute`);
+verifier(apres.tombees > avantC.tombees + 200, `la Colère abat : ${avantC.tombees} → ${apres.tombees} pièces tombées, ${apres.rases} bâtiments rasés`);
 verifier(apres.barres >= 1, `les barres de vie au-dessus des régiments (${apres.barres})`);
 
 // tout dézoomé : les bords noirs, le carré au milieu ; le temps d'image le pire
