@@ -1,0 +1,78 @@
+// Vérifie le prototype « Destruction » (destruction.html) dans le vrai navigateur (Chromium, rendu logiciel) :
+//   node outils/destruction.mjs                → la page se charge sans erreur console ; le village (16 bâtiments) et la garnison (3 régiments) sont là ;
+//                                                60 obus des trois puissances et deux coups de colère ; des hommes tombent, des bâtiments s'abattent ;
+//                                                le temps d'image tout dézoomé ; captures dans --sortie (défaut : /tmp)
+// Code de sortie 1 s'il y a une erreur de console, une exception, ou une règle non tenue.
+import { servir, lancerChromium, options } from './navigateur.mjs';
+import { mkdirSync } from 'node:fs';
+
+const o = options();
+const sortie = typeof o.sortie === 'string' ? o.sortie : '/tmp';
+mkdirSync(sortie, { recursive: true });
+const srv = await servir(process.cwd());
+const b = await lancerChromium({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
+const p = await b.newPage({ viewport: { width: 1280, height: 800 } });
+const erreurs = [], echecs = [];
+p.on('console', m => { if (m.type() === 'error') erreurs.push(`${m.type()}: ${m.text()}`); });
+p.on('pageerror', e => erreurs.push(`exception: ${e.stack || e.message}`));
+const verifier = (ok, texte) => { console.log(`${ok ? 'ok  ' : 'ÉCHEC'} ${texte}`); if (!ok) echecs.push(texte); };
+const J = (f, arg) => p.evaluate(f, arg);
+const image = nom => p.screenshot({ path: `${sortie}/destruction-${nom}.png` });
+
+await p.goto(srv.base + 'destruction/?seed=7');
+await p.waitForFunction(() => window.__destruction, null, { timeout: 90000 });
+await p.waitForTimeout(2500);
+const depart = await J(() => { const { B, Z } = window.__destruction; const eux = B.etat.regiments.filter(r => r.camp === 1);
+  return { batis: B.batis.length, regs: eux.length, hommes: eux.reduce((a, r) => a + r.effectif, 0), nous: B.armee.camp.filter((c, i) => i < B.armee.n && c === 0).length, W: B.terrain.W, H: B.terrain.H, Z }; });
+verifier(depart.W === 1200 && depart.H === 900, `le terrain fait 1 200 × 900 m (${depart.W} × ${depart.H})`);
+verifier(depart.batis === 16, `le village : 16 bâtiments posés (${depart.batis})`);
+verifier(depart.regs === 3 && depart.hommes >= 290, `la garnison : 3 régiments, ${depart.hommes} hommes`);
+verifier(depart.nous === 0, 'aucun homme de notre camp');
+verifier(await J(() => document.querySelectorAll('.de-puissance').length === 4), 'quatre tuiles de puissance');
+const vue = await J(() => { const v = window.__destruction.rendu.vue, Z = window.__destruction.Z; return { zoom: v.zoom, dx: v.cx - Z.x0 - 200, dz: v.cz - Z.y0 - 155 }; });
+verifier(vue.zoom === 1 && Math.abs(vue.dx) < 1 && Math.abs(vue.dz) < 1, `la vue de départ cadre le village à 2 px/m (zoom ${vue.zoom}, écart ${vue.dx.toFixed(0)}, ${vue.dz.toFixed(0)} m)`);
+await image('depart');
+
+// le temps d'image, tout le village à l'écran (rendu logiciel : à comparer d'une version à l'autre, jamais en absolu)
+const ms = await J(() => new Promise(res => { let n = 0, t0 = 0; const f = t => { if (n === 5) t0 = t; if (++n < 35) requestAnimationFrame(f); else res((t - t0) / 30); }; requestAnimationFrame(f); }));
+console.log(`     temps d'image (logiciel) : ${ms.toFixed(0)} ms`);
+
+// un tir hors du carré est ramené au bord
+await J(() => { const { Z, tirer } = window.__destruction; tirer('75', Z.x0 - 200, Z.y0 + 150); });
+const bord = await J(() => window.__destruction.B.etat.barrages.at(-1));
+verifier(bord && bord.x >= depart.Z.x0 && bord.x <= depart.Z.x0 + 1, `un tir visé hors du carré tombe sur son bord (x = ${bord?.x})`);
+
+// 60 obus sur le village, les trois puissances
+await J(() => { const { Z, tirer } = window.__destruction; for (let q = 0; q < 60; q++) tirer(['75', '155', '220'][q % 3], Z.x0 + 90 + (q * 37) % 230, Z.y0 + 115 + (q * 23) % 75); });
+await p.waitForTimeout(6000);
+// la colère : refusée tant qu'elle n'est pas chargée, puis la salve
+const refus = await J(() => window.__destruction.tirerExtra(window.__destruction.Z.x0 + 200, window.__destruction.Z.y0 + 120));
+verifier(!!refus.refus, `la colère refusée tant qu'elle se charge (« ${refus.refus ?? ''} »)`);
+await p.waitForTimeout(20000);
+const extra = await J(() => window.__destruction.tirerExtra(window.__destruction.Z.x0 + 200, window.__destruction.Z.y0 + 120));
+verifier(!!extra.ok, 'la colère part une fois chargée');
+await p.waitForTimeout(4000);
+await image('apres');
+const apres = await J(() => { const { B } = window.__destruction; const eux = B.etat.regiments.filter(r => r.camp === 1);
+  return { hommes: eux.reduce((a, r) => a + r.effectif, 0), deroutes: eux.filter(r => r.deroute).length, tombees: B.batis.reduce((a, Bt) => a + Bt.b.pieces.filter(q => q.tombe).length, 0), barres: document.querySelectorAll('.de-reg:not([hidden])').length }; });
+verifier(apres.hommes < depart.hommes, `des hommes tombent : ${depart.hommes} → ${apres.hommes} (${apres.deroutes} régiment(s) en déroute)`);
+verifier(apres.tombees > 20, `des bâtiments s'abattent : ${apres.tombees} pièces tombées`);
+verifier(apres.barres >= 1, `les barres de vie au-dessus des régiments (${apres.barres})`);
+
+// tout dézoomé : les bords noirs, le carré au milieu ; le temps d'image le pire
+await J(() => { const { rendu, Z } = window.__destruction; rendu.vue.zoom = 0; rendu.vue.cx = Z.x0 + 200; rendu.vue.cz = Z.y0 + 150; });
+await p.waitForTimeout(2500);
+const msLoin = await J(() => new Promise(res => { let n = 0, t0 = 0; const f = t => { if (n === 5) t0 = t; if (++n < 25) requestAnimationFrame(f); else res((t - t0) / 20); }; requestAnimationFrame(f); }));
+console.log(`     temps d'image tout dézoomé (logiciel) : ${msLoin.toFixed(0)} ms`);
+await image('ensemble');
+
+// de près, le réticule
+await J(() => { const { rendu, Z } = window.__destruction; rendu.vue.zoom = 8; rendu.vue.cx = Z.x0 + 200; rendu.vue.cz = Z.y0 + 150; });
+await p.mouse.move(640, 420); await p.waitForTimeout(1500);
+verifier(await J(() => document.querySelectorAll('#de-calque path').length >= 3), 'le carré et le réticule sont dessinés');
+await image('pres');
+
+verifier(!erreurs.length, `aucune erreur console${erreurs.length ? ' :\n  ' + erreurs.slice(0, 5).join('\n  ') : ''}`);
+await b.close(); srv.close?.();
+console.log(echecs.length ? `${echecs.length} échec(s)` : 'Tout tient.');
+process.exit(echecs.length ? 1 : 0);

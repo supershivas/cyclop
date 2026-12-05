@@ -2,11 +2,11 @@
    par l'herbe ; des tranchées abandonnées, à demi comblées (on s'y abrite des éclats : `T.creux`) ; des arbres fauchés ; des barbelés rouillés et des tombes (`T.vestiges`, vestiges.js, v0.184.0). Posé une fois, à la création du
    terrain, entre les routes et les tranchées du jour (qui le recoupent) : la sauvegarde n'en garde rien, la graine et le secteur le refont.
    Logique pure : aucun DOM, aucune horloge, aucun hasard hors de `hash2`. */
-import { hash2 } from './lib/rng.js?v=0.184.2';
-import { impact } from './terrain.js?v=0.184.2';
-import { lignesDu, ligneY } from './tranchees.js?v=0.184.2';
-import { PASSES } from './data/passe.js?v=0.184.2';
-import { ronceTravee } from './vestiges.js?v=0.184.2';
+import { hash2 } from './lib/rng.js?v=0.185.0';
+import { impact } from './terrain.js?v=0.185.0';
+import { lignesDu, ligneY } from './tranchees.js?v=0.185.0';
+import { PASSES } from './data/passe.js?v=0.185.0';
+import { ronceTravee } from './vestiges.js?v=0.185.0';
 
 const FENETRE = 7;      // m : autour d'un cratère, ce que l'obus a pu toucher (le motif du 220 et son herbe soufflée)
 

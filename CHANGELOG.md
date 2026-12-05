@@ -1,5 +1,9 @@
 # Journal des versions
 
+## 0.185.0 — 2026-12-05
+- Un prototype à part, Destruction : on rase un village et sa garnison, à tirs infinis (…/cyclop/destruction/)
+- Trois puissances au clic, une quatrième qui se charge ; une barre de vie au-dessus de chaque régiment
+
 ## 0.184.2 — 2026-12-05
 - Une saucisse d'observation flotte au-dessus de leurs arrières, et souvent la nôtre au-dessus du camp
 - Au-delà du bord, dans la brume : un village et son clocher, une sucrerie et sa cheminée, parfois un crassier

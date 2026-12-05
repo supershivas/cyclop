@@ -1,0 +1,44 @@
+/* Le prototype « Destruction » (destruction.html) : le HUD minimal. Les couleurs sont celles de la palette (--de-* posées par js/destruction.js). */
+body { --de-t: #16130f; --de-s: #2c2720; --de-b: #42392e; --de-o: #e4dfd0; --de-x: #dde874; --de-rouge: #e5533d; --de-orange: #f29a3a;
+  --jeu-fond: var(--de-t); --jeu-encre: var(--de-o); --jeu-police: ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace; }
+#de-scene { image-rendering: pixelated; cursor: crosshair; }
+.de-calque { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; overflow: visible; }
+.de-barres { position: absolute; inset: 0; pointer-events: none; }
+
+.de-entete { position: absolute; top: 10px; left: 12px; }
+.de-nom { color: var(--de-o); text-decoration: none; font-size: 13px; padding: 6px 10px; background: var(--de-t); border: 1px solid var(--de-b);
+  display: inline-flex; align-items: center; min-height: 44px; box-sizing: border-box; }
+
+.de-bilan { position: absolute; top: 10px; right: 12px; display: flex; flex-direction: column; gap: 6px; padding: 8px 10px;
+  background: var(--de-t); border: 1px solid var(--de-b); }
+.de-jauge { display: flex; align-items: center; gap: 8px; }
+.de-jauge svg { width: 16px; height: 16px; fill: var(--de-o); }
+.de-barre { width: 140px; height: 10px; background: var(--de-s); border: 1px solid var(--de-b); position: relative; }
+.de-barre > span { position: absolute; inset: 0 auto 0 0; background: var(--de-o); transition: width .2s; }
+.de-nombre { min-width: 4ch; text-align: right; font-size: 13px; color: var(--de-o); }
+
+/* Les puissances : une tuile par puissance ; le disque grossit avec elle ; la quatrième se remplit en se chargeant */
+.de-puissances { position: absolute; left: 50%; bottom: 14px; transform: translateX(-50%); display: flex; gap: 8px; }
+.de-puissance { position: relative; min-width: 76px; min-height: 64px; padding: 6px 8px 8px; display: flex; flex-direction: column; align-items: center; gap: 4px;
+  background: var(--de-t); color: var(--de-o); border: 1px solid var(--de-b); box-shadow: 0 2px 0 var(--de-s); font: inherit; font-size: 12px; cursor: pointer; }
+.de-puissance[aria-pressed="true"] { border-color: var(--de-o); box-shadow: inset 0 0 0 1px var(--de-o), 0 2px 0 var(--de-s); }
+.de-puissance .de-touche { position: absolute; top: 3px; left: 5px; font-size: 10px; opacity: .7; }
+.de-puissance .de-disque { display: block; border-radius: 50%; background: var(--de-o); }
+.de-puissance .de-charge { position: absolute; left: 0; bottom: 0; height: 4px; background: var(--de-orange); }
+.de-puissance.prete .de-charge { background: var(--de-rouge); }
+.de-puissance.vide { opacity: .65; }
+
+/* La barre de vie de chaque régiment, au-dessus de ses hommes */
+.de-reg { position: absolute; transform: translate(-50%, -100%); display: flex; align-items: center; gap: 4px; font-size: 11px; color: var(--de-o);
+  text-shadow: 0 0 2px var(--de-t), 0 0 2px var(--de-t); white-space: nowrap; }
+.de-reg .de-vie { width: 52px; height: 6px; background: var(--de-t); border: 1px solid var(--de-t); position: relative; }
+.de-reg .de-vie > span { position: absolute; inset: 0 auto 0 0; background: var(--de-x); }
+.de-reg.ebranle .de-vie > span { background: var(--de-orange); }
+.de-reg.deroute .de-vie > span { background: var(--de-rouge); }
+
+.de-pause { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); padding: 10px 18px; background: var(--de-t); color: var(--de-o);
+  border: 1px solid var(--de-o); font-size: 15px; letter-spacing: .1em; }
+.de-pause[hidden] { display: none; }
+#de-toast { position: absolute; left: 50%; bottom: 96px; top: auto; transform: translateX(-50%); }
+
+@media (hover: hover) { .de-nom:hover, .de-puissance:hover { border-color: var(--de-o); } }

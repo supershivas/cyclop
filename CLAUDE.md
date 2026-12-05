@@ -17,6 +17,7 @@ immersion ; ton : la danse macabre. L'intention est dans `DESIGN.md`.
 - **Production** : https://supershivas.github.io/cyclop/ (le dépôt s'appelle
   `supershivas/cyclop`)
 - **Labo** : https://supershivas.github.io/cyclop/labo.html ; **Labo lumière** (une page à part, v0.111.0) : https://supershivas.github.io/cyclop/labo-lumiere.html
+- **Destruction** (prototype) : https://supershivas.github.io/cyclop/destruction/
 - **Genre** : stratégie et gestion, temps réel avec pause active. Boucle
   principale : la bataille de plusieurs jours (jour : ordres et barrages ; nuit :
   l'évolution du terrain en lot).
@@ -42,7 +43,7 @@ immersion ; ton : la danse macabre. L'intention est dans `DESIGN.md`.
 
 ### Palette « Boue et ciel bas » (js/palette.js, variables --jeu-*)
 
-Choisie par Jérôme (v0.1.0). Lettres : `t s b g h e r o` (terre, boue, glaise, herbe morte, eau, brume, os), `n` bleu horizon (nous), `x` vert kaki clair (en face), `v w` (herbe qui reprend). **Palette libre hors de l'interface de base** (Jérôme, 4 déc. 2026, pour les bâtiments) ; avant, aucune autre couleur, hors les exceptions (alertes de l'interface, feuilles d'automne et de printemps, verts d'été par essence d'arbre (v0.138.0), le feu (v0.139.0), le sang (v0.140.2), raretés des objets parachutés (v0.161.0), reflets du brillant (v0.176.14), ciels (v0.135.1), fuselage sombre des avions, fondus continus, fond des dialogues, voile de nuit). Valeurs, rôles, exceptions datées et mesures de lisibilité : `docs/domaines/rendu.md`, « Palette ». Toute couleur nouvelle se vérifie avec `outils/lisibilite.mjs`.
+Choisie par Jérôme (v0.1.0). Lettres : `t s b g h e r o` (terre, boue, glaise, herbe morte, eau, brume, os), `n` bleu horizon (nous), `x` vert kaki clair (en face), `v w` (herbe qui reprend). **Palette libre hors de l'interface de base** (Jérôme, 4 déc. 2026, pour les bâtiments) ; avant, aucune autre couleur, hors des exceptions datées (alertes, feuillages, feu, sang, raretés, ciels…). Valeurs, rôles, exceptions datées et mesures de lisibilité : `docs/domaines/rendu.md`, « Palette ». Toute couleur nouvelle se vérifie avec `outils/lisibilite.mjs`.
 
 ### Échelle
 
@@ -91,6 +92,7 @@ Souris et clavier (choisir, marcher, barrages 1-2-3, avion 4, génie 6, musette 
 | `js/reseau/`, le jeu à deux, `lancerMarche`, `executerCmd` (chargé seul dans `js/reseau/`) | `docs/domaines/reseau.md` |
 | `labo.html`, `js/labo*.js`, `atelier.html`, `atelier-animation.html`, `js/atelier*.js`, `js/pose-soldat.js`, `design-store.js`, contenu publié | `docs/domaines/labo-atelier.md` |
 | `labo-lumiere.html`, `js/labo-lumiere.js`, `js/lumiere/` : la lumière en voxels, ses étapes, ses mesures | `js/lumiere/README.md` (+ `labo-atelier.md`) |
+| `destruction.html`, `js/destruction.js` : le prototype | `docs/chantiers/destruction.md` |
 | `test/`, `outils/fumee.mjs`, `outils/rendu-empreinte.mjs`, `scripts/` : références, mesures | `docs/domaines/tests.md` |
 
 Autres : `DESIGN.md` (l'intention), `ROADMAP.md` (`docs/archives/pistes-avancees.md` : les pistes non construites), `docs/archives/` (ce qui a été retiré), `docs/refonte-rendu3d.md`.

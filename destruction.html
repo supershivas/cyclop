@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Destruction — Cyclopéen</title>
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="js/lib/game.css?v=0.185.0">
+<link rel="stylesheet" href="css/destruction.css?v=0.185.0">
+</head>
+<body>
+<div class="jeu-ecran" id="de">
+  <canvas class="jeu-canvas" id="de-scene" aria-label="Le village et sa garnison"></canvas>
+  <svg class="de-calque" id="de-calque" aria-hidden="true"></svg>
+  <div class="de-barres" id="de-barres" aria-hidden="true"></div>
+
+  <header class="de-entete">
+    <a class="de-nom" href="./" title="Retour au jeu">Destruction — Cyclopéen</a>
+  </header>
+
+  <section class="de-bilan" aria-label="Ce qui tient encore">
+    <div class="de-jauge" title="Les hommes de la garnison encore en vie">
+      <svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="4" r="2.6"/><path d="M4 15v-5a4 4 0 0 1 8 0v5z"/></svg>
+      <span class="de-barre"><span id="de-hommes-barre"></span></span><span class="de-nombre" id="de-hommes">0</span>
+    </div>
+    <div class="de-jauge" title="Les bâtiments encore debout">
+      <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 15V8l6-5 6 5v7h-4v-4H6v4z"/></svg>
+      <span class="de-barre"><span id="de-maisons-barre"></span></span><span class="de-nombre" id="de-maisons">0</span>
+    </div>
+  </section>
+
+  <nav class="de-puissances" id="de-puissances" aria-label="Les puissances"></nav>
+
+  <div class="de-pause" id="de-pause" hidden>Pause</div>
+  <div class="jeu-toast" id="de-toast" role="status" hidden></div>
+
+  <div class="jeu-chargement" id="de-chargement"><div class="jeu-chargement-barre"><span></span></div><p>Le village se lève…</p></div>
+</div>
+<script type="module" src="js/destruction.js?v=0.185.0"></script>
+</body>
+</html>
