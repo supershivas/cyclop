@@ -219,7 +219,7 @@ Classés du moins cher (données dans `data/secteur.js` et `generateur.js`) au p
 10. **Une asymétrie forte** : l'un tient la hauteur, l'autre le village ; un fleuve derrière une seule ligne ; un front
     en coude (le saillant existe). Une carte = **une question tactique** dite en une phrase dans son résumé.
 11. **L'objectif posé dans le terrain** : un fort, une cote, une ferme, un pont, un observatoire à prendre ou tenir ;
-    la mission tire sa cible des bâtiments (A4).
+    la mission tire sa cible des bâtiments (A4). **Fait (v0.185.0)** : la cote, la ferme, l'observatoire (`js/objectifs.js`, `bataille.md`) ; le pont écarté, le fort pas fait.
 
 Recommandation : **6 (le passé du secteur) et 2 (routes)** avec les bâtiments, puis 1 (régions) qui les assemble.
 

@@ -1,7 +1,8 @@
 // Le récit de la bataille dans le carnet (sorti de main.js, lot de dette du 24 nov.) : chaque événement de la simulation devient une ligne,
 // avec ses liens cliquables (un régiment, un tronçon, un homme). `creerRecit(ctx)` rend { raconter, lienReg, lienTronc, lienHomme }.
-import { nomTroncon } from '../bataille.js?v=0.184.2';
-import * as lecture from './lecture.js?v=0.184.2';
+import { nomTroncon } from '../bataille.js?v=0.185.0';
+import * as lecture from './lecture.js?v=0.185.0';
+import { nomDans } from '../objectifs.js?v=0.185.0';
 
 let bataille, moi, noter, largages, surSeisme;
 export function creerRecit(ctx) {
@@ -32,6 +33,8 @@ function raconter(ev) {
       else if (p.type === 'dispute') noter(`Ceux d'en face sont dans ${nomTroncon(B, p.troncon)}.`, { liens: [lienTronc(p.troncon)], genre: 'perte' });
       else if (p.type === 'preparation') noter(`En face prépare au 220 sur ${nomTroncon(B, p.troncon)}.`, { liens: [lienTronc(p.troncon)], genre: 'assaut' });
       else if (p.type === 'poursuite') noter(`${reg.nom ? `${reg.nom} d'en face` : 'Un régiment d\'en face'} poursuit sur notre ligne suivante.`, { liens: reg.nom ? [lienReg(reg)] : [], genre: 'assaut' });
+      else if (p.type === 'objectif') noter(p.camp === MOI ? `Nous tenons ${nomDans(p.nom)}.` : `Ceux d'en face tiennent ${nomDans(p.nom)}.`, { genre: p.camp === MOI ? 'gain' : 'perte' });
+      else if (p.type === 'objectifIA') noter(`${reg?.nom ? `${reg.nom} d'en face` : 'Un régiment d\'en face'} marche sur ${nomDans(B.objectif?.nom ?? 'l\'objectif')}.`, { liens: reg?.nom ? [lienReg(reg)] : [], genre: 'assaut' });
       else if (p.type === 'assaut') noter(`${reg.nom ? `${reg.nom} d'en face` : 'Un régiment d\'en face'} sort de ses tranchées${p.troncon >= 0 ? ` : ${nomTroncon(B, p.troncon)}` : ''}.`, { liens: [...(reg.nom ? [lienReg(reg)] : []), ...(p.troncon >= 0 ? [lienTronc(p.troncon)] : [])], genre: 'assaut' });
       else if (p.camp !== MOI) continue;
       else if (p.type === 'deroute') noter(`${reg.nom} est en déroute.`, { liens: [lienReg(reg)], genre: 'perte' });

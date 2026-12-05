@@ -65,6 +65,7 @@ export const SECTEURS = {
     ...ESSAI,
     nom: 'La crête',
     passe: 'ancien',      // le passé du secteur (v0.183.0, data/passe.js) : on s'y bat depuis longtemps
+    objectif: { sorte: 'cote' },      // l'objectif (5 déc. 2026, js/objectifs.js) : le plus haut du no man's land
     resume: 'Une crête haute de 16 m court devant leurs lignes : ils la tiennent, il faut la monter. Des bosses fortes, des haies, peu de bois, un sol qui boit.',
     profil: [0.50, 0.78, 0.98, 0.84, 0.52, 0.34, 0.30, 0.26, 0.30, 0.24, 0.26, 0.22],
     relief: { bosses: 1.6, ondulation: 1.2, crete: { y: 62, hauteur: 16, largeur: 64 }, nappe: 0.8 },
@@ -134,6 +135,7 @@ export const SECTEURS = {
     profil: [0.52, 0.50, 0.48, 0.46, 0.45, 0.44, 0.44, 0.45, 0.46, 0.48, 0.50, 0.52],
     relief: { bosses: 0.7, ondulation: 0.7, nappe: 0 },
     largeur: 800, hauteur: 500, regiments: 16, soldats: 1500, reserves: 6,      // (soldats : par camp, 94 par régiment comme ailleurs)
+    objectif: { sorte: 'ferme' },      // l'objectif (5 déc. 2026) : la ferme au bout du village
     jours: { min: 10, max: 15 }, pluieAuMoins: 2, arbres: 400, bois: 8, haies: 14, buissons: 420,
     // un village au milieu du no man's land, du presque intact au rasé ; une maison brûle encore au premier matin
     batis: [

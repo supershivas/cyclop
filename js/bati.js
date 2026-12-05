@@ -10,8 +10,8 @@
    Repères : chaque corps a le sien (x le long du faîtage, de 0 à L ; z en travers, de 0 à P ; y vers le haut depuis le sol) ; le bâtiment
    place ses corps (`ox`, `oz`, `rot` en quarts de tour : bx = ox + x cos + z sin, bz = oz − x sin + z cos, la rotation de three.js autour de y).
    Les coups (`abimer`) se donnent dans le repère du bâtiment ; le dessin (rendu/bati.js) le pose dans le monde. */
-import { hash2 } from './lib/rng.js?v=0.184.2';
-import { MATERIAUX, DEGATS_BATI, SEUILS_BATI, MEUBLES, SORTES_BATI, USURE_GRAVATS, FEU_BATI } from './data/bati.js?v=0.184.2';
+import { hash2 } from './lib/rng.js?v=0.185.0';
+import { MATERIAUX, DEGATS_BATI, SEUILS_BATI, MEUBLES, SORTES_BATI, USURE_GRAVATS, FEU_BATI } from './data/bati.js?v=0.185.0';
 
 // ─── Les tirages : une suite de nombres de la graine (hash2), jamais le hasard du navigateur ───
 function tireur(graine, sel) {

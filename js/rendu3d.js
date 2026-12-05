@@ -22,47 +22,48 @@
    - Les soldats : instanciés (une boîte et son ombre) ; au zoom 1 et 2, un
      point de 2 × 2 pixels (la couleur du camp sur son ombre).
    - Les corps : un homme couché (instancié) ; au zoom 1 et 2, un pixel. */
-import { loadThree } from './three-lib.js?v=0.184.2';
-import * as SH from './rendu/shaders.js?v=0.184.2';
-import { creerSoldats } from './rendu/soldats.js?v=0.184.2';
-import { creerFusilVue } from './rendu/fusil-vue.js?v=0.184.2';
-import { creerMitrailleuseVue } from './rendu/mitrailleuse-vue.js?v=0.184.2';
-import { creerChars } from './rendu/chars.js?v=0.184.2';
-import { creerGenies } from './rendu/genies.js?v=0.184.2';
-import { creerLargages } from './rendu/largages.js?v=0.184.2';
-import { creerCaprices } from './rendu/caprices.js?v=0.184.2';
-import { creerCamp } from './rendu/camp.js?v=0.184.2';
-import { creerBatisJeu } from './rendu/batis-jeu.js?v=0.184.2';
-import { creerRoutesJeu } from './rendu/routes-jeu.js?v=0.184.2';
-import { creerVestigesJeu } from './rendu/vestiges-jeu.js?v=0.184.2';
-import { creerAvions } from './rendu/avions.js?v=0.184.2';
-import { creerPonts } from './rendu/ponts.js?v=0.184.2';
-import { creerCiel, crepuscule } from './rendu/ciel.js?v=0.184.2';
-import { creerMeteoLisse, TEMPS_LISSE } from './rendu/meteo-lisse.js?v=0.184.2';
-import { creerMeteo } from './rendu/meteo.js?v=0.184.2';
-import { creerTroncons } from './rendu/troncons.js?v=0.184.2';
-import { BUISSONS_JEU } from './data/buissons.js?v=0.184.2';
-import { ARBRES_JEU } from './data/arbres.js?v=0.184.2';
-import { MATIERES, GRAIN_VARIANTES, GRAIN_JEU } from './data/grain-sol.js?v=0.184.2';
-import { creerVegetation } from './rendu/vegetation.js?v=0.184.2';
-import { creerTemps } from './rendu/temps.js?v=0.184.2';
-import { creerEclats } from './rendu/eclats.js?v=0.184.2';
-import { creerOmbresRelief } from './rendu/ombres-relief.js?v=0.184.2';
-import { creerAOSol, soleilDuJeu } from './rendu/ao-sol.js?v=0.184.2';
-import { cadrerOmbre } from './lumiere/ombres.js?v=0.184.2';
-import { semerOmbres, emballerOmbres, OMBRE_FUMEE } from './rendu/ombre-fumee.js?v=0.184.2';
-import { creerLampesSol } from './rendu/lampes-sol.js?v=0.184.2';
-import { OMBRES_RELIEF as OMB, NUAGES, NUAGES_VENT } from './data/soleil.js?v=0.184.2';
-import { PALETTE, ORDRE, INDICE, ALERTES, COULEURS_BATI } from './palette.js?v=0.184.2';
-import { OMBRE, couleursLigne, reglerVerdure } from './apparence.js?v=0.184.2';
-import { grilleFaux, dansRiviere } from './rendu/faux-terrain.js?v=0.184.2';
-import { creerReperes } from './rendu/reperes.js?v=0.184.2';
-import { MORCEAU, hauteurVueQ as hauteurQ, hauteurVueM as hauteurM, etat as etatCase, ETAT } from './terrain.js?v=0.184.2';
-import { horloge, secteurDuJeu, rangDe } from './bataille.js?v=0.184.2';
-import { GRADES } from './data/grades.js?v=0.184.2';
-import { profilFleuve } from './eaux.js?v=0.184.2';
-import { ligneY } from './tranchees.js?v=0.184.2';
-import { vent as ventDuJour } from './data/meteo.js?v=0.184.2';
+import { loadThree } from './three-lib.js?v=0.185.0';
+import * as SH from './rendu/shaders.js?v=0.185.0';
+import { creerSoldats } from './rendu/soldats.js?v=0.185.0';
+import { creerFusilVue } from './rendu/fusil-vue.js?v=0.185.0';
+import { creerMitrailleuseVue } from './rendu/mitrailleuse-vue.js?v=0.185.0';
+import { creerChars } from './rendu/chars.js?v=0.185.0';
+import { creerGenies } from './rendu/genies.js?v=0.185.0';
+import { creerLargages } from './rendu/largages.js?v=0.185.0';
+import { creerCaprices } from './rendu/caprices.js?v=0.185.0';
+import { creerCamp } from './rendu/camp.js?v=0.185.0';
+import { creerBatisJeu } from './rendu/batis-jeu.js?v=0.185.0';
+import { creerRoutesJeu } from './rendu/routes-jeu.js?v=0.185.0';
+import { creerVestigesJeu } from './rendu/vestiges-jeu.js?v=0.185.0';
+import { creerObjectifJeu } from './rendu/objectif-jeu.js?v=0.185.0';
+import { creerAvions } from './rendu/avions.js?v=0.185.0';
+import { creerPonts } from './rendu/ponts.js?v=0.185.0';
+import { creerCiel, crepuscule } from './rendu/ciel.js?v=0.185.0';
+import { creerMeteoLisse, TEMPS_LISSE } from './rendu/meteo-lisse.js?v=0.185.0';
+import { creerMeteo } from './rendu/meteo.js?v=0.185.0';
+import { creerTroncons } from './rendu/troncons.js?v=0.185.0';
+import { BUISSONS_JEU } from './data/buissons.js?v=0.185.0';
+import { ARBRES_JEU } from './data/arbres.js?v=0.185.0';
+import { MATIERES, GRAIN_VARIANTES, GRAIN_JEU } from './data/grain-sol.js?v=0.185.0';
+import { creerVegetation } from './rendu/vegetation.js?v=0.185.0';
+import { creerTemps } from './rendu/temps.js?v=0.185.0';
+import { creerEclats } from './rendu/eclats.js?v=0.185.0';
+import { creerOmbresRelief } from './rendu/ombres-relief.js?v=0.185.0';
+import { creerAOSol, soleilDuJeu } from './rendu/ao-sol.js?v=0.185.0';
+import { cadrerOmbre } from './lumiere/ombres.js?v=0.185.0';
+import { semerOmbres, emballerOmbres, OMBRE_FUMEE } from './rendu/ombre-fumee.js?v=0.185.0';
+import { creerLampesSol } from './rendu/lampes-sol.js?v=0.185.0';
+import { OMBRES_RELIEF as OMB, NUAGES, NUAGES_VENT } from './data/soleil.js?v=0.185.0';
+import { PALETTE, ORDRE, INDICE, ALERTES, COULEURS_BATI } from './palette.js?v=0.185.0';
+import { OMBRE, couleursLigne, reglerVerdure } from './apparence.js?v=0.185.0';
+import { grilleFaux, dansRiviere } from './rendu/faux-terrain.js?v=0.185.0';
+import { creerReperes } from './rendu/reperes.js?v=0.185.0';
+import { MORCEAU, hauteurVueQ as hauteurQ, hauteurVueM as hauteurM, etat as etatCase, ETAT } from './terrain.js?v=0.185.0';
+import { horloge, secteurDuJeu, rangDe } from './bataille.js?v=0.185.0';
+import { GRADES } from './data/grades.js?v=0.185.0';
+import { profilFleuve } from './eaux.js?v=0.185.0';
+import { ligneY } from './tranchees.js?v=0.185.0';
+import { vent as ventDuJour } from './data/meteo.js?v=0.185.0';
 
 export const CAMERA = { yaw: 0.15, tangage: 0.95, fov: 30 };   // au départ : tournée de 9°, plongée de 54°, angle de 30°
 // la caméra respire : un balancement très lent, 2° en 23 s (Jérôme, v0.3.1 : variante D du labo retenue)
@@ -401,6 +402,7 @@ export async function creerRendu(canvas, { budgetMs = 4, mesure = false, camera:
   const batisJeu = creerBatisJeu({ THREE, scene, bataille: () => B, surface: (x, z) => surface(x, z), effets: eclats });      // les bâtiments du champ (4 déc. 2026)
   const routesJeu = creerRoutesJeu({ THREE, scene, bataille: () => B, surface: (x, z) => surface(x, z), ppm: () => ZOOMS[vue.zoom] });      // les routes et les chemins : leurs pavés de près (v0.182.0)
   const vestigesJeu = creerVestigesJeu({ THREE, scene, bataille: () => B, surface: (x, z) => surface(x, z), ppm: () => ZOOMS[vue.zoom] });      // les barbelés rouillés et les tombes d'un vieux secteur (v0.184.0)
+  const objectifJeu = creerObjectifJeu({ THREE, scene, bataille: () => B, surface: (x, z) => surface(x, z) });      // l'objectif du no man's land : le mât, le fanion, l'anneau (5 déc. 2026)
   const reperes = creerReperes({ THREE });      // les repères de l'horizon : saucisses, clocher, sucrerie, crassier, au-delà du bord (v0.184.2)
   let verdurePrintemps = false;
   function attacher(bataille) {
@@ -952,7 +954,7 @@ export async function creerRendu(canvas, { budgetMs = 4, mesure = false, camera:
     }
     const sombre = temps.majNuit(h); temps.setTemps(tAnim); sombreVu = sombre || 0;
     chars.maj(dt, sombre || 0); genies.maj(dt); largages.maj(dt, sombre || 0, tAnim); caprices.maj(dt, sombre || 0, tAnim); camp.maj(sombre || 0, tAnim, surligneEngins, marquesParc); avions.maj(dt, sombre || 0); ponts.maj(sombre || 0, aretesPonts);
-    batisJeu.maj(dt, evenements, sombre || 0); routesJeu.maj(sombre || 0); vestigesJeu.maj(sombre || 0); reperes.maj(sombre || 0);
+    batisJeu.maj(dt, evenements, sombre || 0); routesJeu.maj(sombre || 0); vestigesJeu.maj(sombre || 0); objectifJeu.maj(dt, sombre || 0); reperes.maj(sombre || 0);
     ciel.derive(vent.ciel.x, vent.ciel.z);
     ciel.nuit(sombre || 0, tAnim, h.jour, B.etat.graine, h.meteo);       // les étoiles, la lune et les nuages de la nuit (v0.40.0)
     meteo.afficher(h, vide); meteo.cielPluie(h, vide, ciel.visible());

@@ -5,12 +5,12 @@
 // couleur de celui qui les tient (en pointillé quand l'autre camp y est entré), les régiments en cercles numérotés ; dessous, les effectifs, les pertes et la liste des régiments présents. Quatre
 // flèches, autour du plan, mènent aux cases voisines (la grille de la carte : gauche, droite, haut, bas) ; les chiffres sont des tuiles (barres, bande de tronçons), jamais des phrases. On en sort par « Vue d'ensemble » ou par Échap ; la vue 3D revient où elle était (main.js).
 // Lecture seule de l'état ; le dessin d'un canvas 2D, palette du jeu. Comme la carte, tourné d'un demi-tour pour l'invité d'une partie à deux.
-import { NOUS, EUX, zone, largeurZone, lettreZone, tronconsDeLigne, codeLigne } from '../bataille.js?v=0.184.2';
-import { ligneY } from '../tranchees.js?v=0.184.2';
-import { PALETTE as P } from '../palette.js?v=0.184.2';
-import { numeroDe } from './lecture.js?v=0.184.2';
-import { rangees } from './carte.js?v=0.184.2';
-import { tuileDe, bande } from './tuiles.js?v=0.184.2';
+import { NOUS, EUX, zone, largeurZone, lettreZone, tronconsDeLigne, codeLigne } from '../bataille.js?v=0.185.0';
+import { ligneY } from '../tranchees.js?v=0.185.0';
+import { PALETTE as P } from '../palette.js?v=0.185.0';
+import { numeroDe } from './lecture.js?v=0.185.0';
+import { rangees } from './carte.js?v=0.185.0';
+import { tuileDe, bande } from './tuiles.js?v=0.185.0';
 
 const L = 336, H = 192;                  // le canvas, en pixels
 
@@ -78,6 +78,12 @@ export function creerSecteur({ $, bataille, moi = () => NOUS, surSecteur = () =>
       g.beginPath(); g.arc(X, Y, 10, 0, 7); g.fillStyle = P.t; g.fill(); g.lineWidth = 2; g.strokeStyle = r.camp === NOUS ? P.n : P.x; g.stroke();
       g.fillStyle = P.o; g.fillText(r.camp === NOUS ? String(numeroDe(B, r)) : '·', X, Y + 0.5);
     }
+    // l'objectif (5 déc. 2026) : son cercle, à la couleur de qui le tient (pointillé : personne)
+    const O = B.objectif;
+    if (O && O.x + O.r > c.x0 && O.x - O.r < c.x1 && O.y + O.r > c.y0 && O.y - O.r < c.y1) {
+      const t = B.etat.objectif?.tenu ?? -1;
+      g.beginPath(); g.arc(px(O.x), py(O.y), O.r * k, 0, 7); g.lineWidth = 2; g.strokeStyle = t < 0 ? P.o : t === NOUS ? P.n : P.x; g.setLineDash(t < 0 ? [4, 4] : []); g.stroke(); g.setLineDash([]);
+    }
     g.fillStyle = P.g; g.font = '10px ui-monospace,monospace'; g.textAlign = 'left'; g.textBaseline = 'alphabetic';
     g.fillText(tourne ? 'en face au sud' : 'en face au nord', 4, H - 6);
     g.textAlign = 'right'; g.fillText(`${Math.round(w)} m × ${Math.round(c.y1 - c.y0)} m`, L - 4, H - 6);
@@ -103,7 +109,14 @@ export function creerSecteur({ $, bataille, moi = () => NOUS, surSecteur = () =>
       const r = B.etat.regiments[id], nous = r.camp === M;
       return [nous ? numeroDe(B, r) : `En face ${numeroDe(B, r)}`, barre(k, tous.get(id), nous ? 'nous' : 'eux'), `${k}${k < tous.get(id) ? ` / ${tous.get(id)}` : ''}${r.deroute ? ' · déroute' : ''}`];
     });
+    // l'objectif du secteur (5 déc. 2026) : la jauge de qui le tient, où que soit la case
+    const O = B.objectif, EO = B.etat.objectif, obj = [];
+    if (O && EO) {
+      const [a, b] = M === NOUS ? EO.n : [EO.n[1], EO.n[0]], p = Math.max(a, b, 1);
+      obj.push({ titre: `Objectif · ${O.nom}`, graphes: [['À nous', barre(a, p, 'nous'), String(a)], ['En face', barre(b, p, 'eux'), String(b)]], mot: EO.tenu < 0 ? 'Personne ne le tient' : EO.tenu === M ? 'Nous le tenons' : 'Ils le tiennent' });
+    }
     return [
+      ...obj,
       { titre: 'Hommes ici', graphes: [['À nous', barre(miens, plein, 'nous'), String(miens)], ['En face', barre(leurs, plein, 'eux'), String(leurs)]] },
       { titre: `Tranchée ${c.nom}`, chiffre: `${tenus} / ${ks.length}`, unite: `tronçon${s_(tenus)} à nous`, graphes: [['', bande(tenus, ks.length, { pas: 1 }), '']], mot: disputes ? `${disputes} disputé${s_(disputes)}` : '' },
       { plus: true, titre: 'Tombés ici', graphes: [['Les nôtres', barre(m, morts, 'nous'), String(m)], ['En face', barre(l, morts, 'eux'), String(l)]], mot: `Aujourd'hui : ${jm} et ${jl}` },

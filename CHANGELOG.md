@@ -1,5 +1,9 @@
 # Journal des versions
 
+## 0.185.0 — 2026-12-05
+- Un objectif dans le no man's land (une cote, une ferme, un observatoire) : un fanion dit qui le tient, le garder au dernier soir est une mission
+- Le tenir aide : de la cote on tire plus loin, la ferme abrite des éclats, l'observatoire règle les barrages ; en face vient le chercher
+
 ## 0.184.2 — 2026-12-05
 - Une saucisse d'observation flotte au-dessus de leurs arrières, et souvent la nôtre au-dessus du camp
 - Au-delà du bord, dans la brume : un village et son clocher, une sucrerie et sa cheminée, parfois un crassier

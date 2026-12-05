@@ -2,7 +2,7 @@
 // De loin, la chaussée est peinte dans le sol (`routesLigne` de rendu3d.js) ; de près (dès `PRES` px/m), ses pavés, ses bordures, ses bornes et les
 // ornières des chemins sont des boîtes, rangées par morceaux de `MORCEAU_R` m pour que three ne dessine que ceux qu'on voit. Un trou (un obus,
 // `route.version`) refait la route. Le rendu ne modifie jamais l'état.
-import { boitesRoute } from './routes.js?v=0.184.2';
+import { boitesRoute } from './routes.js?v=0.185.0';
 
 export const ROUTES_JEU = { pres: 8, morceau: 32 };      // px/m : à partir de là, les pavés ; m : le côté d'un morceau
 

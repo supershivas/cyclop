@@ -2,12 +2,13 @@
 // Une carte est un secteur de `data/secteur.js` (mêmes lignes de tranchées, mêmes 400 × 300 m) dont on tire le sol : bosses et nappe, des montagnes et des chaînes, des collines et des plateaux (`retouches`, `formes.js`),
 // un fleuve en travers du no man's land avec ses ponts, un fleuve ou des lacs derrière les lignes, une côte (un grand disque d'eau d'un des quatre côtés), et ce qui pousse. Chaque tirage est contrôlé par `validerSecteur` :
 // l'eau ne touche jamais une tranchée (la même règle que l'atelier) ; sans accord après `essais` tirages, la carte n'a pas d'eau. `genererCarte(graine)` rend toujours la même carte.
-import { createRng } from './lib/rng.js?v=0.184.2';
-import { SECTEURS } from './data/secteur.js?v=0.184.2';
-import { validerSecteur } from './tranchees.js?v=0.184.2';
-import { GENERATEUR as G, ID_ALEATOIRE } from './data/generateur.js?v=0.184.2';
-import { PONTS_JEU } from './data/ponts.js?v=0.184.2';
-import { fleuveEn, VARIATION } from './eaux.js?v=0.184.2';
+import { CONTROLE_OBJECTIF } from './data/objectifs.js?v=0.185.0';
+import { createRng } from './lib/rng.js?v=0.185.0';
+import { SECTEURS } from './data/secteur.js?v=0.185.0';
+import { validerSecteur } from './tranchees.js?v=0.185.0';
+import { GENERATEUR as G, ID_ALEATOIRE } from './data/generateur.js?v=0.185.0';
+import { PONTS_JEU } from './data/ponts.js?v=0.185.0';
+import { fleuveEn, VARIATION } from './eaux.js?v=0.185.0';
 
 const dans = (rng, [a, b]) => a + rng() * (b - a);
 const entier = (rng, [a, b]) => Math.floor(dans(rng, [a, b + 1]));
@@ -180,7 +181,7 @@ export function genererCarte(graine, opts = {}) {      // opts.sansEau : ni fleu
     S = {
       ...structuredClone(base), retouches: t.retouches, objets: t.objets,
     };
-    delete S.perso; delete S.batis; delete S.routes; delete S.passe;      // (les bâtiments, les routes : seulement sur les cartes qui les placent)
+    delete S.perso; delete S.batis; delete S.routes; delete S.passe; delete S.objectif;      // (les bâtiments, les routes : seulement sur les cartes qui les placent)
     if (!validerSecteur(S).length) { traits = t.traits; break; }
   }
   const v = G.vegetation, reg = G.relief;
@@ -196,6 +197,7 @@ export function genererCarte(graine, opts = {}) {      // opts.sansEau : ni fleu
   const routes = tirerRoutes(graine, S, batis ?? []);
   if (routes) S.routes = routes;
   nommer(graine, S, traits, batis);
+  { const r = createRng(graine | 0).fork('objectif'); if (r() < CONTROLE_OBJECTIF.chance) S.objectif = { sorte: (batis ?? []).some(b => b.s === 'ferme') ? 'ferme' : traits.includes('montagne') ? 'cote' : 'observatoire' }; }      // l'objectif (5 déc. 2026) : un tirage à part
   S.genere = { graine: graine | 0, traits };
   return S;
 }
