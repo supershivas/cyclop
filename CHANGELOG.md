@@ -1,5 +1,9 @@
 # Journal des versions
 
+## 0.183.0 — 2026-12-05
+- Un vieux secteur : la crête, le saillant et la moitié des cartes tirées ont déjà vu la guerre ; des cratères d'avant repris par l'herbe, des tranchées abandonnées où l'on s'abrite des éclats, des arbres fauchés
+- Les autres secteurs commencent intacts ; le survol dit « Un vieux cratère » ou « Une tranchée abandonnée »
+
 ## 0.182.1 — 2026-12-04
 - On marche plus vite sur les routes pavées, même sous la pluie ; les chemins de terre aident tant qu'ils sont secs
 - Un chemin creux abrite des éclats comme une tranchée peu profonde ; les chars roulent plus vite sur la chaussée

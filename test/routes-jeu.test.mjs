@@ -79,7 +79,7 @@ test('le chemin creux : en contrebas, à l\'abri des éclats ; le survol le dit'
   assert.ok(T.base[c0] <= Math.min(T.base[c0 - 6 * T.W], T.base[c0 + 6 * T.W]) - 3, `${T.base[c0]} contre ${T.base[c0 - 6 * T.W]}, ${T.base[c0 + 6 * T.W]}`);
   const s = terrainSous(B, i + 0.5, j + 0.5).join(' · ');
   assert.ok(/chemin creux/.test(s) && /abri des éclats/.test(s), s);
-  assert.equal(bataille('crete', 4).terrain.creux, null);      // le chemin de la crête n'est pas creux
+  { const Tc = bataille('crete', 4).terrain; let surChemin = 0; if (Tc.creux) for (let c = 0; c < Tc.creux.length; c++) if (Tc.creux[c] && Tc.route[c]) surChemin++; assert.equal(surChemin, 0, 'le chemin de la crête n\'est pas creux'); }      // (ses seuls creux : les tranchées abandonnées du passé, v0.183.0)
 });
 test('un char va plus vite sur la route', async () => {
   const { CHAR_ROUTE } = await import('../js/data/chars.js');
