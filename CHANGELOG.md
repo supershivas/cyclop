@@ -1,5 +1,9 @@
 # Journal des versions
 
+## 0.184.0 — 2026-12-05
+- Un vieux secteur a ses barbelés rouillés, où l'on s'empêtre, et ses tombes
+- Les obus coupent les barbelés et couchent les croix
+
 ## 0.183.0 — 2026-12-05
 - Un vieux secteur : la crête, le saillant et la moitié des cartes tirées ont déjà vu la guerre ; des cratères d'avant repris par l'herbe, des tranchées abandonnées où l'on s'abrite des éclats, des arbres fauchés
 - Les autres secteurs commencent intacts ; le survol dit « Un vieux cratère » ou « Une tranchée abandonnée »
