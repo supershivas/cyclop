@@ -7,10 +7,10 @@
    au bord des chemins, loin. Chaque bâtiment est tiré ici tel que le moteur le tirera (`genererBati`, même graine, même angle) : sa boîte ne touche
    ni une route ni un autre bâtiment, sinon il n'est pas posé. Rend ce que `nouvelleBataille` prend (`batis`, `routes`) et ce que la page et la
    garnison lisent (le carrefour, les places de la garnison, les postes, les entrées des renforts). Coordonnées : celles du secteur (le carré). */
-import { hash2 } from './lib/rng.js?v=0.187.0';
-import { genererBati } from './bati.js?v=0.187.0';
-import { ROUTES } from './data/routes.js?v=0.187.0';
-import { BOURG as K } from './data/destruction.js?v=0.187.0';
+import { hash2 } from './lib/rng.js?v=0.188.0';
+import { genererBati } from './bati.js?v=0.188.0';
+import { ROUTES } from './data/routes.js?v=0.188.0';
+import { BOURG as K } from './data/destruction.js?v=0.188.0';
 
 // Une courbe lisse (Catmull-Rom) par des points de passage, échantillonnée tous les `pas` m
 function lisser(ctrl, pas) {
@@ -84,9 +84,16 @@ export function genererBourg(graine, T) {
   // les segments des routes, pour les distances (avec leur demi-largeur)
   const segs = [];
   routes.forEach((r, k) => { const d = ROUTES[r.s].largeur / 2; for (let q = 0; q + 1 < r.points.length; q++) segs.push({ a: r.points[q], b: r.points[q + 1], d, k }); });
+  // une grille de 20 m : les segments qui passent dans chaque case (et ses voisines), pour ne chercher que près du point
+  const G = 20, grille = new Map(), cle = (i, j) => i * 100003 + j;
+  for (const S of segs) {
+    const i0 = Math.floor(Math.min(S.a[0], S.b[0]) / G) - 1, i1 = Math.floor(Math.max(S.a[0], S.b[0]) / G) + 1, j0 = Math.floor(Math.min(S.a[1], S.b[1]) / G) - 1, j1 = Math.floor(Math.max(S.a[1], S.b[1]) / G) + 1;
+    for (let i = i0; i <= i1; i++) for (let j = j0; j <= j1; j++) { const k = cle(i, j); if (!grille.has(k)) grille.set(k, []); grille.get(k).push(S); }
+  }
+  const pres = (x, y) => grille.get(cle(Math.floor(x / G), Math.floor(y / G))) ?? [];
   // aucune case de chaussée sous la boîte d'un bâtiment, ni à un mètre autour (la règle de `poserBatis` : les cases entières, leur centre)
   const loinDesRoutes = (x0, y0, x1, y1) => {
-    const proches = segs.filter(S => Math.min(S.a[0], S.b[0]) < x1 + 12 && Math.max(S.a[0], S.b[0]) > x0 - 12 && Math.min(S.a[1], S.b[1]) < y1 + 12 && Math.max(S.a[1], S.b[1]) > y0 - 12);
+    const proches = [...new Set([...pres(x0, y0), ...pres(x1, y0), ...pres(x0, y1), ...pres(x1, y1)])];
     if (!proches.length) return true;
     for (let j = Math.floor(y0 - 1); j <= Math.ceil(y1 + 1); j++) for (let i = Math.floor(x0 - 1); i <= Math.ceil(x1 + 1); i++)
       for (const S of proches) if (distSeg(i + 0.5, j + 0.5, S.a, S.b) < S.d + 0.3) return false;
@@ -101,7 +108,7 @@ export function genererBourg(graine, T) {
     const w = (e.x1 - e.x0) / 2, d = (e.z1 - e.z0) / 2, bx = [x - w, y - d, x + w, y + d];
     if (!dans(x, y, K.bord) || boites.some(o => bx[0] < o[2] + K.entre && bx[2] > o[0] - K.entre && bx[1] < o[3] + K.entre && bx[3] > o[1] - K.entre)) return false;
     if (!loinDesRoutes(...bx)) return false;
-    batis.push({ s, x, y, tour, fixe: true, usure: 0 }); boites.push(bx);
+    batis.push({ s, x, y, tour, fixe: true, usure: 0, courNue: s === 'ferme' || s === 'charrette' }); boites.push(bx);      // (la cour d'une ferme : le sol nu, qui se creuse)
     return true;
   }
   // la demi-étendue d'une boîte (demi-côtés a le long de son x, b le long de son z, tournée de θ) dans la direction (nx, ny)
@@ -109,13 +116,49 @@ export function genererBourg(graine, T) {
   // le quart de tour qui tourne le z du bâtiment (sa façade) vers (ux, uy)
   const versFace = (ux, uy) => Math.atan2(ux, uy) / (Math.PI / 2);
 
-  // l'église au coin de la place, la nef le long de la grand-rue
+  // les enclos (champs, prés, le cimetière) : un rectangle tourné { cx, cy, ux, uy (son axe), a, b (demi-côtés le long de l'axe et en travers) } ;
+  // libre s'il ne touche ni route, ni bâtiment, ni autre enclos, et reste dans le carré ; posé, sa boîte écarte les maisons
+  const enclos = [];
+  const dansRect = (Z, x, y, m = 0) => { const dx = x - Z.cx, dy = y - Z.cy; return Math.abs(dx * Z.ux + dy * Z.uy) < Z.a + m && Math.abs(-dx * Z.uy + dy * Z.ux) < Z.b + m; };
+  function enclore(Z) {
+    const pts = [];
+    for (let p = -Z.a; p <= Z.a + 0.01; p += 2.5) for (let q = -Z.b; q <= Z.b + 0.01; q += 2.5) pts.push([Z.cx + Z.ux * p - Z.uy * q, Z.cy + Z.uy * p + Z.ux * q]);
+    for (const [x, y] of pts) {
+      if (!dans(x, y, 6) || boites.some(o => x > o[0] - 3 && x < o[2] + 3 && y > o[1] - 3 && y < o[3] + 3) || enclos.some(E => dansRect(E, x, y, 3))) return false;
+      for (const S of pres(x, y)) if (distSeg(x, y, S.a, S.b) < S.d + 2) return false;
+    }
+    enclos.push(Z);
+    const xs = pts.map(p => p[0]), ys = pts.map(p => p[1]);
+    boites.push([Math.min(...xs) - 1, Math.min(...ys) - 1, Math.max(...xs) + 1, Math.max(...ys) + 1]);
+    return true;
+  }
+  let cimetiere = null;
+  // l'église au coin de la place, la nef le long de la grand-rue ; le cimetière derrière elle
   {
     const n0 = Math.sign(h(2, 1) - 0.5) || 1, d0 = h(2, 2) < 0.5 ? -1 : 1;
     essais: for (const n of [n0, -n0]) for (const d of [d0, -d0]) for (const recul of [K.eglise.recul, K.eglise.recul + 8, K.eglise.recul + 16]) {
       const Q = le_long(A, sA + K.eglise.decale * d), ox = -Q.ty * n, oy = Q.tx * n, x = Q.x + ox * recul, y = Q.y + oy * recul;
-      if (poser('eglise', x, y, versFace(-ox, -oy) + (h(2, 3) - 0.5) * 0.06)) break essais;
+      if (poser('eglise', x, y, versFace(-ox, -oy) + (h(2, 3) - 0.5) * 0.06)) {
+        const Ci = K.cimetiere, tg = [Q.tx, Q.ty];
+        for (const [loin, cote] of [[recul + Ci.derriere, 0], [recul + Ci.derriere + 8, 0], [recul, Ci.a * 2 + 18], [recul, -(Ci.a * 2 + 18)]]) {
+          const Z = { cx: Q.x + ox * (loin + Ci.b) + tg[0] * cote, cy: Q.y + oy * (loin + Ci.b) + tg[1] * cote, ux: tg[0], uy: tg[1], a: Ci.a, b: Ci.b, sorte: 'cimetiere' };
+          if (enclore(Z)) { cimetiere = Z; break; }
+        }
+        break essais;
+      }
     }
+  }
+  // les tombes en rangs, la haie tout autour (une ouverture du côté de l'église)
+  const tombes = [], haie = [];
+  if (cimetiere) {
+    const Z = cimetiere, Ci = K.cimetiere, ry = Math.atan2(Z.uy, Z.ux);
+    let q = 0;
+    for (let v = -Z.b + 2.5; v <= Z.b - 2; v += Ci.rang) for (let u = -Z.a + 2; u <= Z.a - 2; u += Ci.pas, q++) {
+      if (h(q, 90) < Ci.vides) continue;
+      tombes.push({ x: Z.cx + Z.ux * u - Z.uy * v, y: Z.cy + Z.uy * u + Z.ux * v, ry: -ry + (h(q, 91) - 0.5) * 0.1 });
+    }
+    for (let u = -Z.a; u <= Z.a; u += 1.4) for (const v of [-Z.b, Z.b]) if (v > 0 || Math.abs(u) > 2.5) haie.push([Z.cx + Z.ux * u - Z.uy * v, Z.cy + Z.uy * u + Z.ux * v]);
+    for (let v = -Z.b + 1.4; v < Z.b; v += 1.4) for (const u of [-Z.a, Z.a]) haie.push([Z.cx + Z.ux * u - Z.uy * v, Z.cy + Z.uy * u + Z.ux * v]);
   }
   // les fermes : au bord des chemins, loin du carrefour
   let nf = 0;
@@ -156,6 +199,49 @@ export function genererBourg(graine, T) {
       }
     }
   });
+  // les champs et les prés : derrière les maisons, le long des routes, loin de la place ; labourés, en chaume, ou en pré (les vaches y paissent)
+  const Ch = K.champs;
+  routes.forEach((r, k) => {
+    const L = longueur(r.points), dl = ROUTES[r.s].largeur / 2;
+    for (let s = Ch.pas * h(k, 100), q = 0; s < L; s += Ch.pas * (0.7 + 0.6 * h(k * 53 + q, 101)), q++) {
+      if (enclos.length >= Ch.max + (cimetiere ? 1 : 0)) return;
+      const P = le_long(r.points, s), dC = P && Math.hypot(P.x - C[0], P.y - C[1]);
+      if (!P || dC < Ch.loin[0] || dC > Ch.loin[1]) continue;
+      const cote = h(k * 53 + q, 102) < 0.5 ? -1 : 1, nx = -P.ty * cote, ny = P.tx * cote, u = h(k * 53 + q, 103);
+      const a = Ch.long[0] + (Ch.long[1] - Ch.long[0]) * h(k * 53 + q, 104), b = Ch.large[0] + (Ch.large[1] - Ch.large[0]) * h(k * 53 + q, 105);
+      const sorte = u < Ch.parts.labour ? 'labour' : u < Ch.parts.labour + Ch.parts.pre ? 'pre' : 'chaume';
+      for (const recul of [Ch.recul, Ch.recul + 14, dl + 4]) {
+        const Z = { cx: P.x + nx * (dl + recul + b), cy: P.y + ny * (dl + recul + b), ux: P.tx, uy: P.ty, a, b, sorte };
+        if (enclore(Z)) break;
+      }
+    }
+  });
+  // puis la campagne entre les routes : un essai tous les `grille` m, l'axe pris sur la route la plus proche (les sillons la suivent)
+  for (let gy = Ch.grille / 2, q = 0; gy < H; gy += Ch.grille) for (let gx = Ch.grille / 2; gx < W; gx += Ch.grille, q++) {
+    if (enclos.length >= Ch.max + (cimetiere ? 1 : 0)) break;
+    const x = gx + (h(q, 120) - 0.5) * Ch.grille * 0.5, y = gy + (h(q, 121) - 0.5) * Ch.grille * 0.5;
+    if (Math.hypot(x - C[0], y - C[1]) < Ch.loin[0]) continue;
+    let best = null, bd = Infinity;
+    for (const S of segs) { const d = distSeg(x, y, S.a, S.b); if (d < bd) { bd = d; best = S; } }
+    const l = Math.hypot(best.b[0] - best.a[0], best.b[1] - best.a[1]) || 1, u = h(q, 122);
+    const a = Ch.long[0] + (Ch.long[1] - Ch.long[0]) * h(q, 123), b = Ch.large[0] + (Ch.large[1] - Ch.large[0]) * h(q, 124);
+    enclore({ cx: x, cy: y, ux: (best.b[0] - best.a[0]) / l, uy: (best.b[1] - best.a[1]) / l, a, b, sorte: u < Ch.parts.labour ? 'labour' : u < Ch.parts.labour + Ch.parts.pre ? 'pre' : 'chaume' });
+  }
+  const champs = enclos.filter(Z => Z.sorte !== 'cimetiere');
+  // au moins `prés` prés (les vaches) : les plus grands champs deviennent des prés s'il en manque
+  for (const Z of [...champs].sort((p, q) => q.a * q.b - p.a * p.b)) { if (champs.filter(z => z.sorte === 'pre').length >= Ch.pres) break; if (Z.sorte !== 'pre') Z.sorte = 'pre'; }
+  // les charrettes : au bord des routes, en travers de quelques degrés ; une devant chaque ferme
+  let nc = 0;
+  routes.forEach((r, k) => {
+    const L = longueur(r.points), dl = ROUTES[r.s].largeur / 2;
+    for (let s = 20 + 40 * h(k, 110), q = 0; s < L && nc < K.charrettes.n; s += K.charrettes.pas * (0.6 + 0.8 * h(k * 17 + q, 111)), q++) {
+      if (h(k * 17 + q, 112) > K.charrettes.part) continue;
+      const P = le_long(r.points, s), cote = h(k * 17 + q, 113) < 0.5 ? -1 : 1; if (!P) continue;
+      const nx = -P.ty * cote, ny = P.tx * cote, tour = versFace(P.tx, P.ty) - 1 + (h(k * 17 + q, 114) - 0.5) * 0.4;
+      if (poser('charrette', P.x + nx * (dl + 4.2), P.y + ny * (dl + 4.2), tour)) nc++;
+    }
+  });
+
   // ─── la garnison, les postes, les entrées ───
   const surA = s => { const P = le_long(A, s); return P && dans(P.x, P.y, 20) ? P : null; };
   const surB = s => { const P = le_long(Bv, s); return P && dans(P.x, P.y, 20) ? P : null; };
@@ -173,5 +259,5 @@ export function genererBourg(graine, T) {
     const [x, y] = pts[k], dg = x, dd = W - x, dh = y, db = H - y, m = Math.min(dg, dd, dh, db);
     entrees.push({ x, y, sens: m === dg ? [-1, 0] : m === dd ? [1, 0] : m === dh ? [0, -1] : [0, 1] });
   }
-  return { batis, routes, centre: C, garnison, postes, entrees };
+  return { batis, routes, centre: C, garnison, postes, entrees, champs, cimetiere: cimetiere && { ...cimetiere, tombes, haie } };
 }

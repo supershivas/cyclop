@@ -4,16 +4,16 @@
    Le registre ne garde que ce qui ne se recalcule pas : les choix du joueur (longueur, galon, doctrine, chemin), et ce que chaque partie
    laisse (les survivants par régiment, les tombés, nos ordres, l'issue) ; les cartes tenues ; les cartes débloquées au départ.
    Une partie se lance par `partieDe(c)` (les `opts` de `nouvelleBataille`), se clôt par `cloturerPartie(c, B)` (idempotente). */
-import { hash2 } from './lib/rng.js?v=0.187.0';
-import { reconstituer, survivants, tombes } from './campagne.js?v=0.187.0';
-import { NOUS, numeroCampagne } from './bataille.js?v=0.187.0';
-import { ID_ALEATOIRE, genererCarte } from './generateur.js?v=0.187.0';
-import { cartesProposables } from './cartes.js?v=0.187.0';
-import { CARTES, ORDRE_FAMILLES, ORDRE_RARETES_CARTES as ORDRE_RARETES } from './data/cartes.js?v=0.187.0';
+import { hash2 } from './lib/rng.js?v=0.188.0';
+import { reconstituer, survivants, tombes } from './campagne.js?v=0.188.0';
+import { NOUS, numeroCampagne } from './bataille.js?v=0.188.0';
+import { ID_ALEATOIRE, genererCarte } from './generateur.js?v=0.188.0';
+import { cartesProposables } from './cartes.js?v=0.188.0';
+import { CARTES, ORDRE_FAMILLES, ORDRE_RARETES_CARTES as ORDRE_RARETES } from './data/cartes.js?v=0.188.0';
 import {
   LONGUEURS, RANGS, HOMMES_PAR_REGIMENT, MISSIONS_ARBRE, MECANIQUES, MECANIQUES_TIREES, MECANIQUES_TOUJOURS, PARTICULARITES, ELITES, ETRANGES,
   BOSS, ORDRE_BOSS, GENERAUX, DOCTRINES_ADVERSES, CONTRES, APPRENDRE, DOCTRINES, DOCTRINES_OFFERTES, RECOMPENSES, GALONS, CARTES_A_DEBLOQUER,
-} from './data/campagne-arbre.js?v=0.187.0';
+} from './data/campagne-arbre.js?v=0.188.0';
 
 export const CLE_ARBRE = 'arbre';        // l'entrée de js/lib/save.js (cyclopeen-itch:arbre)
 export const VERSION_ARBRE = 2;      // 2 : les cartes à cinq raretés (plus de peu commun dans `cartes`, Jérôme, 2 déc.)

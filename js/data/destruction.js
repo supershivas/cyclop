@@ -10,7 +10,7 @@ export const TERRAIN_DESTRUCTION = {
   largeur: 600, hauteur: 450, marges: { x: 300, y: 225 },
   regiments: 3, soldats: 300,               // par camp : la garnison (trois régiments de 100) ; les nôtres sont ôtés au départ
   tranchees: null, missions: null, reserves: 10, jours: 1, joursFixes: true,
-  relief: { bosses: 0.5, ondulation: 0.6, nappe: 0 },
+  relief: { bosses: 1.15, ondulation: 1.0, nappe: 0 },      // (0,5 et 0,6 avant la v0.188.0 : Jérôme, « plus de relief »)
   arbres: 110, bois: 1, haies: 6, buissons: 220,     // dans le carré ; les marges en ont autant à surface égale
   saison: 'ete',
 };
@@ -39,9 +39,37 @@ export const BOURG = {
   maisons: { pavee: { pas: [13, 20], pres: 1.7, portee: 270, max: 1 }, chemin: { pas: [15, 25], pres: 1.2, portee: 380, max: 0.8 },
     trottoir: 1.5, recul: 4, pignon: 0.25, travers: 0.12 },
   eglise: { recul: 16, decale: 30 },
+  // le cimetière derrière l'église (Jérôme, 6 déc. : « des cimetières ») : demi-côtés `a` (le long de la route) et `b` ; à `derriere` m de plus que
+  // l'église ; une tombe tous les `pas` m, un rang tous les `rang` m, `vides` : la part des places sans tombe ; une haie autour
+  cimetiere: { a: 14, b: 10, derriere: 12, pas: 2.2, rang: 2.8, vides: 0.18 },
+  // les champs (Jérôme, 6 déc. : « des champs ») : un essai tous les `pas` m le long des routes, entre `loin` m du carrefour ; demi-côtés `long`
+  // (le long de la route) et `large` ; à `recul` m de la chaussée (derrière les maisons) ; `parts` : labour, pré (les vaches), le reste en chaume
+  champs: { pas: 70, loin: [90, 560], long: [28, 55], large: [18, 34], recul: 26, max: 18, grille: 60, pres: 3, parts: { labour: 0.42, pre: 0.36 } },
+  charrettes: { n: 12, pas: 45, part: 0.35 },      // au plus `n` charrettes au bord des routes, un essai tous les ~`pas` m, posée une fois sur trois
   fermes: { n: 3, loin: 120 },
   garnison: { ecart: 120 },  // m : deux régiments dans la grand-rue de part et d'autre du carrefour, le troisième sur la place
   postes: 45,               // m : un poste tous les 45 m le long des routes, dans le carré
+};
+
+// La campagne posée dans le terrain (js/destruction-campagne.js) : `sillon` m d'un sillon à l'autre (une rangée sur deux creusée d'un quart) ;
+// `bande` m de chaume ; `arbresPre` : la part des arbres gardés dans un pré ; la haie d'un pré : un buisson tous les `pas` m, `trous` la part
+// des places vides, une entrée large de 2 × `entree` m
+export const CAMPAGNE = { sillon: 1, bande: 2, arbresPre: 0.35, haiePre: { pas: 1.6, trous: 0.3, entree: 4 } };
+
+// Les vaches (Jérôme, 6 déc. 2026 : « des vaches » ; « vivantes ») : js/destruction-vaches.js (la règle) ; un troupeau par pré.
+// `troupeau` vaches par pré (au plus) ; au calme elles broutent (`pas` m/s quand elles marchent, une fois sur `marche`) ; un coup à moins de
+// `peur` m (la Colère : `peurColere`) les fait fuir à `fuite` m/s pendant `panique` s ; un obus les tue à `tue` × le rayon où il tue les hommes ;
+// l'onde de la Colère les tue comme les hommes et les jette (`jet` m/s au plus). Le dessin : des boîtes, `couleurs` par robe.
+export const VACHES = {
+  troupeau: [5, 9], pas: 0.35, marche: 0.4, peur: 70, peurColere: 320, fuite: 5.5, panique: [5, 9], tue: 1.15, jet: 26,
+  taille: { long: 2.1, haut: 0.85, large: 0.8, pattes: 0.7, tete: [0.55, 0.45, 0.42] },
+  robes: [
+    { corps: '#ece6d8', tache: '#1f1c1a', tete: '#ece6d8' },      // la pie noire
+    { corps: '#8a4a2a', tache: '#ece6d8', tete: '#8a4a2a' },      // la pie rouge
+    { corps: '#c9a46a', tache: '#c9a46a', tete: '#b8925a' },      // la blonde
+    { corps: '#2a2522', tache: '#2a2522', tete: '#2a2522' },      // la noire
+  ],
+  pattes: '#3a302a', museau: '#d9a8a0', sang: '#6a1612',
 };
 
 // Les comportements de la garnison (js/destruction-garnison.js), lus toutes les `pas` s de jeu ; ses postes sont ceux du bourg (`postes`) : un
@@ -79,8 +107,9 @@ export const COLERE = {
   // l'explosion (les `apres` premières secondes) ne la remplit pas
   piece: 1, homme: 5, seuil: 450, apres: 6,
   delai: 0.6,                                // s : du clic à l'éclair (le ciel se fend)
-  // le cratère : des obus de 220 tombés ensemble, en anneaux autour du point (rayon m, nombre)
-  cratere: [[0, 3], [6, 6], [12, 10], [18, 12]],
+  // le cratère, un seul (Jérôme, 6 déc. : « un énorme cratère, pas plein de petits ») : `rayon` m ; `prof` quarts au centre (24 : 6 m, le plancher
+  // des obus) ; une lèvre de `levre` quarts au plus, large de `levreLarge` × le rayon
+  cratere: { rayon: 26, prof: 24, levre: 7, levreLarge: 0.45 },
   // l'onde de choc : elle part du point à `vitesse` m/s ; tue sur `mortel` m (chance `tue` au centre, nulle au bord, à la puissance `courbe`), jette
   // les corps ; abat les bâtiments sur `bati` m (au plus `coups` coups de 220 au centre) et met le feu (chance `feu`) ; allume les arbres sur `arbres` m
   onde: { vitesse: 90, portee: 220, mortel: 55, tue: 0.95, courbe: 1.3, bati: 75, coups: 9, feu: 0.5, arbres: 60 },
@@ -102,7 +131,7 @@ export const CHAMPIGNON = {
   jupe: { rayon: 160, duree: 3, n: 360 },                       // la poussière soulevée par l'onde, au ras du sol
   debris: { n: 240, vitesse: 70 },                              // ce qui est jeté en l'air
   anneau: { rayon: 220, duree: 2.4 },                           // l'onde au sol : un anneau clair qui s'élargit
-  vie: 16,                                                      // tout se dissipe en 16 s
+  vie: 10,                                                      // tout se dissipe en 10 s (16 avant la v0.188.0 : Jérôme, « réduire un peu »)
   eclair: 0.5,                                                  // s : le blanc de l'éclair sur tout l'écran
   couleurs: { blanc: '#fff6e0', jaune: '#ffd36a', orange: '#f08a2a', rouge: '#a83a1e', fumee: '#4a4038', poussiere: '#8a7a62', cendre: '#2a2420' },
 };

@@ -2,10 +2,10 @@
 // Le rendu ne modifie jamais l'état : il lit `B.batis` (les bâtiments, leur `version`), les événements `bati` (ce qui tombe : la chute jouée) et
 // les foyers (`foyers` de bati.js) pour les flammes du moteur (`effets.feux`, les mêmes que les arbres en feu). Le feu gagne aussi les arbres
 // voisins, pour l'œil seulement (comme au labo : la règle ne connaît pas l'arbre qui brûle).
-import { monterBati } from './bati.js?v=0.187.0';
-import { foyers } from '../bati.js?v=0.187.0';
-import { FEU_BATI } from '../data/bati.js?v=0.187.0';
-import { hash2 } from '../lib/rng.js?v=0.187.0';
+import { monterBati } from './bati.js?v=0.188.0';
+import { foyers } from '../bati.js?v=0.188.0';
+import { FEU_BATI } from '../data/bati.js?v=0.188.0';
+import { hash2 } from '../lib/rng.js?v=0.188.0';
 
 export const STYLE_BATIS_JEU = { bloc: 0.5 };      // les dégâts en blocs de 50 cm (la variante B du labo)
 const FLAMMES = { max: 40, tous: 0.25, duree: 9 };  // au plus 40 foyers dessinés (les plus vifs), revus tous les quarts de seconde, chacun tenu 9 s après le dernier vu
@@ -32,7 +32,7 @@ export function creerBatisJeu({ THREE, scene, bataille, surface, effets }) {
       // posé sur le sol dessiné (le plus haut sous son emprise : le sol dessiné est arrondi au mètre, la règle lit le quart)
       const e = Bt.b.emprise; let base = -Infinity;
       for (let x = e.x0; x <= e.x1 + 0.01; x += 1) for (let z = e.z0; z <= e.z1 + 0.01; z += 1) base = Math.max(base, surface(Bt.wx + x, Bt.wz + z));
-      const m = monterBati(THREE, Bt.b, STYLE_BATIS_JEU, (x, z) => surface(Bt.wx + x, Bt.wz + z) - base, { poussiere: (x, y, z, v) => effets.poussiere(Bt.wx + x, base + y, Bt.wz + z, v) });
+      const m = monterBati(THREE, Bt.b, STYLE_BATIS_JEU, (x, z) => surface(Bt.wx + x, Bt.wz + z) - base, { poussiere: (x, y, z, v) => effets.poussiere(Bt.wx + x, base + y, Bt.wz + z, v), courNue: !!Bt.place?.courNue });
       m.racine.position.set(Bt.wx, base, Bt.wz); scene.add(m.racine);
       liste.push({ Bt, m, base, version: Bt.b.version });
     }

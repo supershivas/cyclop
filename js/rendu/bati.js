@@ -2,10 +2,10 @@
 // `boitesPiece` (pur, sans THREE) décompose une pièce en boîtes selon son état et le STYLE des dégâts : `bloc` null (A : un pan d'un mètre, le trou
 // en cadre), 0.5 (B : blocs de 50 cm) ou 0.25 (C : blocs de 25 cm) ; les blocs voisins de même couleur d'un rang sont fusionnés. `monterBati` (THREE)
 // pose les boîtes en instances (une par couleur), fait basculer les pièces qui tombent, puis dessine leurs gravats au sol.
-import { COULEURS_BATI as K } from '../palette.js?v=0.187.0';
-import { MATERIAUX } from '../data/bati.js?v=0.187.0';
-import { etatPiece } from '../bati.js?v=0.187.0';
-import { hash2 } from '../lib/rng.js?v=0.187.0';
+import { COULEURS_BATI as K } from '../palette.js?v=0.188.0';
+import { MATERIAUX } from '../data/bati.js?v=0.188.0';
+import { etatPiece } from '../bati.js?v=0.188.0';
+import { hash2 } from '../lib/rng.js?v=0.188.0';
 
 const coul = c => (c && c[0] === '#') ? c : (K[c] ?? K[{ plancher: 'boisClair', cheminee: 'brique' }[c]] ?? '#ff00ff');
 // le feu (js/bati.js, `bruler`) : le bois charbonne vers CHARBON, la pierre noircit vers SUIE, par quarts (peu de matières) ; les braises luisent
@@ -317,7 +317,8 @@ export function monterBati(THREE, b, style0, sol, opts = {}) {
   const socles = [];
   for (const C of b.corps) {
     if (C.role === 'mur') continue;
-    socles.push({ C, o: { x: C.L / 2, y: -1.2, z: C.P / 2, w: C.L + 0.1, h: 2.44, d: C.P + 0.1, c: coul(C.role === 'cour' ? '#6f6553' : 'pierreSombre'), rx: 0, ry: 0 } });
+    // (`opts.courNue` : pas de dalle sous la cour d'une ferme, le sol du terrain s'y creuse à vue ; prototype « Destruction », v0.188.0)
+    if (!(C.role === 'cour' && opts.courNue)) socles.push({ C, o: { x: C.L / 2, y: -1.2, z: C.P / 2, w: C.L + 0.1, h: 2.44, d: C.P + 0.1, c: coul(C.role === 'cour' ? '#6f6553' : 'pierreSombre'), rx: 0, ry: 0 } });
     if (C.role !== 'cour') socles.push({ C, o: { x: C.L / 2, y: 0.03, z: C.P / 2, w: C.L - 0.2, h: 0.05, d: C.P - 0.2, c: coul(C.role === 'nef' || C.role === 'choeur' ? 'pierre' : 'interieur'), rx: 0, ry: 0 } });
   }
   // les boîtes du moment, rangées en deux listes (les éléments d'un tableau plat : matrice de 16 nombres, puis la couleur)

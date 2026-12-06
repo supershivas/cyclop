@@ -1,16 +1,20 @@
 /* La Colère du prototype « Destruction » (Jérôme, 5 déc. 2026 : « l'extra se remplit avec la destruction ; il agit comme une mini explosion atomique :
    champignon, ondes, poussière ») : la règle. Le dessin est dans js/destruction-champignon.js ; les nombres dans `COLERE` de js/data/destruction.js.
 
-   La jauge se remplit de ce qui tombe (les pièces des bâtiments) et de ceux qui meurent dans la garnison. L'explosion, c'est le moteur du jeu tel quel :
-   un cratère fait d'obus de 220 tombés ensemble (les hommes, les bâtiments, le feu, les pavés : la règle de chaque obus), puis une onde de choc qui
+   La jauge se remplit de ce qui tombe (les pièces des bâtiments) et de ceux qui meurent dans la garnison. L'explosion : un seul cratère énorme, creusé
+   d'un coup dans le terrain à l'éclair (Jérôme, 6 déc. : « un énorme cratère, pas plein de petits » ; une cuvette, une lèvre de terre jetée, les pavés
+   et les arbres partis), puis une onde de choc qui
    part du point et que la page fait avancer à chaque pas : elle tue et jette les corps (`mourir`, le vol des corps du jeu), abat les bâtiments
    (`abimer` de bati.js, coup par coup) et y met le feu, allume les arbres ; la terreur fait fuir tous les régiments proches (le moral du jeu).
    Aucun hasard hors de `hash2` ; aucune horloge hors du temps de la bataille. La règle du jeu (bataille.js) n'en sait rien. */
-import { NOUS, EUX, mourir } from './bataille.js?v=0.187.0';
-import { effrayer } from './army.js?v=0.187.0';
-import { abimer, sommet, allumer, combustible } from './bati.js?v=0.187.0';
-import { hash2 } from './lib/rng.js?v=0.187.0';
-import { COLERE as C } from './data/destruction.js?v=0.187.0';
+import { EUX, mourir } from './bataille.js?v=0.188.0';
+import { toucher } from './terrain.js?v=0.188.0';
+import { distanceRoute } from './routes.js?v=0.188.0';
+import { ROUTES } from './data/routes.js?v=0.188.0';
+import { effrayer } from './army.js?v=0.188.0';
+import { abimer, sommet, allumer, combustible } from './bati.js?v=0.188.0';
+import { hash2 } from './lib/rng.js?v=0.188.0';
+import { COLERE as C } from './data/destruction.js?v=0.188.0';
 
 // La destruction faite jusqu'ici : les pièces tombées, les hommes de la garnison tués (en points)
 export function scoreDestruction(B) {
@@ -32,11 +36,6 @@ export function declencher(S, B, x, y) {
   if (c < 1) return { refus: `La Colère n'est pas mûre : ${Math.round(c * 100)} %.` };
   const t = B.etat.temps + C.delai;
   S.n++;
-  // le cratère : des obus de 220, ensemble, en anneaux (le moteur fait la gerbe, la fumée, les morts, les bâtiments)
-  for (const [r, n] of C.cratere) for (let q = 0; q < n; q++) {
-    const a = (q + hash2(S.n, r, 51)) / n * Math.PI * 2;
-    B.etat.barrages.push({ camp: NOUS, cal: '220', x: x + Math.cos(a) * r, y: y + Math.sin(a) * r, reste: 1, prochain: t });
-  }
   S.onde = { x, y, t, r: 0, eclate: false, faits: new Set() };
   return { ok: true, t };
 }
@@ -51,6 +50,7 @@ export function pasColere(S, B) {
   if (!O.eclate) {
     O.eclate = true;
     out.evenements.push({ type: 'colere', x: O.x, y: O.y });
+    creuser(B.terrain, O.x, O.y, S.n);
     effrayer(A, O.x, O.y, C.peur, C.frayeur);
     for (const reg of etat.regiments) {
       if (reg.camp !== EUX || reg.effectif <= 0) continue;
@@ -92,4 +92,26 @@ export function pasColere(S, B) {
   });
   if (r1 > W.portee) { S.onde = null; S.apres = etat.temps + C.apres; }
   return out;
+}
+
+/* Le cratère de la Colère, d'un coup : une cuvette (la profondeur va comme 1 − d², jusqu'au plancher des obus), une lèvre de terre jetée tout autour,
+   irrégulière ; l'herbe soufflée, les buissons et les arbres partis, l'eau chassée ; les pavés des routes arrachés (un trou de la taille du cratère). */
+function creuser(T, x, y, n) {
+  const K = C.cratere, R = K.rayon, Rl = R * (1 + K.levreLarge), P = K.prof;
+  for (let j = Math.max(0, Math.floor(y - Rl)); j <= Math.min(T.H - 1, Math.ceil(y + Rl)); j++) for (let i = Math.max(0, Math.floor(x - Rl)); i <= Math.min(T.W - 1, Math.ceil(x + Rl)); i++) {
+    const c = j * T.W + i, a = Math.atan2(j + 0.5 - y, i + 0.5 - x);
+    // le bord ondule un peu (deux fréquences tirées du numéro de la Colère)
+    const bord = 1 + 0.08 * Math.sin(a * 3 + hash2(n, 1, 59) * 6.28) + 0.05 * Math.sin(a * 7 + hash2(n, 2, 59) * 6.28);
+    const d = Math.hypot(i + 0.5 - x, j + 0.5 - y) / (R * bord);
+    if (d > 1 + K.levreLarge) continue;
+    if (d < 1) T.diff[c] = Math.min(T.diff[c], -Math.round(P * (1 - d * d)));
+    else { const u = (d - 1) / K.levreLarge, l = Math.round(K.levre * (1 - u) * (0.6 + 0.4 * hash2(i, j, 58 + n))); T.diff[c] = Math.max(T.diff[c], Math.min(l, T.diff[c] + l)); }
+    T.herbe[c] = 0; T.eau[c] *= 0.3;
+    toucher(T, i, j);
+  }
+  const r2 = (Rl + 2) ** 2;
+  for (const b of T.buissons) if (!b.detruit && (b.i + 0.5 - x) ** 2 + (b.j + 0.5 - y) ** 2 < r2) b.detruit = 1;
+  for (const a of T.arbres) if (!a.abattu && (a.i + 0.5 - x) ** 2 + (a.j + 0.5 - y) ** 2 < r2) { a.abattu = 1; toucher(T, a.i, a.j); }
+  for (const r of T.routes ?? []) if (distanceRoute(r, x, y) < R + ROUTES[r.sorte].largeur / 2) { r.trous.push({ x, z: y, r: R * 0.95, n: 90000 + n }); r.version++; }
+  T.versionHerbe++; T.version++;
 }

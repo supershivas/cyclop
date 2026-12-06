@@ -28,6 +28,12 @@ const depart = await J(() => { const { B, Z, bourg } = window.__destruction; con
 verifier(depart.W === 1200 && depart.H === 900, `le terrain fait 1 200 × 900 m (${depart.W} × ${depart.H})`);
 verifier(depart.W === 1200 && Z_ok(depart), `le carré fait 600 × 450 m`);
 verifier(depart.prevus >= 35 && depart.batis === depart.prevus, `le bourg : ${depart.batis} bâtiments posés sur ${depart.prevus} tirés, ${depart.routes} routes et chemins`);
+const campagne = await J(() => { const { B, bourg, vaches } = window.__destruction;
+  return { champs: bourg.champs.length, pres: bourg.champs.filter(z => z.sorte === 'pre').length, tombes: B.terrain.vestiges?.tombes.length ?? 0, charrettes: B.batis.filter(Bt => Bt.b.sorte === 'charrette').length, vaches: vaches.liste.length }; });
+verifier(campagne.champs >= 6 && campagne.pres >= 2, `la campagne : ${campagne.champs} champs, dont ${campagne.pres} prés`);
+verifier(campagne.tombes >= 20, `le cimetière : ${campagne.tombes} tombes`);
+verifier(campagne.charrettes >= 2, `des charrettes au bord des routes : ${campagne.charrettes}`);
+verifier(campagne.vaches >= 10, `des vaches dans les prés : ${campagne.vaches}`);
 verifier(depart.angles >= depart.batis * 0.8, `les bâtiments tournés vers leur route (${depart.angles} d'un angle libre)`);
 verifier(depart.regs === 3 && depart.hommes >= 290, `la garnison : 3 régiments, ${depart.hommes} hommes`);
 verifier(depart.nous === 0, 'aucun homme de notre camp');
@@ -55,8 +61,9 @@ verifier(!!refus.refus, `la Colère refusée tant qu'elle n'est pas pleine (« $
 const jauge = await J(() => +document.querySelector('.de-puissance:nth-child(4) .de-charge').style.width.replace('%', ''));
 verifier(jauge > 0, `la jauge se remplit de la destruction : ${jauge.toFixed(0)} % après 60 obus (${ch.charge} pièces tombées)`);
 await p.waitForTimeout(16000);
+await p.waitForFunction(() => window.__destruction.B.etat.regiments.filter(r => r.camp === 1 && r.effectif > 0).length > 3, null, { timeout: 120000 }).catch(() => {});
 const avantC = await J(() => { const { B } = window.__destruction; const eux = B.etat.regiments.filter(r => r.camp === 1);
-  return { hommes: eux.reduce((a, r) => a + r.effectif, 0), tombees: B.batis.reduce((a, Bt) => a + Bt.b.pieces.filter(q => q.tombe).length, 0), regs: eux.length,
+  return { hommes: eux.reduce((a, r) => a + r.effectif, 0), morts: eux.reduce((a, r) => a + r.pertes, 0), tombees: B.batis.reduce((a, Bt) => a + Bt.b.pieces.filter(q => q.tombe).length, 0), regs: eux.length,
     abris: eux.filter(r => r.ordre && !r.deroute && Math.hypot(r.ordre.x - r.depart.x, r.ordre.y - r.depart.y) > 0).length }; });
 verifier(avantC.regs > 3, `des renforts sont arrivés : ${avantC.regs} régiments d'en face`);
 const extra = await J(() => { const d = window.__destruction; d.colere.base = -1e6; return d.tirerExtra(d.Z.x0 + d.bourg.centre[0], d.Z.y0 + d.bourg.centre[1]); });
@@ -68,10 +75,16 @@ verifier(await J(() => window.__destruction.champignons.actifs >= 1), 'le champi
 await p.waitForTimeout(4000);
 await image('apres');
 const apres = await J(() => { const { B } = window.__destruction; const eux = B.etat.regiments.filter(r => r.camp === 1);
-  return { hommes: eux.reduce((a, r) => a + r.effectif, 0), deroutes: eux.filter(r => r.deroute).length, tombees: B.batis.reduce((a, Bt) => a + Bt.b.pieces.filter(q => q.tombe).length, 0), barres: document.querySelectorAll('.de-reg:not([hidden])').length,
+  return { hommes: eux.reduce((a, r) => a + r.effectif, 0), morts: eux.reduce((a, r) => a + r.pertes, 0), deroutes: eux.filter(r => r.deroute).length, tombees: B.batis.reduce((a, Bt) => a + Bt.b.pieces.filter(q => q.tombe).length, 0), barres: document.querySelectorAll('.de-reg:not([hidden])').length,
     rases: B.batis.filter(Bt => Bt.b.pieces.filter(q => !q.tombe).length < 0.4 * Bt.b.pieces.length).length }; });
-verifier(apres.hommes < avantC.hommes, `la Colère tue : ${avantC.hommes} → ${apres.hommes} hommes, ${apres.deroutes} régiment(s) en déroute`);
+verifier(apres.morts > avantC.morts + 10, `la Colère tue : ${apres.morts - avantC.morts} hommes de plus, ${apres.deroutes} régiment(s) en déroute`);
 verifier(apres.tombees > avantC.tombees + 200, `la Colère abat : ${avantC.tombees} → ${apres.tombees} pièces tombées, ${apres.rases} bâtiments rasés`);
+const trou = await J(() => { const { B, Z, bourg } = window.__destruction, T = B.terrain, x = Z.x0 + bourg.centre[0], y = Z.y0 + bourg.centre[1];
+  let creux = 0; for (let j = Math.floor(y - 35); j < y + 35; j++) for (let i = Math.floor(x - 35); i < x + 35; i++) if (T.diff[j * T.W + i] <= -8) creux++;
+  return { centre: T.diff[Math.floor(y) * T.W + Math.floor(x)], creux }; });
+verifier(trou.centre <= -20 && trou.creux > 900, `un seul cratère énorme : ${trou.centre / 4} m au centre, ${trou.creux} m² à plus de 2 m de fond`);
+const btes = await J(() => { const L = window.__destruction.vaches.liste; return { mortes: L.filter(c => c.etat === 2).length, fuient: L.filter(c => c.etat === 1).length, n: L.length }; });
+verifier(btes.mortes + btes.fuient > 0, `les vaches : ${btes.mortes} mortes, ${btes.fuient} qui fuient, sur ${btes.n}`);
 verifier(apres.barres >= 1, `les barres de vie au-dessus des régiments (${apres.barres})`);
 
 // tout dézoomé : les bords noirs, le carré au milieu ; le temps d'image le pire
@@ -80,6 +93,12 @@ await p.waitForTimeout(2500);
 const msLoin = await J(() => new Promise(res => { let n = 0, t0 = 0; const f = t => { if (n === 5) t0 = t; if (++n < 25) requestAnimationFrame(f); else res((t - t0) / 20); }; requestAnimationFrame(f); }));
 console.log(`     temps d'image tout dézoomé (logiciel) : ${msLoin.toFixed(0)} ms`);
 await image('ensemble');
+
+// le zoom le plus proche est retiré : la molette s'arrête un cran avant
+await p.mouse.move(640, 400);
+for (let q = 0; q < 14; q++) { await p.mouse.wheel(0, -120); await p.waitForTimeout(40); }
+const zmax = await J(() => window.__destruction.rendu.vue.zoom);
+verifier(zmax === 8, `le zoom le plus proche (32 px/m) est retiré : la molette s'arrête à l'indice ${zmax}`);
 
 // de près, le réticule
 await J(() => { const { rendu, Z, bourg } = window.__destruction; rendu.vue.zoom = 8; rendu.vue.cx = Z.x0 + bourg.centre[0]; rendu.vue.cz = Z.y0 + bourg.centre[1]; });

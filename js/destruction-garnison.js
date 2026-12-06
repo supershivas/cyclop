@@ -7,11 +7,11 @@
    - Réduit au tiers, il rejoint le plus proche des siens.
    - Les renforts entrent par les routes, à intervalles (plus vite quand la garnison fond), et vont au poste libre le plus loin des coups.
    Aucun hasard hors de `hash2` et d'un générateur à graine ; le temps est celui de la bataille. */
-import { ordonnerMarche, EUX } from './bataille.js?v=0.187.0';
-import { creerRegiment } from './nuit.js?v=0.187.0';
-import { debout } from './bati.js?v=0.187.0';
-import { createRng, hash2 } from './lib/rng.js?v=0.187.0';
-import { COMPORTEMENTS as K, RENFORTS as RF } from './data/destruction.js?v=0.187.0';
+import { ordonnerMarche, EUX } from './bataille.js?v=0.188.0';
+import { creerRegiment } from './nuit.js?v=0.188.0';
+import { debout } from './bati.js?v=0.188.0';
+import { createRng, hash2 } from './lib/rng.js?v=0.188.0';
+import { COMPORTEMENTS as K, RENFORTS as RF } from './data/destruction.js?v=0.188.0';
 
 const NOMS_ENTREES = ['de l\'ouest', 'de l\'est', 'du sud', 'du nord'];
 
@@ -34,6 +34,7 @@ function centres(B) {
 // Un poste couvre s'il a un bâtiment encore debout tout près
 function couvert(B, x, y) {
   return B.batis.some(Bt => {
+    if (Bt.b.sorte === 'charrette') return false;
     const e = Bt.b.emprise, cx = Bt.wx + (e.x0 + e.x1) / 2, cz = Bt.wz + (e.z0 + e.z1) / 2;
     return Math.hypot(cx - x, cz - y) < K.couvert.rayon && debout(Bt.b) >= K.couvert.debout * Bt.b.pieces.length;
   });

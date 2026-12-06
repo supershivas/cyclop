@@ -1,5 +1,10 @@
 # Journal des versions
 
+## 0.188.0 — 2026-12-06
+- Destruction : la Colère creuse un seul cratère énorme ; sa fumée se dissipe plus vite
+- Destruction : des champs, des prés et leurs vaches, un cimetière, des charrettes, plus de relief ; la cour des fermes se creuse
+- Destruction : le zoom le plus proche est retiré
+
 ## 0.187.0 — 2026-12-06
 - Destruction : une aire de jeu plus grande (600 × 450 m), un bourg tiré de la graine
 - Destruction : des routes et des chemins qui serpentent, des maisons le long des routes, tournées vers elles

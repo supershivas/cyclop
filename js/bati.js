@@ -10,8 +10,8 @@
    Repères : chaque corps a le sien (x le long du faîtage, de 0 à L ; z en travers, de 0 à P ; y vers le haut depuis le sol) ; le bâtiment
    place ses corps (`ox`, `oz`, `rot` en quarts de tour : bx = ox + x cos + z sin, bz = oz − x sin + z cos, la rotation de three.js autour de y).
    Les coups (`abimer`) se donnent dans le repère du bâtiment ; le dessin (rendu/bati.js) le pose dans le monde. */
-import { hash2 } from './lib/rng.js?v=0.187.0';
-import { MATERIAUX, DEGATS_BATI, SEUILS_BATI, MEUBLES, SORTES_BATI, USURE_GRAVATS, FEU_BATI } from './data/bati.js?v=0.187.0';
+import { hash2 } from './lib/rng.js?v=0.188.0';
+import { MATERIAUX, DEGATS_BATI, SEUILS_BATI, MEUBLES, SORTES_BATI, USURE_GRAVATS, FEU_BATI } from './data/bati.js?v=0.188.0';
 
 // ─── Les tirages : une suite de nombres de la graine (hash2), jamais le hasard du navigateur ───
 function tireur(graine, sel) {
@@ -285,7 +285,14 @@ function genEglise(b, T, S) {
   poserMeuble(b, cc, 'autel', Lc - 1.6, Pc / 2, 0, Math.PI / 2, T);
 }
 
-const PLANS = { simple: genMaison, cour: genFerme, eglise: genEglise };
+// un objet seul, posé dehors (une charrette ; prototype « Destruction », v0.188.0) : un corps sans murs ni toit, le meuble au milieu
+function genObjet(b, T, S) {
+  const ci = corps(b, { role: 'cour', L: S.L, P: S.P, n: 0, h: 0, mat: 'moellon' });
+  poserMeuble(b, ci, S.objet, S.L / 2, S.P / 2, 0, 0, T);
+  if (S.avec && T.si(S.avec.part)) poserMeuble(b, ci, S.avec.meuble, S.L / 2 + (T.u() - 0.5) * 0.6, S.P / 2, 0, T.u() * 3, T, MEUBLES[S.objet][1] - 0.2);
+}
+
+const PLANS = { simple: genMaison, cour: genFerme, eglise: genEglise, objet: genObjet };
 
 // ─── Un bâtiment tiré de sa sorte et de sa graine ───
 // `tour` (quarts de tour, fractionnaire possible ; 0 par défaut, le jeu) : tout le bâtiment tourne autour de son origine, chaque corps avec lui

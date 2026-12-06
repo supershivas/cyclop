@@ -44,6 +44,28 @@ ondes, poussière, etc). Ajouter des comportements pour les soldats, des renfort
   (la règle de `poserBatis`, case par case) ni un autre bâtiment ; tous ceux qui sont tirés sont posés (l'outil le vérifie).
   La garnison (deux régiments dans la grand-rue, un sur la place), les postes (tous les 45 m le long des routes) et les entrées des renforts (où
   les routes pavées sortent du carré) viennent du bourg.
+- **Troisième jet (Jérôme, 6 déc. 2026, v0.188.0)** : « Réduire un peu la durée d'évaporation de la fumée du champignon. L'explosion de colère
+  doit générer un énorme cratère, pas plein de petits cratères. Le sol des fermes doit se détruire plus facilement. Ajouter champs, cimetières,
+  plus de relief, des charrettes, des vaches. Retirer un niveau de zoom (parfois le zoom fait recharger la page). » Tranché avec lui : le sol de la
+  cour (pas les murs), des vaches vivantes, le zoom le plus proche retiré.
+  - Le champignon se dissipe en 10 s (16 avant).
+  - **Un seul cratère** : creusé d'un coup dans le terrain à l'éclair (`creuser` de destruction-colere.js) : 26 m de rayon, une cuvette jusqu'à
+    6 m (le plancher des obus), une lèvre de terre jetée, un bord qui ondule ; les arbres, les buissons et les pavés partis. Les 31 obus de 220
+    en anneaux sont retirés.
+  - **La cour des fermes** : le dessin posait sous la cour une dalle de 2,4 m (le socle du corps « cour », `rendu/bati.js`) qui cachait les
+    cratères ; une place `courNue` n'en a pas : le sol du terrain s'y creuse à vue.
+  - **Le relief** : bosses 1,15, ondulation 1,0 (0,5 et 0,6).
+  - **Les champs, les prés, le cimetière** (`js/destruction-campagne.js`, nombres `CAMPAGNE`, `BOURG.champs`, `BOURG.cimetiere`) : des enclos
+    tournés le long des routes, derrière les maisons, puis dans la campagne entre les routes ; un labour (terre nue, une rangée sur deux creusée
+    d'un quart : les sillons), un chaume (bandes d'herbe rase), un pré (herbe drue, une haie avec une entrée) ; trois prés au moins. Le cimetière
+    derrière l'église : les tombes du moteur (`T.vestiges` : un obus couche les croix), une haie autour.
+  - **Les charrettes** : une sorte de bâtiment `charrette` (`SORTES_BATI`, plan `objet` de bati.js : un corps sans murs, le meuble charrette, du
+    foin une fois sur deux) : elle se renverse, brûle, compte dans la jauge ; ni dans le décompte des maisons, ni comme couvert.
+  - **Les vaches** (`js/destruction-vaches.js`, `VACHES`) : un troupeau de 5 à 9 par pré ; elles broutent (la tête baissée), marchent, rentrent
+    dans leur pré, évitent les murs ; un coup à moins de 70 m (la Colère : 320 m) les fait fuir au galop ; un obus les tue à 1,15 × le rayon où il
+    tue les hommes ; l'onde de la Colère les tue et les jette en l'air ; mortes, couchées sur le flanc. Sept boîtes par vache, quatre robes.
+  - **Le zoom** : la molette et le pincement s'arrêtent à 24 px/m (le 32 px/m est retiré : le navigateur rechargeait la page, sans doute faute
+    de mémoire).
 - **Deux ajouts au moteur, sans effet sur le jeu** : `genererBati(sorte, graine, tour)` tourne tout le bâtiment d'un angle libre (en quarts de
   tour, fractionnaire ; un `rot` entier passe toujours par la table, au bit près ; le dessin, `rendu/bati.js`, prend l'angle) et une place de
   bâtiment `fixe` n'a ni jeu ni glissement ; une place de route peut porter son `ondule` (0 : le tracé est gardé tel quel ; à 3 m sur des tronçons
@@ -74,6 +96,8 @@ déroute. Temps d'image : ~100 à 120 ms au départ, ~120 à 140 ms tout dézoom
 
 ## Pièges
 
+- **Les champs cherchaient partout** (v0.188.0) : chaque point d'un champ essayé mesurait sa distance à tous les segments de route ; le bourg
+  prenait 13 s à tirer. Une grille de 20 m des segments : ~0,3 s.
 - **La visée à chaque image** (v0.187.0) : `viseAu` suit le rayon de l'écran par pas de 30 cm et demandait à chaque bâtiment si le point était
   dans une de ses pièces ; à 46 bâtiments, de près, l'image ne venait plus (la capture de l'outil attendait plus de deux minutes). Désormais la
   boîte du bâtiment d'abord.

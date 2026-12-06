@@ -55,6 +55,8 @@ export const SORTES_BATI = {
     pente: [0.6, 0.85], debord: [0.25, 0.45], volets: ['ouverts', 'fermes', 'arraches'], murCour: [2.0, 2.6],
     meubles: { logis: ['table', 'chaise', 'chaise', 'buffet', 'poele', 'horloge', 'coffre'], haut: ['lit', 'armoire', 'lit'], grange: ['foin', 'foin', 'foin', 'foin', 'charrette', 'tonneau', 'tonneau'], etable: ['mangeoire', 'foin', 'tonneau'] },
   },
+  // une charrette laissée dehors (prototype « Destruction », Jérôme, 6 déc. 2026 : « des charrettes ») ; chargée de foin une fois sur deux
+  charrette: { nom: 'Charrette', plan: 'objet', objet: 'charrette', L: 3, P: 2, avec: { meuble: 'foin', part: 0.5 } },
   eglise: {
     nom: 'Église de village', plan: 'eglise',
     L: [15, 22], P: [8, 11], hNef: [7, 9], pente: [0.85, 1.0], debord: [0.3, 0.5], mats: ['pierre', 'pierre', 'moellon', 'brique'], toits: ['ardoise', 'ardoise', 'tuile'],

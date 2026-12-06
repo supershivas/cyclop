@@ -8,22 +8,26 @@
    `avancer` fait tomber les obus (cratères, pavés arrachés, bâtiments qui s'abattent, feu, hommes tués, moral, déroute). Comme les maquettes du labo (labo-arcade.js),
    la page ôte nos régiments, fait taire l'IA d'en face et fige l'heure : pas de nuit, pas de fin. Les chemins sont les routes
    du moteur. Aucune sauvegarde. Le jeu (main.js) n'en sait rien. */
-import { PALETTE, ALERTES } from './palette.js?v=0.187.0';
-import { nouvelleBataille, avancer, zone, PAS, NOUS, EUX } from './bataille.js?v=0.187.0';
-import { compacter, place } from './army.js?v=0.187.0';
-import { creerRendu } from './rendu3d.js?v=0.187.0';
-import { loadThree } from './three-lib.js?v=0.187.0';
-import { REGLAGES } from './data/reglages.js?v=0.187.0';
-import { CALIBRES } from './data/calibres.js?v=0.187.0';
-import { SOLEIL_JEU } from './data/soleil.js?v=0.187.0';
-import { ARTICULE, BOUE_SOLDATS, SANG, VARIETE_SOLDATS } from './data/aspect-soldat.js?v=0.187.0';
-import { contient, debout } from './bati.js?v=0.187.0';
-import { hash2 } from './lib/rng.js?v=0.187.0';
-import { TERRAIN_DESTRUCTION, PUISSANCES, COLERE, CHAMPIGNON, VOL, HEURE, SECOUSSE, RASE } from './data/destruction.js?v=0.187.0';
-import { creerColere, chargeColere, declencher, pasColere } from './destruction-colere.js?v=0.187.0';
-import { creerChampignons } from './destruction-champignon.js?v=0.187.0';
-import { creerGarnison, pasGarnison } from './destruction-garnison.js?v=0.187.0';
-import { genererBourg } from './destruction-bourg.js?v=0.187.0';
+import { PALETTE, ALERTES } from './palette.js?v=0.188.0';
+import { nouvelleBataille, avancer, zone, PAS, NOUS, EUX } from './bataille.js?v=0.188.0';
+import { compacter, place } from './army.js?v=0.188.0';
+import { creerRendu, ZOOMS } from './rendu3d.js?v=0.188.0';
+// le zoom le plus proche (32 px/m) est retiré (Jérôme, 6 déc. 2026 : « parfois le zoom fait recharger la page » : la mémoire du navigateur)
+const ZOOM_MAX = ZOOMS.length - 2;
+import { loadThree } from './three-lib.js?v=0.188.0';
+import { REGLAGES } from './data/reglages.js?v=0.188.0';
+import { CALIBRES } from './data/calibres.js?v=0.188.0';
+import { SOLEIL_JEU } from './data/soleil.js?v=0.188.0';
+import { ARTICULE, BOUE_SOLDATS, SANG, VARIETE_SOLDATS } from './data/aspect-soldat.js?v=0.188.0';
+import { contient, debout } from './bati.js?v=0.188.0';
+import { hash2 } from './lib/rng.js?v=0.188.0';
+import { TERRAIN_DESTRUCTION, PUISSANCES, COLERE, CHAMPIGNON, VOL, HEURE, SECOUSSE, RASE } from './data/destruction.js?v=0.188.0';
+import { creerColere, chargeColere, declencher, pasColere } from './destruction-colere.js?v=0.188.0';
+import { creerChampignons } from './destruction-champignon.js?v=0.188.0';
+import { creerGarnison, pasGarnison } from './destruction-garnison.js?v=0.188.0';
+import { genererBourg } from './destruction-bourg.js?v=0.188.0';
+import { amenager } from './destruction-campagne.js?v=0.188.0';
+import { creerVaches, pasVaches, creerDessinVaches } from './destruction-vaches.js?v=0.188.0';
 
 const $ = id => document.getElementById(id);
 const SVG = 'http://www.w3.org/2000/svg';
@@ -44,10 +48,12 @@ const rendu = await creerRendu(canvas, { bord: 'noir' });
 rendu.ombresRelief = true; rendu.ombresNuages = true; rendu.soleilReglage = { ...SOLEIL_JEU }; rendu.eclairage = 'moyen';
 rendu.articule = ARTICULE; rendu.sangSoldats = SANG.force; rendu.reposVivant = true; rendu.demarches = true;
 rendu.varieteSoldats = VARIETE_SOLDATS; rendu.boueSoldats = BOUE_SOLDATS; rendu.finesseDes = 4;
-const champignons = creerChampignons(await loadThree(), rendu.scene, (x, z) => rendu.hauteurSol(x, z));
+const THREE = await loadThree();
+const champignons = creerChampignons(THREE, rendu.scene, (x, z) => rendu.hauteurSol(x, z));
+const dessinVaches = creerDessinVaches(THREE, rendu.scene, (x, z) => rendu.hauteurSol(x, z));
 
 // ─── Une partie : le village, la garnison, les chemins ───
-let B = null, Z = null, bourg = null, tick0 = 0, nCoup = 0, graine = +(params.get('seed') ?? 0) || Math.floor(Date.now() % 1e6);
+let B = null, Z = null, bourg = null, vaches = null, tick0 = 0, nCoup = 0, graine = +(params.get('seed') ?? 0) || Math.floor(Date.now() % 1e6);
 let puissance = 0, colere = null, garnison = null, horlogeJeu = 0, eclair = 0, pause = false, secousse = 0, secousseForce = 0;
 const barresReg = new Map();
 
@@ -55,6 +61,7 @@ function monterPartie() {
   bourg = genererBourg(graine, TERRAIN_DESTRUCTION);      // (les routes qui serpentent, les maisons tournées vers elles : destruction-bourg.js)
   B = nouvelleBataille(graine, R, { taille: { ...TERRAIN_DESTRUCTION, batis: bourg.batis, routes: bourg.routes }, largages: false, caprices: false, jours: 1 });
   Z = zone(B);
+  amenager(B.terrain, bourg, TERRAIN_DESTRUCTION.marges, graine);      // les champs, les prés, le cimetière (destruction-campagne.js)
   const { etat, armee: A } = B;
   etat.meteo = etat.meteo.map(() => 'sec');
   // l'heure figée (le jour ne finit pas) : `tickJour` tourne sur une seconde à partir de là (multiple de 30 : le moral du moteur se calcule
@@ -73,12 +80,13 @@ function monterPartie() {
     for (let i = 0; i < A.n; i++) if (A.reg[i] === reg.id) { place(reg.ordre, A.slot[i], p); A.x[i] = p[0] + (hash2(i, graine, 3) - 0.5) * 0.6; A.y[i] = p[1] + (hash2(i, graine, 4) - 0.5) * 0.6; A.vx[i] = A.vy[i] = 0; }
   });
   rendu.attacher(B);
+  vaches = creerVaches(bourg, TERRAIN_DESTRUCTION.marges, graine); dessinVaches.monter(vaches);
   // la vue : tout le village
   rendu.vue.cx = Z.x0 + bourg.centre[0]; rendu.vue.cz = Z.y0 + bourg.centre[1]; rendu.vue.zoom = 1;      // (un indice de ZOOMS : 2 px/m, le cœur du bourg)
   nCoup = 0; colere = creerColere(B); garnison = creerGarnison(B, Z, bourg);
   for (const el of barresReg.values()) el.remove();
   barresReg.clear();
-  window.__destruction = { B, Z, bourg, tirer, tirerExtra, rendu, colere, garnison, champignons, get coups() { return nCoup; } };       // pour les outils (outils/destruction.mjs) : lecture et tirs
+  window.__destruction = { B, Z, bourg, vaches, tirer, tirerExtra, rendu, colere, garnison, champignons, get coups() { return nCoup; } };       // pour les outils (outils/destruction.mjs) : lecture et tirs
 }
 
 // ─── Les tirs ───
@@ -163,7 +171,7 @@ canvas.addEventListener('pointermove', e => {
     geste.x = g.x; geste.y = g.y; geste.a = g.a;
     if (g.d / geste.d > PINCE || g.d / geste.d < 1 / PINCE) {
       const r = canvas.getBoundingClientRect();
-      rendu.zoomer(g.d > geste.d ? 1 : -1, [g.x - r.left, g.y - r.top]); geste.d = g.d;
+      zoomer(g.d > geste.d ? 1 : -1, [g.x - r.left, g.y - r.top]); geste.d = g.d;
     }
     return;
   }
@@ -188,7 +196,8 @@ function lacher(e, tirerSiTape) {
 }
 canvas.addEventListener('pointerup', e => lacher(e, true));
 canvas.addEventListener('pointercancel', e => lacher(e, false));
-canvas.addEventListener('wheel', e => { e.preventDefault(); rendu.zoomer(e.deltaY < 0 ? 1 : -1, posCanvas(e)); }, { passive: false });
+const zoomer = (d, ancre) => { if (d > 0 && rendu.vue.zoom >= ZOOM_MAX) return; rendu.zoomer(d, ancre); };
+canvas.addEventListener('wheel', e => { e.preventDefault(); zoomer(e.deltaY < 0 ? 1 : -1, posCanvas(e)); }, { passive: false });
 
 const tenues = new Set();
 addEventListener('keydown', e => {
@@ -247,9 +256,9 @@ function majBarres() {
 }
 function majBilan() {
   const eux = B.etat.regiments.filter(r => r.camp === EUX), vivants = eux.reduce((a, r) => a + r.effectif, 0), total = eux.reduce((a, r) => a + r.initial, 0);
-  const tiennent = B.batis.filter(Bt => debout(Bt.b) >= RASE * Bt.b.pieces.length).length;
+  const maisons = B.batis.filter(Bt => Bt.b.sorte !== 'charrette'), tiennent = maisons.filter(Bt => debout(Bt.b) >= RASE * Bt.b.pieces.length).length;
   $('de-hommes').textContent = vivants; $('de-hommes-barre').style.width = `${(100 * vivants / Math.max(1, total)).toFixed(1)}%`;
-  $('de-maisons').textContent = `${tiennent}/${B.batis.length}`; $('de-maisons-barre').style.width = `${(100 * tiennent / Math.max(1, B.batis.length)).toFixed(1)}%`;
+  $('de-maisons').textContent = `${tiennent}/${maisons.length}`; $('de-maisons-barre').style.width = `${(100 * tiennent / Math.max(1, maisons.length)).toFixed(1)}%`;
   const c = chargeExtra(), t4 = tuiles[3];
   t4.querySelector('.de-charge').style.width = `${(100 * c).toFixed(1)}%`;
   t4.classList.toggle('prete', c >= 1); t4.classList.toggle('vide', c < 1);
@@ -275,6 +284,7 @@ function image(now) {
       const c = pasColere(colere, B);
       pas.push(...B.evenements.slice(n0), ...c.evenements);
       for (const k of c.arbres) rendu.allumerArbre(k);
+      pasVaches(vaches, B, pas, colere.onde, PAS);
       for (const m of pasGarnison(garnison, B, pas)) if (m.type === 'renfort') dire(`Des renforts par la route ${m.entree}.`);
       ev = ev.concat(pas);
     }
@@ -298,6 +308,7 @@ function image(now) {
   if (tour || incl) rendu.tourner(tour * dt * 0.9, incl * dt * 0.5);
   rendu.gele = pause;
   rendu.dessiner(dt, ev);
+  dessinVaches.maj(vaches);
   dessinerCalque();
   majBarres();
   if ((hudT -= dt) <= 0) { hudT = 0.2; majBilan(); }
