@@ -2,8 +2,8 @@
    monte : finir une campagne au galon n ouvre le n+1) et les cartes débloquées pour de bon (une par campagne finie). Logique pure ; la donnée
    vit dans `cyclopeen-itch:meta` (js/lib/save.js), hors de la partie et de la campagne. `apresCampagne` est idempotente (une campagne déjà
    comptée ne compte pas deux fois). */
-import { hash2 } from './lib/rng.js?v=0.188.1';
-import { GALONS, CARTES_A_DEBLOQUER, LONGUEUR_DEFAUT } from './data/campagne-arbre.js?v=0.188.1';
+import { hash2 } from './lib/rng.js?v=0.188.2';
+import { GALONS, CARTES_A_DEBLOQUER, LONGUEUR_DEFAUT } from './data/campagne-arbre.js?v=0.188.2';
 
 export const CLE_META = 'meta';
 export const VERSION_META = 1;

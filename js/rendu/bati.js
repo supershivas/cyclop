@@ -2,10 +2,10 @@
 // `boitesPiece` (pur, sans THREE) décompose une pièce en boîtes selon son état et le STYLE des dégâts : `bloc` null (A : un pan d'un mètre, le trou
 // en cadre), 0.5 (B : blocs de 50 cm) ou 0.25 (C : blocs de 25 cm) ; les blocs voisins de même couleur d'un rang sont fusionnés. `monterBati` (THREE)
 // pose les boîtes en instances (une par couleur), fait basculer les pièces qui tombent, puis dessine leurs gravats au sol.
-import { COULEURS_BATI as K } from '../palette.js?v=0.188.1';
-import { MATERIAUX } from '../data/bati.js?v=0.188.1';
-import { etatPiece } from '../bati.js?v=0.188.1';
-import { hash2 } from '../lib/rng.js?v=0.188.1';
+import { COULEURS_BATI as K } from '../palette.js?v=0.188.2';
+import { MATERIAUX } from '../data/bati.js?v=0.188.2';
+import { etatPiece } from '../bati.js?v=0.188.2';
+import { hash2 } from '../lib/rng.js?v=0.188.2';
 
 const coul = c => (c && c[0] === '#') ? c : (K[c] ?? K[{ plancher: 'boisClair', cheminee: 'brique' }[c]] ?? '#ff00ff');
 // le feu (js/bati.js, `bruler`) : le bois charbonne vers CHARBON, la pierre noircit vers SUIE, par quarts (peu de matières) ; les braises luisent

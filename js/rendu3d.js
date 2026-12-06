@@ -22,47 +22,47 @@
    - Les soldats : instanciés (une boîte et son ombre) ; au zoom 1 et 2, un
      point de 2 × 2 pixels (la couleur du camp sur son ombre).
    - Les corps : un homme couché (instancié) ; au zoom 1 et 2, un pixel. */
-import { loadThree } from './three-lib.js?v=0.188.1';
-import * as SH from './rendu/shaders.js?v=0.188.1';
-import { creerSoldats } from './rendu/soldats.js?v=0.188.1';
-import { creerFusilVue } from './rendu/fusil-vue.js?v=0.188.1';
-import { creerMitrailleuseVue } from './rendu/mitrailleuse-vue.js?v=0.188.1';
-import { creerChars } from './rendu/chars.js?v=0.188.1';
-import { creerGenies } from './rendu/genies.js?v=0.188.1';
-import { creerLargages } from './rendu/largages.js?v=0.188.1';
-import { creerCaprices } from './rendu/caprices.js?v=0.188.1';
-import { creerCamp } from './rendu/camp.js?v=0.188.1';
-import { creerBatisJeu } from './rendu/batis-jeu.js?v=0.188.1';
-import { creerRoutesJeu } from './rendu/routes-jeu.js?v=0.188.1';
-import { creerVestigesJeu } from './rendu/vestiges-jeu.js?v=0.188.1';
-import { creerAvions } from './rendu/avions.js?v=0.188.1';
-import { creerPonts } from './rendu/ponts.js?v=0.188.1';
-import { creerCiel, crepuscule } from './rendu/ciel.js?v=0.188.1';
-import { creerMeteoLisse, TEMPS_LISSE } from './rendu/meteo-lisse.js?v=0.188.1';
-import { creerMeteo } from './rendu/meteo.js?v=0.188.1';
-import { creerTroncons } from './rendu/troncons.js?v=0.188.1';
-import { BUISSONS_JEU } from './data/buissons.js?v=0.188.1';
-import { ARBRES_JEU } from './data/arbres.js?v=0.188.1';
-import { MATIERES, GRAIN_VARIANTES, GRAIN_JEU } from './data/grain-sol.js?v=0.188.1';
-import { creerVegetation } from './rendu/vegetation.js?v=0.188.1';
-import { creerTemps } from './rendu/temps.js?v=0.188.1';
-import { creerEclats } from './rendu/eclats.js?v=0.188.1';
-import { creerOmbresRelief } from './rendu/ombres-relief.js?v=0.188.1';
-import { creerAOSol, soleilDuJeu } from './rendu/ao-sol.js?v=0.188.1';
-import { cadrerOmbre } from './lumiere/ombres.js?v=0.188.1';
-import { semerOmbres, emballerOmbres, OMBRE_FUMEE } from './rendu/ombre-fumee.js?v=0.188.1';
-import { creerLampesSol } from './rendu/lampes-sol.js?v=0.188.1';
-import { OMBRES_RELIEF as OMB, NUAGES, NUAGES_VENT } from './data/soleil.js?v=0.188.1';
-import { PALETTE, ORDRE, INDICE, ALERTES, COULEURS_BATI } from './palette.js?v=0.188.1';
-import { OMBRE, couleursLigne, reglerVerdure } from './apparence.js?v=0.188.1';
-import { grilleFaux, dansRiviere } from './rendu/faux-terrain.js?v=0.188.1';
-import { creerReperes } from './rendu/reperes.js?v=0.188.1';
-import { MORCEAU, hauteurVueQ as hauteurQ, hauteurVueM as hauteurM, etat as etatCase, ETAT } from './terrain.js?v=0.188.1';
-import { horloge, secteurDuJeu, rangDe } from './bataille.js?v=0.188.1';
-import { GRADES } from './data/grades.js?v=0.188.1';
-import { profilFleuve } from './eaux.js?v=0.188.1';
-import { ligneY } from './tranchees.js?v=0.188.1';
-import { vent as ventDuJour } from './data/meteo.js?v=0.188.1';
+import { loadThree } from './three-lib.js?v=0.188.2';
+import * as SH from './rendu/shaders.js?v=0.188.2';
+import { creerSoldats } from './rendu/soldats.js?v=0.188.2';
+import { creerFusilVue } from './rendu/fusil-vue.js?v=0.188.2';
+import { creerMitrailleuseVue } from './rendu/mitrailleuse-vue.js?v=0.188.2';
+import { creerChars } from './rendu/chars.js?v=0.188.2';
+import { creerGenies } from './rendu/genies.js?v=0.188.2';
+import { creerLargages } from './rendu/largages.js?v=0.188.2';
+import { creerCaprices } from './rendu/caprices.js?v=0.188.2';
+import { creerCamp } from './rendu/camp.js?v=0.188.2';
+import { creerBatisJeu } from './rendu/batis-jeu.js?v=0.188.2';
+import { creerRoutesJeu } from './rendu/routes-jeu.js?v=0.188.2';
+import { creerVestigesJeu } from './rendu/vestiges-jeu.js?v=0.188.2';
+import { creerAvions } from './rendu/avions.js?v=0.188.2';
+import { creerPonts } from './rendu/ponts.js?v=0.188.2';
+import { creerCiel, crepuscule } from './rendu/ciel.js?v=0.188.2';
+import { creerMeteoLisse, TEMPS_LISSE } from './rendu/meteo-lisse.js?v=0.188.2';
+import { creerMeteo } from './rendu/meteo.js?v=0.188.2';
+import { creerTroncons } from './rendu/troncons.js?v=0.188.2';
+import { BUISSONS_JEU } from './data/buissons.js?v=0.188.2';
+import { ARBRES_JEU } from './data/arbres.js?v=0.188.2';
+import { MATIERES, GRAIN_VARIANTES, GRAIN_JEU } from './data/grain-sol.js?v=0.188.2';
+import { creerVegetation } from './rendu/vegetation.js?v=0.188.2';
+import { creerTemps } from './rendu/temps.js?v=0.188.2';
+import { creerEclats } from './rendu/eclats.js?v=0.188.2';
+import { creerOmbresRelief } from './rendu/ombres-relief.js?v=0.188.2';
+import { creerAOSol, soleilDuJeu } from './rendu/ao-sol.js?v=0.188.2';
+import { cadrerOmbre } from './lumiere/ombres.js?v=0.188.2';
+import { semerOmbres, emballerOmbres, OMBRE_FUMEE } from './rendu/ombre-fumee.js?v=0.188.2';
+import { creerLampesSol } from './rendu/lampes-sol.js?v=0.188.2';
+import { OMBRES_RELIEF as OMB, NUAGES, NUAGES_VENT } from './data/soleil.js?v=0.188.2';
+import { PALETTE, ORDRE, INDICE, ALERTES, COULEURS_BATI } from './palette.js?v=0.188.2';
+import { OMBRE, couleursLigne, reglerVerdure } from './apparence.js?v=0.188.2';
+import { grilleFaux, dansRiviere } from './rendu/faux-terrain.js?v=0.188.2';
+import { creerReperes } from './rendu/reperes.js?v=0.188.2';
+import { MORCEAU, hauteurVueQ as hauteurQ, hauteurVueM as hauteurM, etat as etatCase, ETAT } from './terrain.js?v=0.188.2';
+import { horloge, secteurDuJeu, rangDe } from './bataille.js?v=0.188.2';
+import { GRADES } from './data/grades.js?v=0.188.2';
+import { profilFleuve } from './eaux.js?v=0.188.2';
+import { ligneY } from './tranchees.js?v=0.188.2';
+import { vent as ventDuJour } from './data/meteo.js?v=0.188.2';
 
 export const CAMERA = { yaw: 0.15, tangage: 0.95, fov: 30 };   // au départ : tournée de 9°, plongée de 54°, angle de 30°
 // la caméra respire : un balancement très lent, 2° en 23 s (Jérôme, v0.3.1 : variante D du labo retenue)
@@ -201,6 +201,9 @@ export async function creerRendu(canvas, { budgetMs = 4, mesure = false, camera:
   // La finesse du sol (Jérôme, v0.52.2) : 1 = la case de 1 m ; 2 = des cubes de 0,5 m dont la hauteur suit la pente (la hauteur dessinée des quatre cases voisines, mêlée au centre du petit cube, arrondie au quart), sauf à un mur d'un mètre cinquante ou plus (tranchée, falaise) : le petit cube prend alors la hauteur de sa case, le bord reste net
   // Dans le jeu (Jérôme, v0.52.3), `finesseDes` : à partir de combien de pixels par mètre le sol passe au demi-mètre (null : le réglage fixe du labo) ; chaque morceau se souvient de la finesse où il a été fait (`userData.F`)
   // et ne se refait que s'il est dans la vue, les autres attendent qu'on les regarde
+  // `finRetard` : les rangées refaites au mètre pendant que la texture fine attendait ; au retour au demi-mètre, seules elles sont réécrites (v0.188.2 : la
+  // texture fine entière, 2,2 millions de texels sur un terrain de 860 × 650, coûtait 160 à 210 ms à chaque passage du seuil, à chaque cran de zoom)
+  const finRetard = new Set();
   let finesse = 1, finesseDes = null, finPerimee = false, biseau = false, grainSol = GRAIN_JEU;      // `grainSol` : la variante du grain du sol (data/grain-sol.js ; 0 : rien)      // `biseau` (labo « Des angles adoucis ») : un liseré de la couleur du dessus au haut de chaque paroi
   function hauteurFine(I, J) {
     const x = (I + 0.5) / finesse, z = (J + 0.5) / finesse;
@@ -309,7 +312,7 @@ export async function creerRendu(canvas, { budgetMs = 4, mesure = false, camera:
     if (n === finesse) return;
     finesse = n;
     if (n === 1) solMat.uniforms.uSol.value = solTex;
-    else { solAttente = 0; finPerimee = true; }       // (la texture fine n'a pas suivi pendant qu'on était au mètre : on la réécrit)
+    else { solAttente = 0; if (!solTexFin || finRetard.size > T.H / 2) finPerimee = true; }       // (la texture fine n'a pas suivi pendant qu'on était au mètre : on réécrit ses rangées en retard, ou toute si c'est plus simple)
   }
   // la hauteur de la surface dessinée en (x, z) : là où l'on pose soldats et arbres
   function surface(x, z) {
@@ -413,7 +416,7 @@ export async function creerRendu(canvas, { budgetMs = 4, mesure = false, camera:
     // le grain : les couleurs des matières telles que la texture les écrit (l'herbe rousse de l'automne comprise), et leur lettre claire
     MATIERES.forEach((m, k) => { const a = PAL_RGB[ORDRE.indexOf(m.lettre)], c = PAL_RGB[ORDRE.indexOf(m.clair)]; solMat.uniforms.uPalSol.value[k].set(a[0] / 255, a[1] / 255, a[2] / 255); solMat.uniforms.uClairSol.value[k].set(c[0] / 255, c[1] / 255, c[2] / 255); });
     if (finesseDes !== null) { finesse = 1; finPerimee = false; }      // une autre bataille : tout se fait d'abord au mètre, `dessiner` choisit ensuite
-    if (sol) { scene.remove(sol); sol.children.forEach(m => m.userData.fin?.dispose()); solTex.dispose(); solTexFin?.dispose(); solTexFin = null; solDataFin = null; }
+    if (sol) { scene.remove(sol); sol.children.forEach(m => m.userData.fin?.dispose()); solTex.dispose(); solTexFin?.dispose(); solTexFin = null; solDataFin = null; finRetard.clear(); }
     ombres.attacher(T); ombreVu = new Uint32Array(T.H); ao.attacher(T); if (aoTex) { aoTex.dispose(); aoTex = null; solMat.uniforms.uAO.value = null; }
     solIdx = new Uint8Array(T.W * T.H);
     solData = new Uint8Array(T.W * T.H * 2 * 4);
@@ -591,7 +594,7 @@ export async function creerRendu(canvas, { budgetMs = 4, mesure = false, camera:
           solData[o] = a[0]; solData[o + 1] = a[1]; solData[o + 2] = a[2];
           if (fin) texelsFin(i, j, true);
         }
-        cases += n; ombreVu[j] = omV[j];
+        cases += n; ombreVu[j] = omV[j]; if (!fin && solTexFin) finRetard.add(j);
       }
       if (cases) solSale = true;
       msParRangee += ((performance.now() - t0) / lot.length - msParRangee) * 0.3;
@@ -652,11 +655,11 @@ export async function creerRendu(canvas, { budgetMs = 4, mesure = false, camera:
       if (eauTex && eauDe === T) { const d = eauTex.image.data; for (let c = j * T.W, f = c + T.W; c < f; c++) d[c] = masqueEau(c, gel); eauSale = true; }      // (v0.134.7) l'eau peu profonde monte et baisse avec la rangée
       ombres.ligneA(j);
       ecrireRangee(j, om);
-      vuLigne[j] = T.versionLigne[j]; ombreVu[j] = omV[j]; n++; changees.push(j);
+      vuLigne[j] = T.versionLigne[j]; ombreVu[j] = omV[j]; n++; changees.push(j); if (finesse !== 2 && solTexFin) finRetard.add(j);
     }
     if (n) solTex.needsUpdate = true;
     if (eauSale && eauTex) { eauTex.needsUpdate = true; eauSale = false; }
-    if (finesse === 2 && (n || !solTexFin || finPerimee)) { ecrireFin(changees, !solTexFin || finPerimee); finPerimee = false; }
+    if (finesse === 2 && (n || !solTexFin || finPerimee || finRetard.size)) { ecrireFin(finRetard.size ? [...changees, ...finRetard] : changees, !solTexFin || finPerimee); finPerimee = false; finRetard.clear(); }
     coutRangees = n;
     if (n) { const d = performance.now() - tEcr; ecriture.ms += d; ecriture.n++; ecriture.rangees += n; if (d > ecriture.max) ecriture.max = d; }
   }

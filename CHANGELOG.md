@@ -1,5 +1,9 @@
 # Journal des versions
 
+## 0.188.2 — 2026-12-06
+- Destruction : la page ne gèle plus quand on zoome de près (la visée sous la souris pouvait prendre plusieurs secondes)
+- Le sol passe au demi-mètre sans à-coup quand on zoome (dans le jeu aussi)
+
 ## 0.188.1 — 2026-12-06
 - Destruction : une vache tuée remplit la jauge de la Colère
 - Destruction : bien plus fluide (un terrain deux fois plus petit autour du village, des pics divisés par deux)

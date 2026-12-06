@@ -111,7 +111,20 @@ le temps JS et ses pics, d'une version à l'autre.
 - **Le HUD** : le liseré du carré échantillonné tous les 25 m (84 projections par image au lieu de 210) ; les barres des régiments placées par
   `transform` (ni mise en page ni reflow à chaque image).
 
+- **Le zoom** (v0.188.2 ; Jérôme : « ça rame encore sur mon MacBook Pro 13 2023 au zoom ») : un banc cran par cran
+  (`__destruction.viseAu`, `__perfDestruction.max`) a montré deux choses.
+  - **La visée gelait la page de près.** Elle remontait le rayon de la souris jusqu'à 40 m au-dessus du sol. À 16 px/m, la caméra n'est qu'à
+    ~38 m du sol : le calcul divergeait, et la marche le long du rayon partait sur des kilomètres, jusqu'à 21 s pour une seule image. Le haut du
+    rayon reste maintenant sous la caméra (60 % de sa hauteur), avec un garde-fou. La visée prend 0,1 ms à tous les zooms et touche toujours les
+    murs.
+  - **Chaque passage à 4 px/m réécrivait la texture fine du sol entière** (rendu3d.js, `reglerFinesse`) : 110 à 160 ms à chaque cran. Seules
+    les rangées changées pendant qu'on était au mètre sont réécrites (`finRetard`) : 12 ms. Le jeu en profite aussi, à image identique
+    (`rendu-empreinte`). Le premier passage reste plein (la texture naît), comme la première venue à 8 px/m (~120 ms, une fois).
+
 ## Pièges
+
+- **Une visée plus haute que la caméra** (v0.188.2) : de près, chercher un point du rayon à 40 m au-dessus du sol (plus haut que la caméra)
+  faisait diverger le calcul ; 21 s pour une image. Toute hauteur de visée se borne à celle de la caméra.
 
 - **Un terrain deux fois le jeu** (v0.185.0 à v0.188.0) : 300 m de bords autour du carré, que personne ne regardait, doublaient tout ce qui
   suit le terrain (dessin, mémoire, simulation) ; sur une machine modeste, la page gelait puis se rechargeait. 130 et 100 m suffisent.

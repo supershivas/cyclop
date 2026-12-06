@@ -8,26 +8,26 @@
    `avancer` fait tomber les obus (cratères, pavés arrachés, bâtiments qui s'abattent, feu, hommes tués, moral, déroute). Comme les maquettes du labo (labo-arcade.js),
    la page ôte nos régiments, fait taire l'IA d'en face et fige l'heure : pas de nuit, pas de fin. Les chemins sont les routes
    du moteur. Aucune sauvegarde. Le jeu (main.js) n'en sait rien. */
-import { PALETTE, ALERTES } from './palette.js?v=0.188.1';
-import { nouvelleBataille, avancer, zone, PAS, NOUS, EUX } from './bataille.js?v=0.188.1';
-import { compacter, place } from './army.js?v=0.188.1';
-import { creerRendu, ZOOMS } from './rendu3d.js?v=0.188.1';
+import { PALETTE, ALERTES } from './palette.js?v=0.188.2';
+import { nouvelleBataille, avancer, zone, PAS, NOUS, EUX } from './bataille.js?v=0.188.2';
+import { compacter, place } from './army.js?v=0.188.2';
+import { creerRendu, ZOOMS } from './rendu3d.js?v=0.188.2';
 // le zoom le plus proche (32 px/m) est retiré (Jérôme, 6 déc. 2026 : « parfois le zoom fait recharger la page » : la mémoire du navigateur)
 const ZOOM_MAX = ZOOMS.length - 2;
-import { loadThree } from './three-lib.js?v=0.188.1';
-import { REGLAGES } from './data/reglages.js?v=0.188.1';
-import { CALIBRES } from './data/calibres.js?v=0.188.1';
-import { SOLEIL_JEU } from './data/soleil.js?v=0.188.1';
-import { ARTICULE, BOUE_SOLDATS, SANG, VARIETE_SOLDATS } from './data/aspect-soldat.js?v=0.188.1';
-import { contient, debout } from './bati.js?v=0.188.1';
-import { hash2 } from './lib/rng.js?v=0.188.1';
-import { TERRAIN_DESTRUCTION, PUISSANCES, COLERE, CHAMPIGNON, VOL, HEURE, SECOUSSE, RASE, QUALITE } from './data/destruction.js?v=0.188.1';
-import { creerColere, chargeColere, declencher, pasColere } from './destruction-colere.js?v=0.188.1';
-import { creerChampignons } from './destruction-champignon.js?v=0.188.1';
-import { creerGarnison, pasGarnison } from './destruction-garnison.js?v=0.188.1';
-import { genererBourg } from './destruction-bourg.js?v=0.188.1';
-import { amenager } from './destruction-campagne.js?v=0.188.1';
-import { creerVaches, pasVaches, creerDessinVaches } from './destruction-vaches.js?v=0.188.1';
+import { loadThree } from './three-lib.js?v=0.188.2';
+import { REGLAGES } from './data/reglages.js?v=0.188.2';
+import { CALIBRES } from './data/calibres.js?v=0.188.2';
+import { SOLEIL_JEU } from './data/soleil.js?v=0.188.2';
+import { ARTICULE, BOUE_SOLDATS, SANG, VARIETE_SOLDATS } from './data/aspect-soldat.js?v=0.188.2';
+import { contient, debout } from './bati.js?v=0.188.2';
+import { hash2 } from './lib/rng.js?v=0.188.2';
+import { TERRAIN_DESTRUCTION, PUISSANCES, COLERE, CHAMPIGNON, VOL, HEURE, SECOUSSE, RASE, QUALITE } from './data/destruction.js?v=0.188.2';
+import { creerColere, chargeColere, declencher, pasColere } from './destruction-colere.js?v=0.188.2';
+import { creerChampignons } from './destruction-champignon.js?v=0.188.2';
+import { creerGarnison, pasGarnison } from './destruction-garnison.js?v=0.188.2';
+import { genererBourg } from './destruction-bourg.js?v=0.188.2';
+import { amenager } from './destruction-campagne.js?v=0.188.2';
+import { creerVaches, pasVaches, creerDessinVaches } from './destruction-vaches.js?v=0.188.2';
 
 const $ = id => document.getElementById(id);
 const SVG = 'http://www.w3.org/2000/svg';
@@ -93,7 +93,7 @@ function monterPartie() {
   nCoup = 0; colere = creerColere(B); garnison = creerGarnison(B, Z, bourg);
   for (const el of barresReg.values()) el.remove();
   barresReg.clear();
-  window.__destruction = { B, Z, bourg, vaches, tirer, tirerExtra, rendu, colere, garnison, champignons, qualite, get coups() { return nCoup; } };       // pour les outils (outils/destruction.mjs) : lecture et tirs
+  window.__destruction = { viseAu: (...a) => viseAu(...a), B, Z, bourg, vaches, tirer, tirerExtra, rendu, colere, garnison, champignons, qualite, get coups() { return nCoup; } };       // pour les outils (outils/destruction.mjs) : lecture et tirs
 }
 
 // ─── Les tirs ───
@@ -106,7 +106,10 @@ function tirerExtra(x, y) { [x, y] = dansCarre(x, y); return declencher(colere, 
 // Le point visé : le rayon de l'écran, jusqu'à la première pièce debout d'un bâtiment (un toit visé est touché), sinon le sol ; ramené dans le carré
 function viseAu(px, py) {
   const G = rendu.versTerrain(px, py); if (G[0] < -1e4) return null;
-  const h0 = rendu.hauteurSol(G[0], G[1]), hH = h0 + 40;
+  // le haut du rayon : 40 m au-dessus du sol, mais toujours sous la caméra (de près, à 16 px/m, elle n'est qu'à ~38 m du sol : un point plus haut
+  // qu'elle n'a pas d'image, le calcul divergeait et la marche le long du rayon partait sur des kilomètres, jusqu'à 21 s pour une image : v0.188.2)
+  const v = rendu.vue, D = (v.vh / 2) / Math.tan(v.fov * Math.PI / 360) / ZOOMS[v.zoom], hCam = D * Math.sin(v.tangage);
+  const h0 = rendu.hauteurSol(G[0], G[1]), hH = h0 + Math.min(40, 0.6 * hCam);
   let x = G[0], z = G[1];
   for (let it = 0; it < 8; it++) {       // le point à 40 m au-dessus du sol qui tombe sur le même pixel (le jacobien sol → écran)
     const [a, b] = rendu.versEcran(x, z, hH), [ax, bx] = rendu.versEcran(x + 0.5, z, hH), [az, bz] = rendu.versEcran(x, z + 0.5, hH);
@@ -114,6 +117,7 @@ function viseAu(px, py) {
     if (Math.abs(det) < 1e-6) break;
     const ex = px - a, ey = py - b; x += (j22 * ex - j12 * ey) / det; z += (-j21 * ex + j11 * ey) / det;
   }
+  if (!Number.isFinite(x + z) || Math.hypot(G[0] - x, G[1] - z) > 3 * (hH - h0) + 20) return dansCarre(G[0], G[1]);      // (un garde-fou : le calcul n'a pas convergé)
   const L = Math.hypot(G[0] - x, h0 - hH, G[1] - z), n = Math.ceil(L / 0.3);
   for (let q = 0; q <= n; q++) {
     const u = q / n, X = x + (G[0] - x) * u, Y = hH + (h0 - hH) * u, W = z + (G[1] - z) * u;

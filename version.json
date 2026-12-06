@@ -1,9 +1,8 @@
 {
-  "version": "0.188.1",
+  "version": "0.188.2",
   "date": "2026-12-06",
   "changes": [
-    "Destruction : une vache tuée remplit la jauge de la Colère",
-    "Destruction : bien plus fluide (un terrain deux fois plus petit autour du village, des pics divisés par deux)",
-    "Destruction : si la machine peine, la page baisse d'elle-même les détails"
+    "Destruction : la page ne gèle plus quand on zoome de près (la visée sous la souris pouvait prendre plusieurs secondes)",
+    "Le sol passe au demi-mètre sans à-coup quand on zoome (dans le jeu aussi)"
   ]
 }

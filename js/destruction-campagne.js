@@ -6,8 +6,8 @@
    - Un pré : l'herbe drue, une haie autour (des buissons du terrain, avec des trous) ; les vaches y paissent.
    - Le cimetière : les tombes du moteur (`T.vestiges`, vestiges.js : un obus couche les croix), une haie autour.
    Ni arbre ni buisson dans un champ ; quelques arbres restent dans les prés. Les nombres : `CAMPAGNE` de js/data/destruction.js. */
-import { hash2 } from './lib/rng.js?v=0.188.1';
-import { CAMPAGNE as K } from './data/destruction.js?v=0.188.1';
+import { hash2 } from './lib/rng.js?v=0.188.2';
+import { CAMPAGNE as K } from './data/destruction.js?v=0.188.2';
 
 export function amenager(T, bourg, marges, graine) {
   const ox = marges.x, oy = marges.y, W = T.W;
