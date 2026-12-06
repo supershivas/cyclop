@@ -1,5 +1,8 @@
 # Journal des versions
 
+## 0.188.3 — 2026-12-06
+- De près, l'image ne rame plus sous les obus : le sol n'envoie plus à la carte graphique que ce qui a changé (dans le jeu aussi)
+
 ## 0.188.2 — 2026-12-06
 - Destruction : la page ne gèle plus quand on zoome de près (la visée sous la souris pouvait prendre plusieurs secondes)
 - Le sol passe au demi-mètre sans à-coup quand on zoome (dans le jeu aussi)

@@ -2,8 +2,8 @@
    le dessin seulement, il ne touche jamais à la bataille. Des cubes, comme tout le reste : la boule de feu, le pied qui monte, le chapeau qui roule
    sur lui-même (un tore), la poussière soulevée au ras du sol, les débris jetés, l'anneau clair de l'onde au sol. Le temps est celui du dessin (dt),
    arrêté quand la page est en pause. Les nombres : `CHAMPIGNON` de js/data/destruction.js (palette libre : le feu et la fumée). */
-import { CHAMPIGNON as K } from './data/destruction.js?v=0.188.2';
-import { hash2 } from './lib/rng.js?v=0.188.2';
+import { CHAMPIGNON as K } from './data/destruction.js?v=0.188.3';
+import { hash2 } from './lib/rng.js?v=0.188.3';
 
 const BOULE = 0, PIED = 1, CHAPEAU = 2, JUPE = 3, DEBRIS = 4;
 

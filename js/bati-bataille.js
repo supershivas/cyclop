@@ -8,11 +8,11 @@
 
    Repères : le bâtiment `Bt` est posé à (`wx`, `wz`) du terrain (x, y de la bataille) ; son repère à lui a x vers l'est, z vers le sud (le y du
    terrain), y vers le haut depuis `base` (m, le plus haut du sol sous son emprise au départ). */
-import { hash2 } from './lib/rng.js?v=0.188.2';
-import { genererBati, abimer, user, sommet, bruler, chauffer, foyers, allumer, combustible, debout } from './bati.js?v=0.188.2';
-import { hauteurM } from './terrain.js?v=0.188.2';
-import { effrayer } from './army.js?v=0.188.2';
-import { BATIS_BATAILLE as BB, FEU_BATI, DEGATS_BATI, SORTES_BATI } from './data/bati.js?v=0.188.2';
+import { hash2 } from './lib/rng.js?v=0.188.3';
+import { genererBati, abimer, user, sommet, bruler, chauffer, foyers, allumer, combustible, debout } from './bati.js?v=0.188.3';
+import { hauteurM } from './terrain.js?v=0.188.3';
+import { effrayer } from './army.js?v=0.188.3';
+import { BATIS_BATAILLE as BB, FEU_BATI, DEGATS_BATI, SORTES_BATI } from './data/bati.js?v=0.188.3';
 
 /* Les bâtiments du secteur, neufs, posés sur le terrain (au départ et à la relecture : les mêmes, dans le même ordre). Les arbres et les buissons
    sous leurs murs sont ôtés (avant tout le reste : les numéros d'arbres de la sauvegarde sont ceux d'après). `places` : [{ s, x, y, usure, feu }]

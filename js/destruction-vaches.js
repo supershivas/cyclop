@@ -4,9 +4,9 @@
    grosses) ; l'onde de la Colère les tue comme les hommes et les jette en l'air, d'autant plus loin qu'elles étaient près. Mortes, elles restent
    couchées sur le flanc. Elles évitent les murs (la boîte des bâtiments). La règle n'a aucun hasard hors de `hash2` et ne lit que la bataille
    (les coups, l'onde) ; le dessin ne la modifie jamais. Nombres : `VACHES` de js/data/destruction.js. */
-import { hash2 } from './lib/rng.js?v=0.188.2';
-import { CALIBRES } from './data/calibres.js?v=0.188.2';
-import { VACHES as K, COLERE } from './data/destruction.js?v=0.188.2';
+import { hash2 } from './lib/rng.js?v=0.188.3';
+import { CALIBRES } from './data/calibres.js?v=0.188.3';
+import { VACHES as K, COLERE } from './data/destruction.js?v=0.188.3';
 
 const CALME = 0, FUITE = 1, MORTE = 2;
 

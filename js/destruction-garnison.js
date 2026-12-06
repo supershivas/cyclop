@@ -7,11 +7,11 @@
    - Réduit au tiers, il rejoint le plus proche des siens.
    - Les renforts entrent par les routes, à intervalles (plus vite quand la garnison fond), et vont au poste libre le plus loin des coups.
    Aucun hasard hors de `hash2` et d'un générateur à graine ; le temps est celui de la bataille. */
-import { ordonnerMarche, EUX } from './bataille.js?v=0.188.2';
-import { creerRegiment } from './nuit.js?v=0.188.2';
-import { debout } from './bati.js?v=0.188.2';
-import { createRng, hash2 } from './lib/rng.js?v=0.188.2';
-import { COMPORTEMENTS as K, RENFORTS as RF } from './data/destruction.js?v=0.188.2';
+import { ordonnerMarche, EUX } from './bataille.js?v=0.188.3';
+import { creerRegiment } from './nuit.js?v=0.188.3';
+import { debout } from './bati.js?v=0.188.3';
+import { createRng, hash2 } from './lib/rng.js?v=0.188.3';
+import { COMPORTEMENTS as K, RENFORTS as RF } from './data/destruction.js?v=0.188.3';
 
 const NOMS_ENTREES = ['de l\'ouest', 'de l\'est', 'du sud', 'du nord'];
 

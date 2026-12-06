@@ -240,6 +240,17 @@ Non fait : pas d'éclairs d'obus de jour.
   et plafonnés à 160 points : tout dézoomé, il y en aurait des milliers.
 
 
+## Les textures du sol vers la carte graphique (v0.188.2 et v0.188.3, rendu3d.js)
+
+- **Le sol n'envoie que ce qui a changé** (`envoyerBande`, `envoyerSol`, `envoyerFin`). Un `DataTexture` marqué `needsUpdate` part **entier** :
+  la texture fine (demi-mètre, dès `finesseDes` px/m) fait 1 720 × 2 600 texels, soit 18 Mo, sur un terrain de 860 × 650. Elle partait à chaque
+  ombre ou cratère, plusieurs fois par seconde, et l'image ramait de près sur un MacBook Pro 2023. Désormais seule la bande des rangées
+  réécrites part (`texSubImage2D` sur la texture de three.js ; le premier envoi et tout envoi entier en attente restent à three.js). Sous
+  20 obus : 29 → 6 Mo/s de près, 14 → 6,5 Mo/s de loin. **Piège** : un nouvel écrivain de `solData` ou `solDataFin` doit marquer ses
+  rangées (`solJ0..solJ1`, ou passer par `texelsFin`), sinon elles ne partent jamais.
+- **Au retour au demi-mètre** (`reglerFinesse`), seules les rangées changées pendant qu'on était au mètre sont réécrites (`finRetard`) : la
+  texture entière coûtait 110 à 160 ms à chaque passage du seuil.
+
 ## Palette « Boue et ciel bas » (déplacée de CLAUDE.md)
 
 Choisie par Jérôme (v0.1.0). Trois valeurs éclaircies à la mesure de

@@ -121,6 +121,13 @@ le temps JS et ses pics, d'une version à l'autre.
     les rangées changées pendant qu'on était au mètre sont réécrites (`finRetard`) : 12 ms. Le jeu en profite aussi, à image identique
     (`rendu-empreinte`). Le premier passage reste plein (la texture naît), comme la première venue à 8 px/m (~120 ms, une fois).
 
+- **Le zoom, encore** (v0.188.3 ; Jérôme : « quand on zoome, l'app se met à ramer »). Le JS ne grossit pas de près (3 à 6 ms par image à tous
+  les crans) et l'image fait 588 × 368 pixels. Ce qui grossit, c'est l'envoi à la carte graphique : dès 4 px/m, le sol lit sa texture fine
+  (1 720 × 2 600 texels, 18 Mo), que three.js renvoyait **entière** à chaque ombre ou cratère, plusieurs fois par seconde. rendu3d.js
+  (`envoyerBande`) n'envoie plus que la bande des rangées réécrites, par `texSubImage2D` (three.js garde le premier envoi et tout envoi entier
+  en attente). La texture au mètre suit le même chemin. Mesure (20 obus de 155 en 8 s sur le carrefour, octets passés à
+  `texImage2D` / `texSubImage2D`) : de près, 29 → 6 Mo/s ; de loin, 14 → 6,5 Mo/s. Rendu identique (`rendu-empreinte`).
+
 ## Pièges
 
 - **Une visée plus haute que la caméra** (v0.188.2) : de près, chercher un point du rayon à 40 m au-dessus du sol (plus haut que la caméra)

@@ -8,26 +8,26 @@
    `avancer` fait tomber les obus (cratères, pavés arrachés, bâtiments qui s'abattent, feu, hommes tués, moral, déroute). Comme les maquettes du labo (labo-arcade.js),
    la page ôte nos régiments, fait taire l'IA d'en face et fige l'heure : pas de nuit, pas de fin. Les chemins sont les routes
    du moteur. Aucune sauvegarde. Le jeu (main.js) n'en sait rien. */
-import { PALETTE, ALERTES } from './palette.js?v=0.188.2';
-import { nouvelleBataille, avancer, zone, PAS, NOUS, EUX } from './bataille.js?v=0.188.2';
-import { compacter, place } from './army.js?v=0.188.2';
-import { creerRendu, ZOOMS } from './rendu3d.js?v=0.188.2';
+import { PALETTE, ALERTES } from './palette.js?v=0.188.3';
+import { nouvelleBataille, avancer, zone, PAS, NOUS, EUX } from './bataille.js?v=0.188.3';
+import { compacter, place } from './army.js?v=0.188.3';
+import { creerRendu, ZOOMS } from './rendu3d.js?v=0.188.3';
 // le zoom le plus proche (32 px/m) est retiré (Jérôme, 6 déc. 2026 : « parfois le zoom fait recharger la page » : la mémoire du navigateur)
 const ZOOM_MAX = ZOOMS.length - 2;
-import { loadThree } from './three-lib.js?v=0.188.2';
-import { REGLAGES } from './data/reglages.js?v=0.188.2';
-import { CALIBRES } from './data/calibres.js?v=0.188.2';
-import { SOLEIL_JEU } from './data/soleil.js?v=0.188.2';
-import { ARTICULE, BOUE_SOLDATS, SANG, VARIETE_SOLDATS } from './data/aspect-soldat.js?v=0.188.2';
-import { contient, debout } from './bati.js?v=0.188.2';
-import { hash2 } from './lib/rng.js?v=0.188.2';
-import { TERRAIN_DESTRUCTION, PUISSANCES, COLERE, CHAMPIGNON, VOL, HEURE, SECOUSSE, RASE, QUALITE } from './data/destruction.js?v=0.188.2';
-import { creerColere, chargeColere, declencher, pasColere } from './destruction-colere.js?v=0.188.2';
-import { creerChampignons } from './destruction-champignon.js?v=0.188.2';
-import { creerGarnison, pasGarnison } from './destruction-garnison.js?v=0.188.2';
-import { genererBourg } from './destruction-bourg.js?v=0.188.2';
-import { amenager } from './destruction-campagne.js?v=0.188.2';
-import { creerVaches, pasVaches, creerDessinVaches } from './destruction-vaches.js?v=0.188.2';
+import { loadThree } from './three-lib.js?v=0.188.3';
+import { REGLAGES } from './data/reglages.js?v=0.188.3';
+import { CALIBRES } from './data/calibres.js?v=0.188.3';
+import { SOLEIL_JEU } from './data/soleil.js?v=0.188.3';
+import { ARTICULE, BOUE_SOLDATS, SANG, VARIETE_SOLDATS } from './data/aspect-soldat.js?v=0.188.3';
+import { contient, debout } from './bati.js?v=0.188.3';
+import { hash2 } from './lib/rng.js?v=0.188.3';
+import { TERRAIN_DESTRUCTION, PUISSANCES, COLERE, CHAMPIGNON, VOL, HEURE, SECOUSSE, RASE, QUALITE } from './data/destruction.js?v=0.188.3';
+import { creerColere, chargeColere, declencher, pasColere } from './destruction-colere.js?v=0.188.3';
+import { creerChampignons } from './destruction-champignon.js?v=0.188.3';
+import { creerGarnison, pasGarnison } from './destruction-garnison.js?v=0.188.3';
+import { genererBourg } from './destruction-bourg.js?v=0.188.3';
+import { amenager } from './destruction-campagne.js?v=0.188.3';
+import { creerVaches, pasVaches, creerDessinVaches } from './destruction-vaches.js?v=0.188.3';
 
 const $ = id => document.getElementById(id);
 const SVG = 'http://www.w3.org/2000/svg';
