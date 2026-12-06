@@ -3,17 +3,17 @@
    ligne vers (tx, ty) à la vitesse de son modèle, ralentie par un cratère (la moitié de ce qu'il franchit), arrêtée par un cratère plus profond ou par l'eau
    profonde (`enlise` : il reste là et tire) ; il tire sur l'autre camp à portée ; un obus tombé près de lui l'abîme (`degatsChars`), jusqu'à l'épave (`detruit`).
    Les tranchées se franchissent (elles font 1,5 m : son modèle les passe). Les ordres rendent { refus } comme les barrages. */
-import { modif, charsDispo, parcChars, prochainDuParc, sortieChars, niveauDe } from './camp.js?v=0.188.0';
-import { PARC } from './data/parc.js?v=0.188.0';
-import { CHARS, CHAR_PAR_DEFAUT, CHAR_RECHARGE, CHAR_DEPART, CHAR_OBUS, CHAR_ROUTE, CHAR_MAIN } from './data/chars.js?v=0.188.0';
-import { CALIBRES } from './data/calibres.js?v=0.188.0';
-import { effrayer, DENSITE } from './army.js?v=0.188.0';
-import { BONUS, GAINS, chevronsDe } from './data/experience.js?v=0.188.0';
-import { zone as zoneDe } from './bataille.js?v=0.188.0';
-import { detruirePont } from './eaux.js?v=0.188.0';
-import { toucher } from './terrain.js?v=0.188.0';
-import { PONTS_JEU, typePont } from './data/ponts.js?v=0.188.0';
-import { charEnReparation } from './genie.js?v=0.188.0';
+import { modif, charsDispo, parcChars, prochainDuParc, sortieChars, niveauDe } from './camp.js?v=0.188.1';
+import { PARC } from './data/parc.js?v=0.188.1';
+import { CHARS, CHAR_PAR_DEFAUT, CHAR_RECHARGE, CHAR_DEPART, CHAR_OBUS, CHAR_ROUTE, CHAR_MAIN } from './data/chars.js?v=0.188.1';
+import { CALIBRES } from './data/calibres.js?v=0.188.1';
+import { effrayer, DENSITE } from './army.js?v=0.188.1';
+import { BONUS, GAINS, chevronsDe } from './data/experience.js?v=0.188.1';
+import { zone as zoneDe } from './bataille.js?v=0.188.1';
+import { detruirePont } from './eaux.js?v=0.188.1';
+import { toucher } from './terrain.js?v=0.188.1';
+import { PONTS_JEU, typePont } from './data/ponts.js?v=0.188.1';
+import { charEnReparation } from './genie.js?v=0.188.1';
 
 // la case devant lui est une route intacte (v0.182.1) : il y va plus vite
 const surChaussee = (T, c) => c >= 0 && T.route?.[c] && T.diff[c] === 0 ? (T.route[c] === 1 ? CHAR_ROUTE.chaussee.pavee : CHAR_ROUTE.chaussee.chemin) : 1;

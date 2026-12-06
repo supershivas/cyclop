@@ -3,8 +3,8 @@
    et couche les croix (`toucherVestiges`, appelé par `impact` : rejoué avec les impacts quand une partie est relue, rien de plus dans la sauvegarde).
    `T.vestiges` = { fils: [{ pts: [[x, z]…] (un piquet chacun), rompu: Uint8Array (une travée chacune) }], tombes: [{ x, z, ry, cim, tombee }], version }.
    Logique pure : aucun DOM, aucune horloge, aucun hasard. */
-import { CALIBRES } from './data/calibres.js?v=0.188.0';
-import { PASSES } from './data/passe.js?v=0.188.0';
+import { CALIBRES } from './data/calibres.js?v=0.188.1';
+import { PASSES } from './data/passe.js?v=0.188.1';
 
 const P = PASSES.ancien;
 

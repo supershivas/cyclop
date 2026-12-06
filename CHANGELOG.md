@@ -1,5 +1,10 @@
 # Journal des versions
 
+## 0.188.1 — 2026-12-06
+- Destruction : une vache tuée remplit la jauge de la Colère
+- Destruction : bien plus fluide (un terrain deux fois plus petit autour du village, des pics divisés par deux)
+- Destruction : si la machine peine, la page baisse d'elle-même les détails
+
 ## 0.188.0 — 2026-12-06
 - Destruction : la Colère creuse un seul cratère énorme ; sa fumée se dissipe plus vite
 - Destruction : des champs, des prés et leurs vaches, un cimetière, des charrettes, plus de relief ; la cour des fermes se creuse

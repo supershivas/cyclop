@@ -6,7 +6,7 @@ la taille habituelle. On a infiniment de tir (3 puissances + puissance extra qui
 côté destruction est fun. » L'idée derrière : un jeu où l'on incarne la Guerre (*Der Krieg* de Heym, l'œil de Balor), qui rase villages, ponts et
 régiments face au flux des hommes.
 
-Choix tranchés avant le code (Jérôme) : terrain de **1 200 × 900 m** ; **3 régiments qui fuient** ; le coup géant plus tard (v0.185.0).
+Choix tranchés avant le code (Jérôme) : terrain de **1 200 × 900 m** (860 × 650 depuis la v0.188.1) ; **3 régiments qui fuient** ; le coup géant plus tard (v0.185.0).
 
 **Deuxième jet (Jérôme, 5 déc., v0.186.0)** : « L'extra se remplit avec la destruction. Il agit comme une mini explosion atomique (champignon,
 ondes, poussière, etc). Ajouter des comportements pour les soldats, des renforts. Plus de routes et de bâtiments. »
@@ -17,7 +17,7 @@ ondes, poussière, etc). Ajouter des comportements pour les soldats, des renfort
   `…/cyclop/destruction/`. `css/destruction.css`.
 - `js/destruction.js` : la page (boucle à pas fixes, caméra, visée, tirs, HUD). `js/data/destruction.js` : tous les nombres (terrain, village,
   chemins, garnison, postes, comportements, renforts, puissances, colère, champignon, heure, secousse, seuil « rasé »).
-- `js/destruction-colere.js` : la règle de la Colère (pure). La jauge = pièces tombées × 1 + hommes tués × 5 depuis la dernière, pleine à 450 ;
+- `js/destruction-colere.js` : la règle de la Colère (pure). La jauge = pièces tombées × 1 + hommes tués × 5 + vaches tuées × 5 (v0.188.1, `B.vaches`) depuis la dernière, pleine à 450 ;
   ce que l'explosion abat (et les 6 s qui suivent) ne compte pas. L'explosion : 31 obus de 220 ensemble en anneaux (le cratère, par le moteur),
   puis une onde à 90 m/s qui tue sur 55 m et jette les corps (`mourir`), abat les bâtiments sur 75 m (`abimer`, jusqu'à 9 coups) et y met le feu,
   allume les arbres sur 60 m ; à l'éclair, la peur sur 260 m et le moral des régiments à moins de 160 m tombe à 0,12 (la déroute du moteur).
@@ -35,7 +35,7 @@ ondes, poussière, etc). Ajouter des comportements pour les soldats, des renfort
   de nuit, pas de fin) et met la dispersion des calibres à 0 (le dieu vise juste ; la page est la seule à charger ce module dans son onglet).
 - **Le bourg, tiré de la graine** (Jérôme, 6 déc. 2026, v0.187.0 : « augmenter l'aire de jeu, rendre les chemins et les routes plus organiques
   (pas lignes droites) ; plus de maisons le long des routes, orientations plus organiques ») : `js/destruction-bourg.js` (pur), nombres dans `BOURG`.
-  Le carré passe à **600 × 450 m** ; le terrain garde 1 200 × 900 m (le même coût de dessin ; 300 m de bords). Deux routes pavées qui serpentent
+  Le carré passe à **600 × 450 m** ; le terrain garde 1 200 × 900 m (le même coût de dessin ; 300 m de bords ; réduit à 860 × 650 en v0.188.1, voir « Les performances »). Deux routes pavées qui serpentent
   (Catmull-Rom par des points de passage qui ondulent sur deux fréquences) se croisent au carrefour ; quatre chemins partent d'elles en tournant,
   un cinquième fait une boucle d'une route à l'autre. Les maisons suivent les routes des deux côtés, plus serrées près du carrefour (une place
   libre de 26 m), chacune **tournée vers sa route** (façade ou, une fois sur quatre, pignon sur rue, de travers de quelques degrés) ; l'église au
@@ -94,7 +94,27 @@ v0.187.0, graine 7 : 46 bâtiments tirés et posés, 7 routes et chemins ; temps
 un renfort entré à 20 s ; la Colère au carrefour : ~30 hommes tués, ~450 pièces tombées de plus, 3 bâtiments rasés, les trois régiments proches en
 déroute. Temps d'image : ~100 à 120 ms au départ, ~120 à 140 ms tout dézoomé, champignon compris (à comparer d'une version à l'autre seulement).
 
+### Les performances (v0.188.1 ; Jérôme, 6 déc. 2026 : « le proto rame trop, freeze, reset »)
+
+`node outils/destruction-perf.mjs [--qualite N]` : le coût de chaque morceau de l'image (`window.__perfDestruction`, moyenne glissante, et
+`max` : le pire depuis la lecture), les écarts entre deux images, triangles, appels, tas JS, dans un scénario fixe (repos à 2 px/m puis tout
+dézoomé, 120 obus, le feu, la Colère, après). Le rendu logiciel du conteneur domine l'écart entre deux images (~120 à 200 ms) : on y compare
+le temps JS et ses pics, d'une version à l'autre.
+
+- **Le terrain réduit** : 1 200 × 900 m (1,08 million de cases, deux fois le jeu) → **860 × 650 m** (marges de 130 et 100 m au lieu de 300 et 225).
+  Tout ce qui suit le terrain se divise par deux : triangles 205 000 → 105 000, simulation 3,7 → 2,4 ms par image (la grille des voisins de
+  l'armée, l'eau, les coûts de marche), tas JS 157 → 116 Mo ; les pics : pire image 45 → 18 ms tout dézoomé, 64 → 34 ms sous 120 obus, 78 →
+  26 ms après la Colère (le sol refait et son ombrage). Tout dézoomé, la vue reste sur le carré : `borner` laisse voir le faux terrain au bord.
+- **La qualité qui s'adapte** (`QUALITE`) : après 4 s de jeu, si les images arrivent en moyenne à plus de 40 ms d'écart sur 3 s, la page coupe un
+  niveau (1 : l'éclairage bas, sans ombre des nuages, sans repos vivant ni démarches ; 2 : sans ombres du relief, sans soldats articulés, le sol
+  jamais au demi-mètre), le dit d'un mot, et ne remonte jamais. `?qualite=N` l'impose ; `__destruction.qualite`.
+- **Le HUD** : le liseré du carré échantillonné tous les 25 m (84 projections par image au lieu de 210) ; les barres des régiments placées par
+  `transform` (ni mise en page ni reflow à chaque image).
+
 ## Pièges
+
+- **Un terrain deux fois le jeu** (v0.185.0 à v0.188.0) : 300 m de bords autour du carré, que personne ne regardait, doublaient tout ce qui
+  suit le terrain (dessin, mémoire, simulation) ; sur une machine modeste, la page gelait puis se rechargeait. 130 et 100 m suffisent.
 
 - **Les champs cherchaient partout** (v0.188.0) : chaque point d'un champ essayé mesurait sa distance à tous les segments de route ; le bourg
   prenait 13 s à tirer. Une grille de 20 m des segments : ~0,3 s.

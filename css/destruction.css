@@ -35,7 +35,7 @@ body, #de { -webkit-user-select: none; user-select: none; -webkit-touch-callout:
 .de-puissance.vide { opacity: .65; }
 
 /* La barre de vie de chaque régiment, au-dessus de ses hommes */
-.de-reg { position: absolute; transform: translate(-50%, -100%); display: flex; align-items: center; gap: 4px; font-size: 11px; color: var(--de-o);
+.de-reg { position: absolute; left: 0; top: 0; transform: translate(-50%, -100%); will-change: transform; display: flex; align-items: center; gap: 4px; font-size: 11px; color: var(--de-o);
   text-shadow: 0 0 2px var(--de-t), 0 0 2px var(--de-t); white-space: nowrap; }
 .de-reg .de-vie { width: 52px; height: 6px; background: var(--de-t); border: 1px solid var(--de-t); position: relative; }
 .de-reg .de-vie > span { position: absolute; inset: 0 auto 0 0; background: var(--de-x); }

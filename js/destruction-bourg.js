@@ -7,10 +7,10 @@
    au bord des chemins, loin. Chaque bâtiment est tiré ici tel que le moteur le tirera (`genererBati`, même graine, même angle) : sa boîte ne touche
    ni une route ni un autre bâtiment, sinon il n'est pas posé. Rend ce que `nouvelleBataille` prend (`batis`, `routes`) et ce que la page et la
    garnison lisent (le carrefour, les places de la garnison, les postes, les entrées des renforts). Coordonnées : celles du secteur (le carré). */
-import { hash2 } from './lib/rng.js?v=0.188.0';
-import { genererBati } from './bati.js?v=0.188.0';
-import { ROUTES } from './data/routes.js?v=0.188.0';
-import { BOURG as K } from './data/destruction.js?v=0.188.0';
+import { hash2 } from './lib/rng.js?v=0.188.1';
+import { genererBati } from './bati.js?v=0.188.1';
+import { ROUTES } from './data/routes.js?v=0.188.1';
+import { BOURG as K } from './data/destruction.js?v=0.188.1';
 
 // Une courbe lisse (Catmull-Rom) par des points de passage, échantillonnée tous les `pas` m
 function lisser(ctrl, pas) {

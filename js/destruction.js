@@ -8,26 +8,26 @@
    `avancer` fait tomber les obus (cratères, pavés arrachés, bâtiments qui s'abattent, feu, hommes tués, moral, déroute). Comme les maquettes du labo (labo-arcade.js),
    la page ôte nos régiments, fait taire l'IA d'en face et fige l'heure : pas de nuit, pas de fin. Les chemins sont les routes
    du moteur. Aucune sauvegarde. Le jeu (main.js) n'en sait rien. */
-import { PALETTE, ALERTES } from './palette.js?v=0.188.0';
-import { nouvelleBataille, avancer, zone, PAS, NOUS, EUX } from './bataille.js?v=0.188.0';
-import { compacter, place } from './army.js?v=0.188.0';
-import { creerRendu, ZOOMS } from './rendu3d.js?v=0.188.0';
+import { PALETTE, ALERTES } from './palette.js?v=0.188.1';
+import { nouvelleBataille, avancer, zone, PAS, NOUS, EUX } from './bataille.js?v=0.188.1';
+import { compacter, place } from './army.js?v=0.188.1';
+import { creerRendu, ZOOMS } from './rendu3d.js?v=0.188.1';
 // le zoom le plus proche (32 px/m) est retiré (Jérôme, 6 déc. 2026 : « parfois le zoom fait recharger la page » : la mémoire du navigateur)
 const ZOOM_MAX = ZOOMS.length - 2;
-import { loadThree } from './three-lib.js?v=0.188.0';
-import { REGLAGES } from './data/reglages.js?v=0.188.0';
-import { CALIBRES } from './data/calibres.js?v=0.188.0';
-import { SOLEIL_JEU } from './data/soleil.js?v=0.188.0';
-import { ARTICULE, BOUE_SOLDATS, SANG, VARIETE_SOLDATS } from './data/aspect-soldat.js?v=0.188.0';
-import { contient, debout } from './bati.js?v=0.188.0';
-import { hash2 } from './lib/rng.js?v=0.188.0';
-import { TERRAIN_DESTRUCTION, PUISSANCES, COLERE, CHAMPIGNON, VOL, HEURE, SECOUSSE, RASE } from './data/destruction.js?v=0.188.0';
-import { creerColere, chargeColere, declencher, pasColere } from './destruction-colere.js?v=0.188.0';
-import { creerChampignons } from './destruction-champignon.js?v=0.188.0';
-import { creerGarnison, pasGarnison } from './destruction-garnison.js?v=0.188.0';
-import { genererBourg } from './destruction-bourg.js?v=0.188.0';
-import { amenager } from './destruction-campagne.js?v=0.188.0';
-import { creerVaches, pasVaches, creerDessinVaches } from './destruction-vaches.js?v=0.188.0';
+import { loadThree } from './three-lib.js?v=0.188.1';
+import { REGLAGES } from './data/reglages.js?v=0.188.1';
+import { CALIBRES } from './data/calibres.js?v=0.188.1';
+import { SOLEIL_JEU } from './data/soleil.js?v=0.188.1';
+import { ARTICULE, BOUE_SOLDATS, SANG, VARIETE_SOLDATS } from './data/aspect-soldat.js?v=0.188.1';
+import { contient, debout } from './bati.js?v=0.188.1';
+import { hash2 } from './lib/rng.js?v=0.188.1';
+import { TERRAIN_DESTRUCTION, PUISSANCES, COLERE, CHAMPIGNON, VOL, HEURE, SECOUSSE, RASE, QUALITE } from './data/destruction.js?v=0.188.1';
+import { creerColere, chargeColere, declencher, pasColere } from './destruction-colere.js?v=0.188.1';
+import { creerChampignons } from './destruction-champignon.js?v=0.188.1';
+import { creerGarnison, pasGarnison } from './destruction-garnison.js?v=0.188.1';
+import { genererBourg } from './destruction-bourg.js?v=0.188.1';
+import { amenager } from './destruction-campagne.js?v=0.188.1';
+import { creerVaches, pasVaches, creerDessinVaches } from './destruction-vaches.js?v=0.188.1';
 
 const $ = id => document.getElementById(id);
 const SVG = 'http://www.w3.org/2000/svg';
@@ -44,10 +44,17 @@ const R = structuredClone(REGLAGES);
 R.ia.barrage = R.ia.offensive = 1e12;            // l'IA d'en face se tait : la garnison encaisse, tient, puis fuit (le moral du jeu)
 
 const canvas = $('de-scene'), calque = $('de-calque'), boiteBarres = $('de-barres');
-const rendu = await creerRendu(canvas, { bord: 'noir' });
+const rendu = await creerRendu(canvas, { bord: 'noir', mesure: params.has('mesure') });      // (`?mesure=1` : chaque image attend la fin du dessin, `rendu.stats.ms.renduFini`)
 rendu.ombresRelief = true; rendu.ombresNuages = true; rendu.soleilReglage = { ...SOLEIL_JEU }; rendu.eclairage = 'moyen';
 rendu.articule = ARTICULE; rendu.sangSoldats = SANG.force; rendu.reposVivant = true; rendu.demarches = true;
 rendu.varieteSoldats = VARIETE_SOLDATS; rendu.boueSoldats = BOUE_SOLDATS; rendu.finesseDes = 4;
+// la qualité : le niveau 0 est celui du jeu ; `regler(n)` applique les niveaux 1..n (QUALITE de data/destruction.js)
+const qualite = { niveau: 0, force: params.has('qualite'), t: 0, n: 0, somme: 0 };
+function regler(n) {
+  qualite.niveau = Math.max(0, Math.min(QUALITE.niveaux.length - 1, n));
+  for (let k = 1; k <= qualite.niveau; k++) for (const [cle, v] of Object.entries(QUALITE.niveaux[k])) rendu[cle] = v;
+}
+if (qualite.force) regler(+params.get('qualite') || 0);
 const THREE = await loadThree();
 const champignons = creerChampignons(THREE, rendu.scene, (x, z) => rendu.hauteurSol(x, z));
 const dessinVaches = creerDessinVaches(THREE, rendu.scene, (x, z) => rendu.hauteurSol(x, z));
@@ -80,13 +87,13 @@ function monterPartie() {
     for (let i = 0; i < A.n; i++) if (A.reg[i] === reg.id) { place(reg.ordre, A.slot[i], p); A.x[i] = p[0] + (hash2(i, graine, 3) - 0.5) * 0.6; A.y[i] = p[1] + (hash2(i, graine, 4) - 0.5) * 0.6; A.vx[i] = A.vy[i] = 0; }
   });
   rendu.attacher(B);
-  vaches = creerVaches(bourg, TERRAIN_DESTRUCTION.marges, graine); dessinVaches.monter(vaches);
+  vaches = B.vaches = creerVaches(bourg, TERRAIN_DESTRUCTION.marges, graine); dessinVaches.monter(vaches);      // (`B.vaches` : la jauge de la Colère compte les mortes)
   // la vue : tout le village
   rendu.vue.cx = Z.x0 + bourg.centre[0]; rendu.vue.cz = Z.y0 + bourg.centre[1]; rendu.vue.zoom = 1;      // (un indice de ZOOMS : 2 px/m, le cœur du bourg)
   nCoup = 0; colere = creerColere(B); garnison = creerGarnison(B, Z, bourg);
   for (const el of barresReg.values()) el.remove();
   barresReg.clear();
-  window.__destruction = { B, Z, bourg, vaches, tirer, tirerExtra, rendu, colere, garnison, champignons, get coups() { return nCoup; } };       // pour les outils (outils/destruction.mjs) : lecture et tirs
+  window.__destruction = { B, Z, bourg, vaches, tirer, tirerExtra, rendu, colere, garnison, champignons, qualite, get coups() { return nCoup; } };       // pour les outils (outils/destruction.mjs) : lecture et tirs
 }
 
 // ─── Les tirs ───
@@ -218,12 +225,12 @@ function chemin(pts) { return 'M' + pts.map(([a, b]) => `${a.toFixed(1)} ${b.toF
 const proj = (x, y, h = 0) => rendu.versEcran(x, y, rendu.hauteurSol(x, y) + h);
 function dessinerCalque() {
   calque.replaceChildren();
-  // le carré central : le liseré du sol, échantillonné tous les 10 m (le relief le courbe)
-  const pts = [];
-  for (let x = Z.x0; x <= Z.x1; x += 10) pts.push(proj(x, Z.y0));
-  for (let y = Z.y0; y <= Z.y1; y += 10) pts.push(proj(Z.x1, y));
-  for (let x = Z.x1; x >= Z.x0; x -= 10) pts.push(proj(x, Z.y1));
-  for (let y = Z.y1; y >= Z.y0; y -= 10) pts.push(proj(Z.x0, y));
+  // le carré central : le liseré du sol, échantillonné tous les 25 m (le relief le courbe ; tous les 10 m, 210 projections par image)
+  const pts = [], P = 25;
+  for (let x = Z.x0; x <= Z.x1; x += P) pts.push(proj(x, Z.y0));
+  for (let y = Z.y0; y <= Z.y1; y += P) pts.push(proj(Z.x1, y));
+  for (let x = Z.x1; x >= Z.x0; x -= P) pts.push(proj(x, Z.y1));
+  for (let y = Z.y1; y >= Z.y0; y -= P) pts.push(proj(Z.x0, y));
   calque.append(svgEl('path', { d: chemin(pts) + 'Z', fill: 'none', stroke: PALETTE.o, 'stroke-opacity': 0.55, 'stroke-width': 1, 'stroke-dasharray': '6 5' }));
   // le réticule : le rayon où l'obus tue, au point visé (collé au bord du carré si la souris en sort)
   if (!survol || glisse?.bouge) return;
@@ -248,7 +255,7 @@ function majBarres() {
     if (!s || reg.effectif <= 0) { if (el) el.hidden = true; continue; }
     if (!el) { el = document.createElement('div'); el.className = 'de-reg'; el.innerHTML = '<span class="de-vie"><span></span></span><span class="de-n"></span>'; boiteBarres.append(el); barresReg.set(reg.id, el); }
     const x = s[0] / s[2], y = s[1] / s[2], [px, py] = proj(x, y, 6);
-    el.hidden = false; el.style.left = `${px}px`; el.style.top = `${py}px`;
+    el.hidden = false; el.style.transform = `translate(${px.toFixed(1)}px, ${py.toFixed(1)}px) translate(-50%, -100%)`;      // (une transformation : ni mise en page ni reflow, à chaque image)
     el.firstChild.firstChild.style.width = `${(100 * reg.effectif / reg.initial).toFixed(1)}%`;
     el.lastChild.textContent = reg.deroute ? `${reg.effectif} fuient` : String(reg.effectif);
     el.classList.toggle('deroute', reg.deroute); el.classList.toggle('ebranle', !reg.deroute && reg.moral < R.moral.ebranle);
@@ -272,20 +279,40 @@ addEventListener('resize', () => rendu.redimensionner());
 $('de-chargement').hidden = true;
 
 let avant = performance.now(), acc = 0, hudT = 0;
+// le coût de chaque morceau de l'image (ms, moyenne glissante) : `window.__destruction.perf` (outils/destruction-perf.mjs)
+const perf = { sim: 0, colere: 0, vaches: 0, garnison: 0, dessin: 0, vachesDessin: 0, calque: 0, barres: 0, bilan: 0, image: 0, pas: 0 };
+const perfMax = {};      // le pire de chaque morceau depuis la dernière lecture (un gel se voit là, pas dans la moyenne)
+const chrono = (k, t0) => { const t = performance.now(); perf[k] = perf[k] * 0.9 + (t - t0) * 0.1; perfMax[k] = Math.max(perfMax[k] ?? 0, t - t0); return t; };
+perf.max = perfMax;
+window.__perfDestruction = perf;
 function image(now) {
-  const dt = Math.min(0.1, (now - avant) / 1000); avant = now;
+  const tImage = performance.now(); let t0 = tImage, sim = 0, col = 0, vac = 0, gar = 0, npas = 0;
+  const brut = now - avant, dt = Math.min(0.1, brut / 1000); avant = now;
+  // la qualité qui s'adapte : la moyenne des intervalles sur une fenêtre, en jeu seulement (ni en pause, ni après un onglet caché)
+  if (!qualite.force && !pause && brut < 500 && qualite.niveau < QUALITE.niveaux.length - 1 && (qualite.t += brut / 1000) > QUALITE.chauffe) {
+    qualite.somme += brut; qualite.n++;
+    if (qualite.t > QUALITE.chauffe + QUALITE.fenetre) {
+      if (qualite.somme / qualite.n > QUALITE.lent) { regler(qualite.niveau + 1); dire('Moins de détails, pour la fluidité.'); }
+      qualite.t = QUALITE.chauffe; qualite.somme = qualite.n = 0;
+    }
+  }
   let ev = [];
   if (!pause) {
     acc += dt;
     for (let n = 0; acc >= PAS && n < 3; n++, acc -= PAS) {
+      let t = performance.now(); npas++;
       const pas = avancer(B).slice(), n0 = B.evenements.length;
       B.etat.tickJour = tick0 + (B.etat.tickJour - tick0) % 30; horlogeJeu += PAS;
+      sim += -t + (t = performance.now());
       // la Colère (l'éclair, l'onde) puis le commandant de la garnison ; les morts de l'onde (`mourir`) sont aussi des événements du pas
       const c = pasColere(colere, B);
       pas.push(...B.evenements.slice(n0), ...c.evenements);
       for (const k of c.arbres) rendu.allumerArbre(k);
+      col += -t + (t = performance.now());
       pasVaches(vaches, B, pas, colere.onde, PAS);
+      vac += -t + (t = performance.now());
       for (const m of pasGarnison(garnison, B, pas)) if (m.type === 'renfort') dire(`Des renforts par la route ${m.entree}.`);
+      gar += -t + (t = performance.now());
       ev = ev.concat(pas);
     }
     if (acc > 3 * PAS) acc = 0;
@@ -306,12 +333,15 @@ function image(now) {
   if (ax || ay) rendu.deplacerEcran(ax * dt * 260 / rendu.ppm, ay * dt * 260 / rendu.ppm);
   const tour = (tenu('KeyE') ? 1 : 0) - (tenu('KeyQ') ? 1 : 0), incl = (tenu('KeyF') ? 1 : 0) - (tenu('KeyR') ? 1 : 0);
   if (tour || incl) rendu.tourner(tour * dt * 0.9, incl * dt * 0.5);
+  for (const [k, v] of [['sim', sim], ['colere', col], ['vaches', vac], ['garnison', gar], ['pas', npas]]) { perf[k] = perf[k] * 0.9 + v * 0.1; perfMax[k] = Math.max(perfMax[k] ?? 0, v); }
   rendu.gele = pause;
-  rendu.dessiner(dt, ev);
-  dessinVaches.maj(vaches);
-  dessinerCalque();
-  majBarres();
-  if ((hudT -= dt) <= 0) { hudT = 0.2; majBilan(); }
+  t0 = performance.now();
+  rendu.dessiner(dt, ev); t0 = chrono('dessin', t0);
+  dessinVaches.maj(vaches); t0 = chrono('vachesDessin', t0);
+  dessinerCalque(); t0 = chrono('calque', t0);
+  majBarres(); t0 = chrono('barres', t0);
+  if ((hudT -= dt) <= 0) { hudT = 0.2; majBilan(); t0 = chrono('bilan', t0); }
+  chrono('image', tImage);
   if (toastT > 0 && (toastT -= dt) <= 0) $('de-toast').hidden = true;
   requestAnimationFrame(image);
 }

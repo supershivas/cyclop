@@ -3,11 +3,12 @@
 // Coordonnées : en mètres, dans le carré central (0..400 × 0..300, le secteur) ; les marges l'entourent (un point peut y être).
 
 // Le terrain : le carré central (le curseur n'en sort pas) au milieu de marges qui le doublent (Jérôme, 6 déc. 2026 : « augmenter l'aire de
-// jeu » : le carré passe de 400 × 300 à 600 × 450 m ; le terrain garde ses 1 200 × 900 m, donc le même coût de dessin, et 300 m de bords).
+// jeu » : le carré passe de 400 × 300 à 600 × 450 m). Le terrain fait 860 × 650 m (v0.188.1 : avec 300 et 225 m de bords, 1 200 × 900 m doublaient
+// le coût du dessin, de la mémoire et de la simulation, et la page gelait : docs/chantiers/destruction.md, « Les performances »).
 // Passé à `nouvelleBataille` par `taille` : rien de ce prototype n'entre dans SECTEURS (la liste des parties).
 // `reserves` ne sert qu'à la place dans l'armée (sa capacité est fixée au départ) : les renforts y entrent.
 export const TERRAIN_DESTRUCTION = {
-  largeur: 600, hauteur: 450, marges: { x: 300, y: 225 },
+  largeur: 600, hauteur: 450, marges: { x: 130, y: 100 },
   regiments: 3, soldats: 300,               // par camp : la garnison (trois régiments de 100) ; les nôtres sont ôtés au départ
   tranchees: null, missions: null, reserves: 10, jours: 1, joursFixes: true,
   relief: { bosses: 1.15, ondulation: 1.0, nappe: 0 },      // (0,5 et 0,6 avant la v0.188.0 : Jérôme, « plus de relief »)
@@ -103,9 +104,10 @@ export const PUISSANCES = [
 // poussière ») : la règle dans js/destruction-colere.js, le dessin dans js/destruction-champignon.js.
 export const COLERE = {
   touche: '4', nom: 'Colère',
-  // la jauge : une pièce de bâtiment tombée vaut `piece`, un homme tué `homme` ; pleine à `seuil` points depuis la dernière ; ce qui tombe pendant
+  // la jauge : une pièce de bâtiment tombée vaut `piece`, un homme tué `homme`, une vache tuée `vache` (Jérôme, 6 déc. 2026 : « les vaches doivent
+  // compter dans la jauge ») ; pleine à `seuil` points depuis la dernière ; ce qui tombe pendant
   // l'explosion (les `apres` premières secondes) ne la remplit pas
-  piece: 1, homme: 5, seuil: 450, apres: 6,
+  piece: 1, homme: 5, vache: 5, seuil: 450, apres: 6,
   delai: 0.6,                                // s : du clic à l'éclair (le ciel se fend)
   // le cratère, un seul (Jérôme, 6 déc. : « un énorme cratère, pas plein de petits ») : `rayon` m ; `prof` quarts au centre (24 : 6 m, le plancher
   // des obus) ; une lèvre de `levre` quarts au plus, large de `levreLarge` × le rayon
@@ -123,6 +125,18 @@ export const SECOUSSE = { '75': 0.004, '155': 0.009, '220': 0.016, colere: 0.06,
 export const RASE = 0.4;                     // un bâtiment compte pour rasé quand il lui reste moins de 40 % de ses pièces debout
 
 // Le champignon (le dessin seulement, js/destruction-champignon.js) : des cubes, comme tout le reste. Durées en s, tailles en m.
+// La qualité qui s'adapte (Jérôme, 6 déc. 2026 : « le proto rame trop, freeze, reset ») : après `chauffe` s de jeu, l'intervalle moyen entre deux
+// images est mesuré sur `fenetre` s ; au-dessus de `lent` ms (moins de 25 images/s), la page descend d'un niveau (jamais elle ne remonte : la
+// qualité ne clignote pas). `?qualite=N` impose un niveau. Chaque niveau garde les réglages du précédent et en coupe d'autres (rendu3d.js).
+export const QUALITE = {
+  chauffe: 4, fenetre: 3, lent: 40,
+  niveaux: [
+    {},
+    { eclairage: 'bas', ombresNuages: false, reposVivant: false, demarches: false },
+    { ombresRelief: false, articule: null, finesseDes: 99 },
+  ],
+};
+
 export const CHAMPIGNON = {
   cubes: 1600,
   boule: { duree: 1.4, rayon: 20, n: 220 },                    // la boule de feu : elle gonfle, blanchit puis rougit

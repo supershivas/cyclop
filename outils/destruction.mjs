@@ -25,8 +25,8 @@ await p.waitForFunction(() => window.__destruction, null, { timeout: 90000 });
 await p.waitForTimeout(2500);
 const depart = await J(() => { const { B, Z, bourg } = window.__destruction; const eux = B.etat.regiments.filter(r => r.camp === 1);
   return { prevus: bourg.batis.length, routes: bourg.routes.length, angles: bourg.batis.filter(P => !Number.isInteger(P.tour)).length, batis: B.batis.length, regs: eux.length, hommes: eux.reduce((a, r) => a + r.effectif, 0), nous: B.armee.camp.filter((c, i) => i < B.armee.n && c === 0).length, W: B.terrain.W, H: B.terrain.H, Z }; });
-verifier(depart.W === 1200 && depart.H === 900, `le terrain fait 1 200 × 900 m (${depart.W} × ${depart.H})`);
-verifier(depart.W === 1200 && Z_ok(depart), `le carré fait 600 × 450 m`);
+verifier(depart.W === 860 && depart.H === 650, `le terrain fait 860 × 650 m, le carré et 130 et 100 m de bords (${depart.W} × ${depart.H})`);
+verifier(Z_ok(depart), `le carré fait 600 × 450 m`);
 verifier(depart.prevus >= 35 && depart.batis === depart.prevus, `le bourg : ${depart.batis} bâtiments posés sur ${depart.prevus} tirés, ${depart.routes} routes et chemins`);
 const campagne = await J(() => { const { B, bourg, vaches } = window.__destruction;
   return { champs: bourg.champs.length, pres: bourg.champs.filter(z => z.sorte === 'pre').length, tombes: B.terrain.vestiges?.tombes.length ?? 0, charrettes: B.batis.filter(Bt => Bt.b.sorte === 'charrette').length, vaches: vaches.liste.length }; });
@@ -41,6 +41,17 @@ verifier(await J(() => document.querySelectorAll('.de-puissance').length === 4),
 const vue = await J(() => { const { rendu, Z, bourg } = window.__destruction, v = rendu.vue; return { zoom: v.zoom, dx: v.cx - Z.x0 - bourg.centre[0], dz: v.cz - Z.y0 - bourg.centre[1] }; });
 verifier(vue.zoom === 1 && Math.abs(vue.dx) < 1 && Math.abs(vue.dz) < 1, `la vue de départ cadre le carrefour à 2 px/m (zoom ${vue.zoom}, écart ${vue.dx.toFixed(0)}, ${vue.dz.toFixed(0)} m)`);
 await image('depart');
+
+// une vache tuée remplit la jauge de la Colère (COLERE.vache points), même loin des maisons et des hommes
+const vacheTuee = await J(async () => {
+  const d = window.__destruction, c = d.vaches.liste.find(v => v.etat === 0), m0 = d.vaches.mortes;
+  const jauge = () => +document.querySelector('.de-puissance:nth-child(4) .de-charge').style.width.replace('%', '');
+  const j0 = jauge(); d.tirer('220', c.x, c.y);
+  for (let k = 0; k < 40 && d.vaches.mortes === m0; k++) await new Promise(r => setTimeout(r, 100));
+  await new Promise(r => setTimeout(r, 400));
+  return { mortes: d.vaches.mortes - m0, j0, j1: jauge() };
+});
+verifier(vacheTuee.mortes > 0 && vacheTuee.j1 > vacheTuee.j0, `une vache tuée remplit la jauge : ${vacheTuee.mortes} morte(s), ${vacheTuee.j0.toFixed(1)} → ${vacheTuee.j1.toFixed(1)} %`);
 
 // le temps d'image, tout le village à l'écran (rendu logiciel : à comparer d'une version à l'autre, jamais en absolu)
 const ms = await J(() => new Promise(res => { let n = 0, t0 = 0; const f = t => { if (n === 5) t0 = t; if (++n < 35) requestAnimationFrame(f); else res((t - t0) / 30); }; requestAnimationFrame(f); }));
