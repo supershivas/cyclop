@@ -15,22 +15,25 @@ const p = await b.newPage({ viewport: { width: 1280, height: 800 } });
 const erreurs = [], echecs = [];
 p.on('console', m => { if (m.type() === 'error') erreurs.push(`${m.type()}: ${m.text()}`); });
 p.on('pageerror', e => erreurs.push(`exception: ${e.stack || e.message}`));
+const Z_ok = d => d.Z.x1 - d.Z.x0 === 600 && d.Z.y1 - d.Z.y0 === 450;
 const verifier = (ok, texte) => { console.log(`${ok ? 'ok  ' : 'ÉCHEC'} ${texte}`); if (!ok) echecs.push(texte); };
 const J = (f, arg) => p.evaluate(f, arg);
-const image = nom => p.screenshot({ path: `${sortie}/destruction-${nom}.png` });
+const image = nom => p.screenshot({ path: `${sortie}/destruction-${nom}.png`, timeout: 120000 });
 
 await p.goto(srv.base + 'destruction/?seed=7');
 await p.waitForFunction(() => window.__destruction, null, { timeout: 90000 });
 await p.waitForTimeout(2500);
-const depart = await J(() => { const { B, Z } = window.__destruction; const eux = B.etat.regiments.filter(r => r.camp === 1);
-  return { batis: B.batis.length, regs: eux.length, hommes: eux.reduce((a, r) => a + r.effectif, 0), nous: B.armee.camp.filter((c, i) => i < B.armee.n && c === 0).length, W: B.terrain.W, H: B.terrain.H, Z }; });
+const depart = await J(() => { const { B, Z, bourg } = window.__destruction; const eux = B.etat.regiments.filter(r => r.camp === 1);
+  return { prevus: bourg.batis.length, routes: bourg.routes.length, angles: bourg.batis.filter(P => !Number.isInteger(P.tour)).length, batis: B.batis.length, regs: eux.length, hommes: eux.reduce((a, r) => a + r.effectif, 0), nous: B.armee.camp.filter((c, i) => i < B.armee.n && c === 0).length, W: B.terrain.W, H: B.terrain.H, Z }; });
 verifier(depart.W === 1200 && depart.H === 900, `le terrain fait 1 200 × 900 m (${depart.W} × ${depart.H})`);
-verifier(depart.batis >= 26, `le bourg : ${depart.batis} bâtiments posés sur 28`);
+verifier(depart.W === 1200 && Z_ok(depart), `le carré fait 600 × 450 m`);
+verifier(depart.prevus >= 35 && depart.batis === depart.prevus, `le bourg : ${depart.batis} bâtiments posés sur ${depart.prevus} tirés, ${depart.routes} routes et chemins`);
+verifier(depart.angles >= depart.batis * 0.8, `les bâtiments tournés vers leur route (${depart.angles} d'un angle libre)`);
 verifier(depart.regs === 3 && depart.hommes >= 290, `la garnison : 3 régiments, ${depart.hommes} hommes`);
 verifier(depart.nous === 0, 'aucun homme de notre camp');
 verifier(await J(() => document.querySelectorAll('.de-puissance').length === 4), 'quatre tuiles de puissance');
-const vue = await J(() => { const v = window.__destruction.rendu.vue, Z = window.__destruction.Z; return { zoom: v.zoom, dx: v.cx - Z.x0 - 200, dz: v.cz - Z.y0 - 155 }; });
-verifier(vue.zoom === 1 && Math.abs(vue.dx) < 1 && Math.abs(vue.dz) < 1, `la vue de départ cadre le village à 2 px/m (zoom ${vue.zoom}, écart ${vue.dx.toFixed(0)}, ${vue.dz.toFixed(0)} m)`);
+const vue = await J(() => { const { rendu, Z, bourg } = window.__destruction, v = rendu.vue; return { zoom: v.zoom, dx: v.cx - Z.x0 - bourg.centre[0], dz: v.cz - Z.y0 - bourg.centre[1] }; });
+verifier(vue.zoom === 1 && Math.abs(vue.dx) < 1 && Math.abs(vue.dz) < 1, `la vue de départ cadre le carrefour à 2 px/m (zoom ${vue.zoom}, écart ${vue.dx.toFixed(0)}, ${vue.dz.toFixed(0)} m)`);
 await image('depart');
 
 // le temps d'image, tout le village à l'écran (rendu logiciel : à comparer d'une version à l'autre, jamais en absolu)
@@ -43,11 +46,11 @@ const bord = await J(() => window.__destruction.B.etat.barrages.at(-1));
 verifier(bord && bord.x >= depart.Z.x0 && bord.x <= depart.Z.x0 + 1, `un tir visé hors du carré tombe sur son bord (x = ${bord?.x})`);
 
 // 60 obus sur le village, les trois puissances
-await J(() => { const { Z, tirer } = window.__destruction; for (let q = 0; q < 60; q++) tirer(['75', '155', '220'][q % 3], Z.x0 + 90 + (q * 37) % 230, Z.y0 + 115 + (q * 23) % 75); });
+await J(() => { const { Z, bourg, tirer } = window.__destruction, [cx, cy] = bourg.centre; for (let q = 0; q < 60; q++) tirer(['75', '155', '220'][q % 3], Z.x0 + cx - 120 + (q * 37) % 240, Z.y0 + cy - 40 + (q * 23) % 80); });
 await p.waitForTimeout(6000);
 // la Colère : vide au départ et refusée, elle se remplit de ce qui tombe ; on la remplit ensuite pour la faire éclater
 const ch = await J(() => window.__destruction.colere && { charge: (() => { const d = window.__destruction; return d.B.batis.reduce((a, Bt) => a + Bt.b.pieces.filter(q => q.tombe).length, 0); })() });
-const refus = await J(() => { const d = window.__destruction; d.colere.base = 1e9; const r = d.tirerExtra(d.Z.x0 + 230, d.Z.y0 + 150); d.colere.base = 0; return r; });
+const refus = await J(() => { const d = window.__destruction; d.colere.base = 1e9; const r = d.tirerExtra(d.Z.x0 + d.bourg.centre[0], d.Z.y0 + d.bourg.centre[1]); d.colere.base = 0; return r; });
 verifier(!!refus.refus, `la Colère refusée tant qu'elle n'est pas pleine (« ${refus.refus ?? ''} »)`);
 const jauge = await J(() => +document.querySelector('.de-puissance:nth-child(4) .de-charge').style.width.replace('%', ''));
 verifier(jauge > 0, `la jauge se remplit de la destruction : ${jauge.toFixed(0)} % après 60 obus (${ch.charge} pièces tombées)`);
@@ -56,7 +59,7 @@ const avantC = await J(() => { const { B } = window.__destruction; const eux = B
   return { hommes: eux.reduce((a, r) => a + r.effectif, 0), tombees: B.batis.reduce((a, Bt) => a + Bt.b.pieces.filter(q => q.tombe).length, 0), regs: eux.length,
     abris: eux.filter(r => r.ordre && !r.deroute && Math.hypot(r.ordre.x - r.depart.x, r.ordre.y - r.depart.y) > 0).length }; });
 verifier(avantC.regs > 3, `des renforts sont arrivés : ${avantC.regs} régiments d'en face`);
-const extra = await J(() => { const d = window.__destruction; d.colere.base = -1e6; return d.tirerExtra(d.Z.x0 + 230, d.Z.y0 + 150); });
+const extra = await J(() => { const d = window.__destruction; d.colere.base = -1e6; return d.tirerExtra(d.Z.x0 + d.bourg.centre[0], d.Z.y0 + d.bourg.centre[1]); });
 verifier(!!extra.ok, 'la Colère part une fois pleine');
 await p.waitForTimeout(2500);
 await image('colere');
@@ -72,14 +75,14 @@ verifier(apres.tombees > avantC.tombees + 200, `la Colère abat : ${avantC.tombe
 verifier(apres.barres >= 1, `les barres de vie au-dessus des régiments (${apres.barres})`);
 
 // tout dézoomé : les bords noirs, le carré au milieu ; le temps d'image le pire
-await J(() => { const { rendu, Z } = window.__destruction; rendu.vue.zoom = 0; rendu.vue.cx = Z.x0 + 200; rendu.vue.cz = Z.y0 + 150; });
+await J(() => { const { rendu, Z } = window.__destruction; rendu.vue.zoom = 0; rendu.vue.cx = Z.x0 + 300; rendu.vue.cz = Z.y0 + 225; });
 await p.waitForTimeout(2500);
 const msLoin = await J(() => new Promise(res => { let n = 0, t0 = 0; const f = t => { if (n === 5) t0 = t; if (++n < 25) requestAnimationFrame(f); else res((t - t0) / 20); }; requestAnimationFrame(f); }));
 console.log(`     temps d'image tout dézoomé (logiciel) : ${msLoin.toFixed(0)} ms`);
 await image('ensemble');
 
 // de près, le réticule
-await J(() => { const { rendu, Z } = window.__destruction; rendu.vue.zoom = 8; rendu.vue.cx = Z.x0 + 200; rendu.vue.cz = Z.y0 + 150; });
+await J(() => { const { rendu, Z, bourg } = window.__destruction; rendu.vue.zoom = 8; rendu.vue.cx = Z.x0 + bourg.centre[0]; rendu.vue.cz = Z.y0 + bourg.centre[1]; });
 await p.mouse.move(640, 420); await p.waitForTimeout(1500);
 verifier(await J(() => document.querySelectorAll('#de-calque path').length >= 3), 'le carré et le réticule sont dessinés');
 await image('pres');

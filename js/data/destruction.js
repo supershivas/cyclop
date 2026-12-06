@@ -2,55 +2,50 @@
 // bourg et sa garnison, à tirs infinis. Page à part : destruction.html (js/destruction.js) ; le jeu n'en sait rien.
 // Coordonnées : en mètres, dans le carré central (0..400 × 0..300, le secteur) ; les marges l'entourent (un point peut y être).
 
-// Le terrain : le carré central (le secteur, la taille habituelle : le curseur n'en sort pas) au milieu de marges qui le triplent de chaque côté
-// (Jérôme : « 1 200 × 900 m »). Passé à `nouvelleBataille` par `taille` : rien de ce prototype n'entre dans SECTEURS (la liste des parties).
+// Le terrain : le carré central (le curseur n'en sort pas) au milieu de marges qui le doublent (Jérôme, 6 déc. 2026 : « augmenter l'aire de
+// jeu » : le carré passe de 400 × 300 à 600 × 450 m ; le terrain garde ses 1 200 × 900 m, donc le même coût de dessin, et 300 m de bords).
+// Passé à `nouvelleBataille` par `taille` : rien de ce prototype n'entre dans SECTEURS (la liste des parties).
 // `reserves` ne sert qu'à la place dans l'armée (sa capacité est fixée au départ) : les renforts y entrent.
 export const TERRAIN_DESTRUCTION = {
-  largeur: 400, hauteur: 300, marges: { x: 400, y: 300 },
+  largeur: 600, hauteur: 450, marges: { x: 300, y: 225 },
   regiments: 3, soldats: 300,               // par camp : la garnison (trois régiments de 100) ; les nôtres sont ôtés au départ
   tranchees: null, missions: null, reserves: 10, jours: 1, joursFixes: true,
   relief: { bosses: 0.5, ondulation: 0.6, nappe: 0 },
-  arbres: 60, bois: 1, haies: 4, buissons: 120,      // dans le carré ; les marges en ont autant à surface égale (× 9 en tout)
+  arbres: 110, bois: 1, haies: 6, buissons: 220,     // dans le carré ; les marges en ont autant à surface égale
   saison: 'ete',
 };
 
-// Le bourg (Jérôme, 5 déc. : « plus de routes et de bâtiments ») : un carrefour de deux routes pavées, la grand-rue (y = 150) et la route du nord au
-// sud (x = 230) ; l'église au coin nord-ouest du carrefour ; des maisons le long des deux routes ; trois fermes au bout des chemins. Intact (usure 0).
-// Chaque bâtiment glisse de ± 8 m selon la graine (`BATIS_BATAILLE.jeu`) : les façades restent à plus de 4 m des chaussées (maisons à 22 m de l'axe).
-const M = (x, y) => ({ s: 'maison', x, y });
-export const VILLAGE = [
-  { s: 'eglise', x: 190, y: 118 },
-  // la grand-rue, côté nord, puis côté sud (le carrefour laissé libre)
-  M(60, 128), M(88, 128), M(116, 128), M(144, 128), M(280, 128), M(308, 128), M(336, 128),
-  M(70, 172), M(98, 172), M(126, 172), M(154, 172), M(290, 172), M(318, 172), M(346, 172),
-  // la route du nord au sud, de part et d'autre
-  M(208, 72), M(208, 42), M(252, 95), M(252, 65), M(252, 35),
-  M(208, 205), M(208, 235), M(252, 205), M(252, 235), M(252, 265),
-  { s: 'ferme', x: 60, y: 228 }, { s: 'ferme', x: 345, y: 58 }, { s: 'ferme', x: 120, y: 40 },
-].map(P => ({ usure: 0, ...P }));
-
-// Les routes et les chemins (les routes du moteur, js/routes.js : la chaussée, ses pavés, les platanes, les trous des obus)
-export const CHEMINS = [
-  { s: 'pavee', points: [[-390, 152], [10, 150], [230, 151], [390, 151], [790, 149]] },      // la grand-rue, d'un bord du terrain à l'autre
-  { s: 'pavee', points: [[231, -290], [230, 0], [230, 151], [229, 300], [231, 590]] },      // la route du nord au sud
-  { s: 'chemin', points: [[20, 152], [18, 230], [10, 300], [-40, 420]] },                   // vers la ferme du sud-ouest
-  { s: 'chemin', points: [[385, 148], [388, 60], [392, 0], [420, -120]] },                  // vers la ferme du nord-est
-  { s: 'chemin', points: [[40, 148], [30, 90], [60, 50], [70, -100]] },                    // vers le nord-ouest, à l'ouest de la ferme du nord
-];
-
-// La garnison : le centre de chaque régiment au départ (dans les rues, au carrefour) et sa largeur de rang (m)
-export const GARNISON = {
-  places: [{ x: 110, y: 150, cols: 20 }, { x: 230, y: 160, cols: 12 }, { x: 320, y: 150, cols: 20 }],
+// Le bourg, tiré de la graine (js/destruction-bourg.js ; Jérôme, 6 déc. : « rendre les chemins et les routes plus organiques (pas lignes
+// droites) ; plus de maisons le long des routes, orientations plus organiques »). Distances en m.
+export const BOURG = {
+  // les deux routes pavées : des points de passage tous les `pas` m, une ondulation lente (`ample`, sur `onde` m) et une plus vive (`ample2`), un
+  // bruit ; la grand-rue d'ouest en est à `yA` de la hauteur du carré, la route du nord au sud à `xB` de sa largeur ; échantillonnées tous les 6 m
+  routes: { pas: 70, ample: 46, ample2: 16, onde: 170, bruit: 14, yA: 0.5, xB: 0.52, echantillon: 6 },
+  // les chemins : ils partent d'une route pavée (0 la grand-rue, 1 l'autre) à `depuis` m du carrefour, d'un côté, et tournent en marchant
+  // (`cheminTourne` rad au plus tous les `cheminPas` m) ; `rejoint` : il finit sur l'autre route (une boucle)
+  chemins: [
+    { route: 0, depuis: -190, cote: 1, longueur: 380 },
+    { route: 0, depuis: 210, cote: -1, longueur: 380 },
+    { route: 1, depuis: -150, cote: -1, longueur: 340 },
+    { route: 1, depuis: 170, cote: 1, longueur: 360 },
+    { route: 0, depuis: -95, cote: -1, longueur: 150, rejoint: 1 },
+  ],
+  cheminPas: 35, cheminTourne: 0.9,
+  place: 26,                // m autour du carrefour : la place, sans maison
+  bord: 14,                 // m : aucun bâtiment à moins de ça du bord du carré
+  entre: 6.5,               // m entre deux boîtes de bâtiments, au moins (le moteur en veut 4, plus un mètre d'arrondi de chaque côté)
+  // les maisons : un pas irrégulier le long de la route (m), la chance d'en poser une = pres − distance au carrefour / portee (au plus max) ;
+  // `trottoir` m entre la chaussée et la façade, plus jusqu'à `recul` m ; `pignon` : la part des maisons pignon sur rue ; `travers` : en quarts de tour
+  maisons: { pavee: { pas: [13, 20], pres: 1.7, portee: 270, max: 1 }, chemin: { pas: [15, 25], pres: 1.2, portee: 380, max: 0.8 },
+    trottoir: 1.5, recul: 4, pignon: 0.25, travers: 0.12 },
+  eglise: { recul: 16, decale: 30 },
+  fermes: { n: 3, loin: 120 },
+  garnison: { ecart: 120 },  // m : deux régiments dans la grand-rue de part et d'autre du carrefour, le troisième sur la place
+  postes: 45,               // m : un poste tous les 45 m le long des routes, dans le carré
 };
 
-// Les postes : où un régiment se met à couvert (au pied d'un bâtiment encore debout) ou se poste en arrivant (Jérôme : « des comportements pour les
-// soldats ») ; un poste dont les bâtiments voisins sont rasés ne couvre plus.
-export const POSTES = [
-  [74, 150], [130, 150], [175, 150], [200, 145], [262, 150], [300, 150], [340, 150],
-  [230, 100], [230, 60], [230, 210], [230, 250], [60, 205], [345, 85], [120, 70],
-];
-
-// Les comportements de la garnison (js/destruction-garnison.js), lus toutes les `pas` s de jeu
+// Les comportements de la garnison (js/destruction-garnison.js), lus toutes les `pas` s de jeu ; ses postes sont ceux du bourg (`postes`) : un
+// poste couvre s'il a un bâtiment encore debout tout près
 export const COMPORTEMENTS = {
   pas: 1,
   // sous le feu : un régiment qui a perdu au moins `part` de son effectif depuis `fenetre` s quitte la place pour le poste couvert le plus proche
@@ -67,8 +62,7 @@ export const COMPORTEMENTS = {
 // (plus vite quand la garnison est réduite), jusqu'à `max` régiments en vie ; il marche en colonne jusqu'au poste libre le plus loin des coups.
 export const RENFORTS = {
   premier: 20, intervalle: 28, presse: 14, seuilPresse: 150, max: 8, effectif: 100, hors: 70, forme: 'colonne',
-  entrees: [{ x: 0, y: 151, sens: [-1, 0] }, { x: 400, y: 151, sens: [1, 0] }, { x: 230, y: 300, sens: [0, 1] }, { x: 230, y: 0, sens: [0, -1] }],
-};
+};      // (les entrées : où les routes pavées sortent du carré, `entrees` du bourg)
 
 // Les puissances : un clic, un obus (sans recharge) ; touches 1, 2, 3.
 export const PUISSANCES = [

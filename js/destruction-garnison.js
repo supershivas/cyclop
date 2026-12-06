@@ -1,22 +1,23 @@
 /* La garnison du prototype « Destruction » (Jérôme, 5 déc. 2026 : « ajouter des comportements pour les soldats, des renforts ») : un commandant de
    page, qui donne aux régiments d'en face les ordres du jeu (`ordonnerMarche`) et en fait entrer de nouveaux (`creerRegiment` de nuit.js). Les nombres :
-   `COMPORTEMENTS`, `POSTES`, `RENFORTS` de js/data/destruction.js.
+   `COMPORTEMENTS`, `RENFORTS` de js/data/destruction.js ; les postes et les entrées : le bourg (destruction-bourg.js).
 
    - Sous le feu, un régiment qui perd du monde quitte la place pour le poste couvert le plus proche (au pied d'un bâtiment encore debout).
    - En déroute (la règle du moral du jeu), il fuit à l'opposé du dernier coup, au-delà du bord du carré ; rallié, il revient à un poste libre.
    - Réduit au tiers, il rejoint le plus proche des siens.
    - Les renforts entrent par les routes, à intervalles (plus vite quand la garnison fond), et vont au poste libre le plus loin des coups.
    Aucun hasard hors de `hash2` et d'un générateur à graine ; le temps est celui de la bataille. */
-import { ordonnerMarche, EUX } from './bataille.js?v=0.186.1';
-import { creerRegiment } from './nuit.js?v=0.186.1';
-import { debout } from './bati.js?v=0.186.1';
-import { createRng, hash2 } from './lib/rng.js?v=0.186.1';
-import { POSTES, COMPORTEMENTS as K, RENFORTS as RF } from './data/destruction.js?v=0.186.1';
+import { ordonnerMarche, EUX } from './bataille.js?v=0.187.0';
+import { creerRegiment } from './nuit.js?v=0.187.0';
+import { debout } from './bati.js?v=0.187.0';
+import { createRng, hash2 } from './lib/rng.js?v=0.187.0';
+import { COMPORTEMENTS as K, RENFORTS as RF } from './data/destruction.js?v=0.187.0';
 
 const NOMS_ENTREES = ['de l\'ouest', 'de l\'est', 'du sud', 'du nord'];
 
-export function creerGarnison(B, Z) {
-  return { Z, suivi: new Map(), prochain: B.etat.temps + K.pas, renfort: B.etat.temps + RF.premier, coup: null, n: 0, rng: createRng((B.etat.graine | 0) + 911) };
+// `bourg` : ses postes et les entrées des renforts (destruction-bourg.js)
+export function creerGarnison(B, Z, bourg) {
+  return { Z, postes: bourg.postes, entrees: bourg.entrees, suivi: new Map(), prochain: B.etat.temps + K.pas, renfort: B.etat.temps + RF.premier, coup: null, n: 0, rng: createRng((B.etat.graine | 0) + 911) };
 }
 
 // Le centre des hommes vivants de chaque régiment d'en face : Map id → [x, y, n]
@@ -39,9 +40,10 @@ function couvert(B, x, y) {
 }
 
 // Les postes libres (aucun autre régiment n'y va), en coordonnées du terrain
-function postesLibres(B, Z, sauf) {
+function postesLibres(B, G, sauf) {
+  const Z = G.Z;
   const pris = B.etat.regiments.filter(r => r.camp === EUX && r.effectif > 0 && r !== sauf && !r.deroute && r.ordre).map(r => [r.ordre.x, r.ordre.y]);
-  return POSTES.map(([x, y]) => [Z.x0 + x, Z.y0 + y]).filter(([x, y]) => !pris.some(([a, b]) => Math.hypot(a - x, b - y) < 25));
+  return G.postes.map(([x, y]) => [Z.x0 + x, Z.y0 + y]).filter(([x, y]) => !pris.some(([a, b]) => Math.hypot(a - x, b - y) < 25));
 }
 
 /* Un pas du commandant (après celui de la bataille) : `evenements`, ceux du pas (les coups tombés). Rend des messages pour la page :
@@ -65,7 +67,7 @@ export function pasGarnison(G, B, evenements) {
     const t = Math.max(0, Math.min(tx, ty)) + K.fuite;
     reg.depart = { ...(reg.depart ?? reg.ordre), x: Math.max(5, Math.min(B.terrain.W - 5, c[0] + ux * t)), y: Math.max(5, Math.min(B.terrain.H - 5, c[1] + uy * t)) };
     if (reg.deroute) { s.deroute = true; continue; }
-    const libres = () => postesLibres(B, Z, reg);
+    const libres = () => postesLibres(B, G, reg);
     // rallié : il revient au poste libre le plus proche
     if (s.deroute) {
       s.deroute = false;
@@ -92,11 +94,11 @@ export function pasGarnison(G, B, evenements) {
   const vivants = regs.reduce((a, r) => a + r.effectif, 0);
   if (etat.temps >= G.renfort) {
     G.renfort = etat.temps + (vivants < RF.seuilPresse ? RF.presse : RF.intervalle);
-    if (regs.length < RF.max && B.armee.n + RF.effectif <= B.armee.capacite) {
-      const k = Math.floor(hash2(etat.graine | 0, G.n, 61) * RF.entrees.length), E = RF.entrees[k];
+    if (regs.length < RF.max && B.armee.n + RF.effectif <= B.armee.capacite && G.entrees.length) {
+      const k = Math.floor(hash2(etat.graine | 0, G.n, 61) * G.entrees.length), E = G.entrees[k];
       const ex = Z.x0 + E.x + E.sens[0] * RF.hors, ey = Z.y0 + E.y + E.sens[1] * RF.hors;
       // le poste libre le plus loin du dernier coup
-      const libres = postesLibres(B, Z, null);
+      const libres = postesLibres(B, G, null);
       let p = null, bd = -1;
       for (const q of libres) { const d = Math.hypot(q[0] - coup[0], q[1] - coup[1]); if (d > bd) { bd = d; p = q; } }
       if (p) {
@@ -107,7 +109,7 @@ export function pasGarnison(G, B, evenements) {
         }, G.rng);
         G.n++;
         G.suivi.set(reg.id, { hist: [], bouge: etat.temps, deroute: false });
-        out.push({ type: 'renfort', reg: reg.id, entree: NOMS_ENTREES[k] });
+        out.push({ type: 'renfort', reg: reg.id, entree: NOMS_ENTREES[E.sens[0] < 0 ? 0 : E.sens[0] > 0 ? 1 : E.sens[1] > 0 ? 2 : 3] });
       }
     }
   }

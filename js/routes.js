@@ -1,8 +1,8 @@
 /* Les routes et les chemins du champ (au labo : sujet « Les bâtiments du champ »). Logique pure : aucun DOM, aucune horloge, aucun hasard hors de
    `hash2`. Une route = un tracé (des points du monde, x et z) et sa sorte (data/routes.js) ; ses dégâts = la liste de ses trous, un par obus tombé
    sur la chaussée (rejouables : rien d'autre ne se garde). Le dessin (rendu/routes.js) lit la route et ses trous ; le cratère est celui du terrain. */
-import { hash2 } from './lib/rng.js?v=0.186.1';
-import { ROUTES, TROUS_ROUTE, POSE_ROUTES as P } from './data/routes.js?v=0.186.1';
+import { hash2 } from './lib/rng.js?v=0.187.0';
+import { ROUTES, TROUS_ROUTE, POSE_ROUTES as P } from './data/routes.js?v=0.187.0';
 
 // Un tracé qui ondule un peu entre deux bouts, tiré de la graine (un point par mètre)
 export function trace(x0, z0, x1, z1, graine, ampleur = 3) {
@@ -89,7 +89,7 @@ export function poserRoutes(T, places, marges, graine) {
     const g = Math.floor(hash2(graine | 0, k, 721) * 1e6), pts = [];
     for (let q = 0; q + 1 < Pl.points.length; q++) {
       const [x0, y0] = Pl.points[q], [x1, y1] = Pl.points[q + 1];
-      const t = trace(x0 + marges.x, y0 + marges.y, x1 + marges.x, y1 + marges.y, g + q, P.ondule);
+      const t = trace(x0 + marges.x, y0 + marges.y, x1 + marges.x, y1 + marges.y, g + q, Pl.ondule ?? P.ondule);      // (`ondule` d'une place : un tracé déjà dessiné à la main, prototype « Destruction »)
       pts.push(...(q ? t.slice(1) : t));
     }
     // (dans le terrain seulement : un tracé qui en sort est coupé au bord)

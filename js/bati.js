@@ -10,8 +10,8 @@
    Repères : chaque corps a le sien (x le long du faîtage, de 0 à L ; z en travers, de 0 à P ; y vers le haut depuis le sol) ; le bâtiment
    place ses corps (`ox`, `oz`, `rot` en quarts de tour : bx = ox + x cos + z sin, bz = oz − x sin + z cos, la rotation de three.js autour de y).
    Les coups (`abimer`) se donnent dans le repère du bâtiment ; le dessin (rendu/bati.js) le pose dans le monde. */
-import { hash2 } from './lib/rng.js?v=0.186.1';
-import { MATERIAUX, DEGATS_BATI, SEUILS_BATI, MEUBLES, SORTES_BATI, USURE_GRAVATS, FEU_BATI } from './data/bati.js?v=0.186.1';
+import { hash2 } from './lib/rng.js?v=0.187.0';
+import { MATERIAUX, DEGATS_BATI, SEUILS_BATI, MEUBLES, SORTES_BATI, USURE_GRAVATS, FEU_BATI } from './data/bati.js?v=0.187.0';
 
 // ─── Les tirages : une suite de nombres de la graine (hash2), jamais le hasard du navigateur ───
 function tireur(graine, sel) {
@@ -26,9 +26,11 @@ function tireur(graine, sel) {
 const FACES = { S: [0, -1], N: [0, 1], O: [-1, 0], E: [1, 0] };     // la normale sortante de chaque face, dans le repère du corps
 const COS = [1, 0, -1, 0], SIN = [0, 1, 0, -1];                       // rot en quarts de tour
 
-export function versBati(C, x, z) { const c = COS[C.rot & 3], s = SIN[C.rot & 3]; return [C.ox + x * c + z * s, C.oz - x * s + z * c]; }
-export function versCorps(C, bx, bz) { const c = COS[C.rot & 3], s = SIN[C.rot & 3], X = bx - C.ox, Z = bz - C.oz; return [X * c - Z * s, X * s + Z * c]; }
-const dirBati = (C, [nx, nz]) => { const c = COS[C.rot & 3], s = SIN[C.rot & 3]; return [nx * c + nz * s, -nx * s + nz * c]; };
+// (un `rot` entier passe par la table, au bit près comme avant ; un `rot` fractionnaire, un bâtiment tourné d'un angle libre, par le cosinus)
+const cs = r => Number.isInteger(r) ? [COS[r & 3], SIN[r & 3]] : [Math.cos(r * Math.PI / 2), Math.sin(r * Math.PI / 2)];
+export function versBati(C, x, z) { const [c, s] = cs(C.rot); return [C.ox + x * c + z * s, C.oz - x * s + z * c]; }
+export function versCorps(C, bx, bz) { const [c, s] = cs(C.rot), X = bx - C.ox, Z = bz - C.oz; return [X * c - Z * s, X * s + Z * c]; }
+const dirBati = (C, [nx, nz]) => { const [c, s] = cs(C.rot); return [nx * c + nz * s, -nx * s + nz * c]; };
 
 // ─── Un corps : ses murs, ses planchers, son toit ───
 // spec : { role, L, P, n (étages), h (hauteur d'étage), mat, toit ('tuile'… ou null), pente, debord, plancher (bool), ouv(s, face, i) → ouverture,
@@ -286,10 +288,14 @@ function genEglise(b, T, S) {
 const PLANS = { simple: genMaison, cour: genFerme, eglise: genEglise };
 
 // ─── Un bâtiment tiré de sa sorte et de sa graine ───
-export function genererBati(sorte, graine) {
+// `tour` (quarts de tour, fractionnaire possible ; 0 par défaut, le jeu) : tout le bâtiment tourne autour de son origine, chaque corps avec lui
+// (prototype « Destruction », Jérôme, 6 déc. 2026 : « orientations plus organiques »). Les pièces, l'emprise (la boîte qui l'enferme), les normales
+// suivent ; les règles (coups, cascade, feu) ne voient que le repère du bâtiment.
+export function genererBati(sorte, graine, tour = 0) {
   const S = SORTES_BATI[sorte], T = tireur(graine | 0, sorte.length * 31);
   const b = { sorte, graine: graine | 0, nom: S.nom, corps: [], pieces: [], gravats: [], version: 0, coups: 0 };
   PLANS[S.plan](b, T, S);
+  if (tour) for (const C of b.corps) { const [x, z] = versBati({ ox: 0, oz: 0, rot: tour }, C.ox, C.oz); C.ox = x; C.oz = z; C.rot = C.rot + tour; }
   // le repère du bâtiment : centre de chaque pièce, rayon, normale
   for (const p of b.pieces) {
     const C = b.corps[p.c];

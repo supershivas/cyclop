@@ -2,10 +2,10 @@
 // `boitesPiece` (pur, sans THREE) décompose une pièce en boîtes selon son état et le STYLE des dégâts : `bloc` null (A : un pan d'un mètre, le trou
 // en cadre), 0.5 (B : blocs de 50 cm) ou 0.25 (C : blocs de 25 cm) ; les blocs voisins de même couleur d'un rang sont fusionnés. `monterBati` (THREE)
 // pose les boîtes en instances (une par couleur), fait basculer les pièces qui tombent, puis dessine leurs gravats au sol.
-import { COULEURS_BATI as K } from '../palette.js?v=0.186.1';
-import { MATERIAUX } from '../data/bati.js?v=0.186.1';
-import { etatPiece } from '../bati.js?v=0.186.1';
-import { hash2 } from '../lib/rng.js?v=0.186.1';
+import { COULEURS_BATI as K } from '../palette.js?v=0.187.0';
+import { MATERIAUX } from '../data/bati.js?v=0.187.0';
+import { etatPiece } from '../bati.js?v=0.187.0';
+import { hash2 } from '../lib/rng.js?v=0.187.0';
 
 const coul = c => (c && c[0] === '#') ? c : (K[c] ?? K[{ plancher: 'boisClair', cheminee: 'brique' }[c]] ?? '#ff00ff');
 // le feu (js/bati.js, `bruler`) : le bois charbonne vers CHARBON, la pierre noircit vers SUIE, par quarts (peu de matières) ; les braises luisent
@@ -307,7 +307,7 @@ export function monterBati(THREE, b, style0, sol, opts = {}) {
     };
   }
   const terne = lot(matTerne), lueur = lot(matLueur), chute = lot(matTerne);
-  const corpsM = b.corps.map(C => new THREE.Matrix4().compose(new THREE.Vector3(C.ox, 0, C.oz), new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), (C.rot & 3) * Math.PI / 2), new THREE.Vector3(1, 1, 1)));
+  const corpsM = b.corps.map(C => new THREE.Matrix4().compose(new THREE.Vector3(C.ox, 0, C.oz), new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), (Number.isInteger(C.rot) ? C.rot & 3 : C.rot) * Math.PI / 2), new THREE.Vector3(1, 1, 1)));
   const m4 = new THREE.Matrix4(), q4 = new THREE.Quaternion(), e3 = new THREE.Euler(0, 0, 0, 'YXZ'), v3 = new THREE.Vector3(), s3 = new THREE.Vector3();
   const matriceBoite = (o, base) => { e3.set(o.rx, o.ry, 0); q4.setFromEuler(e3); m4.compose(v3.set(o.x, o.y, o.z), q4, s3.set(o.w, o.h, o.d)); return base ? m4.premultiply(base) : m4; };
   const enChute = new Map();                                       // k → { t0, duree, boites : [{ m, c }], px, py, pz, dir, tombe, haut }

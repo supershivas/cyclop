@@ -33,8 +33,21 @@ ondes, poussière, etc). Ajouter des comportements pour les soldats, des renfort
   par `taille` (il n'entre pas dans `SECTEURS`, donc pas dans la liste des parties) ; comme les maquettes du labo (`labo-arcade.js`), la page ôte
   nos régiments (`compacter`), fait taire l'IA (`R.ia.barrage = R.ia.offensive = 1e12`), fige l'heure (`tickJour` remis à 11 h à chaque pas : pas
   de nuit, pas de fin) et met la dispersion des calibres à 0 (le dieu vise juste ; la page est la seule à charger ce module dans son onglet).
-- Le bourg : un carrefour de deux routes pavées (la grand-rue d'un bord du terrain à l'autre, la route du nord au sud), trois chemins vers trois
-  fermes ; l'église, 24 maisons, 3 fermes (28 bâtiments). Les routes sont celles du moteur (`routes` du secteur, `js/routes.js`).
+- **Le bourg, tiré de la graine** (Jérôme, 6 déc. 2026, v0.187.0 : « augmenter l'aire de jeu, rendre les chemins et les routes plus organiques
+  (pas lignes droites) ; plus de maisons le long des routes, orientations plus organiques ») : `js/destruction-bourg.js` (pur), nombres dans `BOURG`.
+  Le carré passe à **600 × 450 m** ; le terrain garde 1 200 × 900 m (le même coût de dessin ; 300 m de bords). Deux routes pavées qui serpentent
+  (Catmull-Rom par des points de passage qui ondulent sur deux fréquences) se croisent au carrefour ; quatre chemins partent d'elles en tournant,
+  un cinquième fait une boucle d'une route à l'autre. Les maisons suivent les routes des deux côtés, plus serrées près du carrefour (une place
+  libre de 26 m), chacune **tournée vers sa route** (façade ou, une fois sur quatre, pignon sur rue, de travers de quelques degrés) ; l'église au
+  coin de la place, la nef le long de la grand-rue ; une à trois fermes au bord des chemins. 40 à 50 bâtiments selon la graine (28 avant).
+  Chaque bâtiment est tiré dans le générateur tel que le moteur le tirera (même graine, même angle) : sa boîte ne touche ni une case de chaussée
+  (la règle de `poserBatis`, case par case) ni un autre bâtiment ; tous ceux qui sont tirés sont posés (l'outil le vérifie).
+  La garnison (deux régiments dans la grand-rue, un sur la place), les postes (tous les 45 m le long des routes) et les entrées des renforts (où
+  les routes pavées sortent du carré) viennent du bourg.
+- **Deux ajouts au moteur, sans effet sur le jeu** : `genererBati(sorte, graine, tour)` tourne tout le bâtiment d'un angle libre (en quarts de
+  tour, fractionnaire ; un `rot` entier passe toujours par la table, au bit près ; le dessin, `rendu/bati.js`, prend l'angle) et une place de
+  bâtiment `fixe` n'a ni jeu ni glissement ; une place de route peut porter son `ondule` (0 : le tracé est gardé tel quel ; à 3 m sur des tronçons
+  de 6 m, la route zigzaguait).
 - La garnison : trois régiments de 100 dans la grand-rue et au carrefour (`GARNISON.places`).
 - Le curseur : la visée suit le rayon de l'écran jusqu'à la première pièce debout d'un bâtiment (un toit visé est touché), sinon le sol, puis elle
   est ramenée dans le carré (un clic hors du carré tombe sur son bord).
@@ -55,12 +68,15 @@ un toucher tire, pincer zoome, le HUD tient sans chevauchement.
 
 ## Mesures (v0.186.0, rendu logiciel du conteneur, 1 280 × 800)
 
-`node outils/destruction.mjs` : 28 bâtiments posés, 300 hommes ; 60 obus remplissent ~60 % de la jauge (282 pièces, l'outil la force ensuite) ;
+v0.187.0, graine 7 : 46 bâtiments tirés et posés, 7 routes et chemins ; temps d'image ~140 à 160 ms au départ, ~180 ms tout dézoomé (le bourg plus grand). Avant (v0.186.0) : 28 bâtiments posés, 300 hommes ; 60 obus remplissent ~60 % de la jauge (282 pièces, l'outil la force ensuite) ;
 un renfort entré à 20 s ; la Colère au carrefour : ~30 hommes tués, ~450 pièces tombées de plus, 3 bâtiments rasés, les trois régiments proches en
 déroute. Temps d'image : ~100 à 120 ms au départ, ~120 à 140 ms tout dézoomé, champignon compris (à comparer d'une version à l'autre seulement).
 
 ## Pièges
 
+- **La visée à chaque image** (v0.187.0) : `viseAu` suit le rayon de l'écran par pas de 30 cm et demandait à chaque bâtiment si le point était
+  dans une de ses pièces ; à 46 bâtiments, de près, l'image ne venait plus (la capture de l'outil attendait plus de deux minutes). Désormais la
+  boîte du bâtiment d'abord.
 - **L'heure figée bloquait le moral** (v0.186.0) : le moteur ne calcule le moral que quand `tickJour % 30 === 0` ; la page remettait `tickJour`
   à la même valeur à chaque pas, qui n'était pas un multiple de 30 : aucun régiment ne fuyait jamais. Désormais `tickJour` tourne sur une seconde
   à partir d'un multiple de 30 (l'heure ne bouge pas à l'œil) ; l'outil imprime les moraux après l'éclair.

@@ -1,8 +1,8 @@
 {
-  "version": "0.186.1",
+  "version": "0.187.0",
   "date": "2026-12-06",
   "changes": [
-    "Destruction se joue au doigt, sur téléphone et tablette : toucher pour tirer, un doigt pour déplacer, deux pour zoomer et tourner",
-    "Destruction : un appui long n'ouvre plus la recherche ni le menu du navigateur"
+    "Destruction : une aire de jeu plus grande (600 × 450 m), un bourg tiré de la graine",
+    "Destruction : des routes et des chemins qui serpentent, des maisons le long des routes, tournées vers elles"
   ]
 }

@@ -1,5 +1,5 @@
 /* Le prototype « Destruction » (Jérôme, 5 déc. 2026) : on est le dieu de la guerre. Un bourg, sa garnison de trois régiments et ses renforts, un
-   terrain de 1 200 × 900 m aux bords noirs ; le curseur ne sort pas du carré central (400 × 300 m, la taille habituelle) ; des tirs infinis (trois
+   terrain de 1 200 × 900 m aux bords noirs ; le curseur ne sort pas du carré central (600 × 450 m, v0.187.0) ; des tirs infinis (trois
    puissances) et la Colère, qui se remplit de ce qu'on détruit et éclate en champignon ; une barre de vie au-dessus de chaque régiment.
    « Juste pour voir si le côté destruction est fun. » La Colère : destruction-colere.js (la règle) et destruction-champignon.js (le dessin) ;
    les comportements et les renforts : destruction-garnison.js.
@@ -8,21 +8,22 @@
    `avancer` fait tomber les obus (cratères, pavés arrachés, bâtiments qui s'abattent, feu, hommes tués, moral, déroute). Comme les maquettes du labo (labo-arcade.js),
    la page ôte nos régiments, fait taire l'IA d'en face et fige l'heure : pas de nuit, pas de fin. Les chemins sont les routes
    du moteur. Aucune sauvegarde. Le jeu (main.js) n'en sait rien. */
-import { PALETTE, ALERTES } from './palette.js?v=0.186.1';
-import { nouvelleBataille, avancer, zone, PAS, NOUS, EUX } from './bataille.js?v=0.186.1';
-import { compacter, place } from './army.js?v=0.186.1';
-import { creerRendu } from './rendu3d.js?v=0.186.1';
-import { loadThree } from './three-lib.js?v=0.186.1';
-import { REGLAGES } from './data/reglages.js?v=0.186.1';
-import { CALIBRES } from './data/calibres.js?v=0.186.1';
-import { SOLEIL_JEU } from './data/soleil.js?v=0.186.1';
-import { ARTICULE, BOUE_SOLDATS, SANG, VARIETE_SOLDATS } from './data/aspect-soldat.js?v=0.186.1';
-import { contient, debout } from './bati.js?v=0.186.1';
-import { hash2 } from './lib/rng.js?v=0.186.1';
-import { TERRAIN_DESTRUCTION, VILLAGE, CHEMINS, GARNISON, PUISSANCES, COLERE, CHAMPIGNON, VOL, HEURE, SECOUSSE, RASE } from './data/destruction.js?v=0.186.1';
-import { creerColere, chargeColere, declencher, pasColere } from './destruction-colere.js?v=0.186.1';
-import { creerChampignons } from './destruction-champignon.js?v=0.186.1';
-import { creerGarnison, pasGarnison } from './destruction-garnison.js?v=0.186.1';
+import { PALETTE, ALERTES } from './palette.js?v=0.187.0';
+import { nouvelleBataille, avancer, zone, PAS, NOUS, EUX } from './bataille.js?v=0.187.0';
+import { compacter, place } from './army.js?v=0.187.0';
+import { creerRendu } from './rendu3d.js?v=0.187.0';
+import { loadThree } from './three-lib.js?v=0.187.0';
+import { REGLAGES } from './data/reglages.js?v=0.187.0';
+import { CALIBRES } from './data/calibres.js?v=0.187.0';
+import { SOLEIL_JEU } from './data/soleil.js?v=0.187.0';
+import { ARTICULE, BOUE_SOLDATS, SANG, VARIETE_SOLDATS } from './data/aspect-soldat.js?v=0.187.0';
+import { contient, debout } from './bati.js?v=0.187.0';
+import { hash2 } from './lib/rng.js?v=0.187.0';
+import { TERRAIN_DESTRUCTION, PUISSANCES, COLERE, CHAMPIGNON, VOL, HEURE, SECOUSSE, RASE } from './data/destruction.js?v=0.187.0';
+import { creerColere, chargeColere, declencher, pasColere } from './destruction-colere.js?v=0.187.0';
+import { creerChampignons } from './destruction-champignon.js?v=0.187.0';
+import { creerGarnison, pasGarnison } from './destruction-garnison.js?v=0.187.0';
+import { genererBourg } from './destruction-bourg.js?v=0.187.0';
 
 const $ = id => document.getElementById(id);
 const SVG = 'http://www.w3.org/2000/svg';
@@ -46,12 +47,13 @@ rendu.varieteSoldats = VARIETE_SOLDATS; rendu.boueSoldats = BOUE_SOLDATS; rendu.
 const champignons = creerChampignons(await loadThree(), rendu.scene, (x, z) => rendu.hauteurSol(x, z));
 
 // ─── Une partie : le village, la garnison, les chemins ───
-let B = null, Z = null, tick0 = 0, nCoup = 0, graine = +(params.get('seed') ?? 0) || Math.floor(Date.now() % 1e6);
+let B = null, Z = null, bourg = null, tick0 = 0, nCoup = 0, graine = +(params.get('seed') ?? 0) || Math.floor(Date.now() % 1e6);
 let puissance = 0, colere = null, garnison = null, horlogeJeu = 0, eclair = 0, pause = false, secousse = 0, secousseForce = 0;
 const barresReg = new Map();
 
 function monterPartie() {
-  B = nouvelleBataille(graine, R, { taille: { ...TERRAIN_DESTRUCTION, batis: VILLAGE, routes: CHEMINS }, largages: false, caprices: false, jours: 1 });
+  bourg = genererBourg(graine, TERRAIN_DESTRUCTION);      // (les routes qui serpentent, les maisons tournées vers elles : destruction-bourg.js)
+  B = nouvelleBataille(graine, R, { taille: { ...TERRAIN_DESTRUCTION, batis: bourg.batis, routes: bourg.routes }, largages: false, caprices: false, jours: 1 });
   Z = zone(B);
   const { etat, armee: A } = B;
   etat.meteo = etat.meteo.map(() => 'sec');
@@ -65,18 +67,18 @@ function monterPartie() {
   // la garnison dans les rues et au carrefour (où elle fuit en déroute : destruction-garnison.js le tient à jour)
   const eux = etat.regiments.filter(r => r.camp === EUX), p = [0, 0];
   eux.forEach((reg, k) => {
-    const P = GARNISON.places[k % GARNISON.places.length];
-    reg.ordre = { ...reg.ordre, x: Z.x0 + P.x, y: Z.y0 + P.y, cols: P.cols, fx: 0, fy: 1 };
+    const P = bourg.garnison[k % bourg.garnison.length];
+    reg.ordre = { ...reg.ordre, x: Z.x0 + P.x, y: Z.y0 + P.y, cols: 12, fx: 0, fy: 1 };
     reg.depart = { ...reg.ordre, y: Z.y0 - 110 };
     for (let i = 0; i < A.n; i++) if (A.reg[i] === reg.id) { place(reg.ordre, A.slot[i], p); A.x[i] = p[0] + (hash2(i, graine, 3) - 0.5) * 0.6; A.y[i] = p[1] + (hash2(i, graine, 4) - 0.5) * 0.6; A.vx[i] = A.vy[i] = 0; }
   });
   rendu.attacher(B);
   // la vue : tout le village
-  rendu.vue.cx = Z.x0 + 200; rendu.vue.cz = Z.y0 + 155; rendu.vue.zoom = 1;      // (un indice de ZOOMS : 2 px/m, tout le village)
-  nCoup = 0; colere = creerColere(B); garnison = creerGarnison(B, Z);
+  rendu.vue.cx = Z.x0 + bourg.centre[0]; rendu.vue.cz = Z.y0 + bourg.centre[1]; rendu.vue.zoom = 1;      // (un indice de ZOOMS : 2 px/m, le cœur du bourg)
+  nCoup = 0; colere = creerColere(B); garnison = creerGarnison(B, Z, bourg);
   for (const el of barresReg.values()) el.remove();
   barresReg.clear();
-  window.__destruction = { B, Z, tirer, tirerExtra, rendu, colere, garnison, champignons, get coups() { return nCoup; } };       // pour les outils (outils/destruction.mjs) : lecture et tirs
+  window.__destruction = { B, Z, bourg, tirer, tirerExtra, rendu, colere, garnison, champignons, get coups() { return nCoup; } };       // pour les outils (outils/destruction.mjs) : lecture et tirs
 }
 
 // ─── Les tirs ───
@@ -100,7 +102,11 @@ function viseAu(px, py) {
   const L = Math.hypot(G[0] - x, h0 - hH, G[1] - z), n = Math.ceil(L / 0.3);
   for (let q = 0; q <= n; q++) {
     const u = q / n, X = x + (G[0] - x) * u, Y = hH + (h0 - hH) * u, W = z + (G[1] - z) * u;
-    for (const Bt of B.batis) if (contient(Bt.b, X - Bt.wx, Y - Bt.base, W - Bt.wz)) return dansCarre(X, W);
+    for (const Bt of B.batis) {
+      const e = Bt.b.emprise, bx = X - Bt.wx, bz = W - Bt.wz;
+      if (bx < e.x0 - 1 || bx > e.x1 + 1 || bz < e.z0 - 1 || bz > e.z1 + 1) continue;      // (hors de sa boîte : rien à chercher ; chaque image, 46 bâtiments)
+      if (contient(Bt.b, bx, Y - Bt.base, bz)) return dansCarre(X, W);
+    }
   }
   return dansCarre(G[0], G[1]);
 }

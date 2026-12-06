@@ -1,5 +1,9 @@
 # Journal des versions
 
+## 0.187.0 — 2026-12-06
+- Destruction : une aire de jeu plus grande (600 × 450 m), un bourg tiré de la graine
+- Destruction : des routes et des chemins qui serpentent, des maisons le long des routes, tournées vers elles
+
 ## 0.186.1 — 2026-12-06
 - Destruction se joue au doigt, sur téléphone et tablette : toucher pour tirer, un doigt pour déplacer, deux pour zoomer et tourner
 - Destruction : un appui long n'ouvre plus la recherche ni le menu du navigateur

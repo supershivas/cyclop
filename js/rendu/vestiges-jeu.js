@@ -2,7 +2,7 @@
 // trois brins et des fils en croix d'un piquet à l'autre ; une travée coupée ne laisse que deux bouts à terre) et les tombes (une croix de bois sur un
 // tertre au cimetière, une croix grise là où un homme est tombé ; couchée par un obus). Dès `pres` px/m. Refait quand un obus touche un vestige
 // (`T.vestiges.version`). Le rendu ne modifie jamais l'état.
-import { hash2 } from '../lib/rng.js?v=0.186.1';
+import { hash2 } from '../lib/rng.js?v=0.187.0';
 
 export const VESTIGES_JEU = {
   pres: 4,                                          // px/m : à partir de là
