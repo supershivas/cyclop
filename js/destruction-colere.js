@@ -6,11 +6,11 @@
    part du point et que la page fait avancer à chaque pas : elle tue et jette les corps (`mourir`, le vol des corps du jeu), abat les bâtiments
    (`abimer` de bati.js, coup par coup) et y met le feu, allume les arbres ; la terreur fait fuir tous les régiments proches (le moral du jeu).
    Aucun hasard hors de `hash2` ; aucune horloge hors du temps de la bataille. La règle du jeu (bataille.js) n'en sait rien. */
-import { NOUS, EUX, mourir } from './bataille.js?v=0.186.0';
-import { effrayer } from './army.js?v=0.186.0';
-import { abimer, sommet, allumer, combustible } from './bati.js?v=0.186.0';
-import { hash2 } from './lib/rng.js?v=0.186.0';
-import { COLERE as C } from './data/destruction.js?v=0.186.0';
+import { NOUS, EUX, mourir } from './bataille.js?v=0.186.1';
+import { effrayer } from './army.js?v=0.186.1';
+import { abimer, sommet, allumer, combustible } from './bati.js?v=0.186.1';
+import { hash2 } from './lib/rng.js?v=0.186.1';
+import { COLERE as C } from './data/destruction.js?v=0.186.1';
 
 // La destruction faite jusqu'ici : les pièces tombées, les hommes de la garnison tués (en points)
 export function scoreDestruction(B) {

@@ -8,21 +8,21 @@
    `avancer` fait tomber les obus (cratères, pavés arrachés, bâtiments qui s'abattent, feu, hommes tués, moral, déroute). Comme les maquettes du labo (labo-arcade.js),
    la page ôte nos régiments, fait taire l'IA d'en face et fige l'heure : pas de nuit, pas de fin. Les chemins sont les routes
    du moteur. Aucune sauvegarde. Le jeu (main.js) n'en sait rien. */
-import { PALETTE, ALERTES } from './palette.js?v=0.186.0';
-import { nouvelleBataille, avancer, zone, PAS, NOUS, EUX } from './bataille.js?v=0.186.0';
-import { compacter, place } from './army.js?v=0.186.0';
-import { creerRendu } from './rendu3d.js?v=0.186.0';
-import { loadThree } from './three-lib.js?v=0.186.0';
-import { REGLAGES } from './data/reglages.js?v=0.186.0';
-import { CALIBRES } from './data/calibres.js?v=0.186.0';
-import { SOLEIL_JEU } from './data/soleil.js?v=0.186.0';
-import { ARTICULE, BOUE_SOLDATS, SANG, VARIETE_SOLDATS } from './data/aspect-soldat.js?v=0.186.0';
-import { contient, debout } from './bati.js?v=0.186.0';
-import { hash2 } from './lib/rng.js?v=0.186.0';
-import { TERRAIN_DESTRUCTION, VILLAGE, CHEMINS, GARNISON, PUISSANCES, COLERE, CHAMPIGNON, VOL, HEURE, SECOUSSE, RASE } from './data/destruction.js?v=0.186.0';
-import { creerColere, chargeColere, declencher, pasColere } from './destruction-colere.js?v=0.186.0';
-import { creerChampignons } from './destruction-champignon.js?v=0.186.0';
-import { creerGarnison, pasGarnison } from './destruction-garnison.js?v=0.186.0';
+import { PALETTE, ALERTES } from './palette.js?v=0.186.1';
+import { nouvelleBataille, avancer, zone, PAS, NOUS, EUX } from './bataille.js?v=0.186.1';
+import { compacter, place } from './army.js?v=0.186.1';
+import { creerRendu } from './rendu3d.js?v=0.186.1';
+import { loadThree } from './three-lib.js?v=0.186.1';
+import { REGLAGES } from './data/reglages.js?v=0.186.1';
+import { CALIBRES } from './data/calibres.js?v=0.186.1';
+import { SOLEIL_JEU } from './data/soleil.js?v=0.186.1';
+import { ARTICULE, BOUE_SOLDATS, SANG, VARIETE_SOLDATS } from './data/aspect-soldat.js?v=0.186.1';
+import { contient, debout } from './bati.js?v=0.186.1';
+import { hash2 } from './lib/rng.js?v=0.186.1';
+import { TERRAIN_DESTRUCTION, VILLAGE, CHEMINS, GARNISON, PUISSANCES, COLERE, CHAMPIGNON, VOL, HEURE, SECOUSSE, RASE } from './data/destruction.js?v=0.186.1';
+import { creerColere, chargeColere, declencher, pasColere } from './destruction-colere.js?v=0.186.1';
+import { creerChampignons } from './destruction-champignon.js?v=0.186.1';
+import { creerGarnison, pasGarnison } from './destruction-garnison.js?v=0.186.1';
 
 const $ = id => document.getElementById(id);
 const SVG = 'http://www.w3.org/2000/svg';
@@ -76,7 +76,7 @@ function monterPartie() {
   nCoup = 0; colere = creerColere(B); garnison = creerGarnison(B, Z);
   for (const el of barresReg.values()) el.remove();
   barresReg.clear();
-  window.__destruction = { B, Z, tirer, tirerExtra, rendu, colere, garnison, champignons };       // pour les outils (outils/destruction.mjs) : lecture et tirs
+  window.__destruction = { B, Z, tirer, tirerExtra, rendu, colere, garnison, champignons, get coups() { return nCoup; } };       // pour les outils (outils/destruction.mjs) : lecture et tirs
 }
 
 // ─── Les tirs ───
@@ -121,26 +121,67 @@ choisir(0);
 let toastT = 0;
 function dire(texte) { const t = $('de-toast'); t.textContent = texte; t.hidden = false; toastT = 2; }
 
-// ─── La souris et le clavier ───
-let survol = null, glisse = null;
+// ─── La souris, le doigt et le clavier ───
+// Souris : clic = tirer, clic droit glissé = déplacer, molette = zoom. Doigt (téléphone, tablette ; Jérôme, 6 déc. 2026) : toucher = tirer (le
+// réticule suit le doigt tant qu'il est posé), un doigt glissé = déplacer, deux doigts : pincer = zoom, tourner = tourner la vue, glisser = déplacer ;
+// toucher en pause = reprendre. Aucun appui long ne fait rien (ni menu, ni sélection, ni recherche du navigateur : `contextmenu` et `selectstart`
+// sont refusés, et le CSS coupe la sélection et le menu d'iOS).
+let survol = null, glisse = null, geste = null;
+const doigts = new Map();
 const posCanvas = e => { const r = canvas.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; };
-canvas.addEventListener('contextmenu', e => e.preventDefault());
+const TAP = { souris: 4, doigt: 12 }, PINCE = 1.35;      // px avant qu'un appui devienne un glissé ; rapport d'écart des deux doigts pour un cran de zoom
+addEventListener('contextmenu', e => e.preventDefault());
+addEventListener('selectstart', e => e.preventDefault());
+const parEcran = () => (window.devicePixelRatio || 1) / rendu.vue.facteur / rendu.ppm;
+function deuxDoigts() {
+  const [a, b] = [...doigts.values()];
+  return { d: Math.hypot(b.x - a.x, b.y - a.y) || 1, a: Math.atan2(b.y - a.y, b.x - a.x), x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 };
+}
+canvas.addEventListener('pointerdown', e => {
+  const doigt = e.pointerType !== 'mouse';
+  canvas.setPointerCapture(e.pointerId);
+  doigts.set(e.pointerId, { x: e.clientX, y: e.clientY });
+  if (doigts.size === 2) { if (glisse) glisse.bouge = true; geste = deuxDoigts(); survol = null; return; }
+  if (doigts.size > 2) return;
+  glisse = { x: e.clientX, y: e.clientY, x0: e.clientX, y0: e.clientY, bouton: e.button, bouge: false, doigt };
+  if (doigt) survol = posCanvas(e);
+});
 canvas.addEventListener('pointermove', e => {
-  survol = posCanvas(e);
+  const f = doigts.get(e.pointerId);
+  if (f) { f.x = e.clientX; f.y = e.clientY; }
+  if (geste && doigts.size >= 2) {
+    const g = deuxDoigts(), k = parEcran();
+    rendu.deplacerEcran(-(g.x - geste.x) * k, -(g.y - geste.y) * k);
+    let da = g.a - geste.a; if (da > Math.PI) da -= 2 * Math.PI; if (da < -Math.PI) da += 2 * Math.PI;
+    rendu.tourner(-da, 0);
+    geste.x = g.x; geste.y = g.y; geste.a = g.a;
+    if (g.d / geste.d > PINCE || g.d / geste.d < 1 / PINCE) {
+      const r = canvas.getBoundingClientRect();
+      rendu.zoomer(g.d > geste.d ? 1 : -1, [g.x - r.left, g.y - r.top]); geste.d = g.d;
+    }
+    return;
+  }
+  if (!glisse || glisse.doigt || e.pointerType === 'mouse') survol = posCanvas(e);
   if (!glisse) return;
   const dx = e.clientX - glisse.x, dy = e.clientY - glisse.y; glisse.x = e.clientX; glisse.y = e.clientY;
-  if (Math.abs(e.clientX - glisse.x0) + Math.abs(e.clientY - glisse.y0) > 4) glisse.bouge = true;
-  if (glisse.bouton !== 0) { const k = (window.devicePixelRatio || 1) / rendu.vue.facteur / rendu.ppm; rendu.deplacerEcran(-dx * k, -dy * k); }
+  if (Math.abs(e.clientX - glisse.x0) + Math.abs(e.clientY - glisse.y0) > (glisse.doigt ? TAP.doigt : TAP.souris)) glisse.bouge = true;
+  if (glisse.bouton !== 0 || (glisse.doigt && glisse.bouge)) { const k = parEcran(); rendu.deplacerEcran(-dx * k, -dy * k); }
 });
-canvas.addEventListener('pointerleave', () => { survol = null; });
-canvas.addEventListener('pointerdown', e => { glisse = { x: e.clientX, y: e.clientY, x0: e.clientX, y0: e.clientY, bouton: e.button, bouge: false }; canvas.setPointerCapture(e.pointerId); });
-canvas.addEventListener('pointerup', e => {
+canvas.addEventListener('pointerleave', e => { if (e.pointerType === 'mouse') survol = null; });
+function lacher(e, tirerSiTape) {
+  doigts.delete(e.pointerId);
+  if (doigts.size < 2) geste = null;
+  if (doigts.size) { if (glisse) glisse.bouge = true; return; }
   const g = glisse; glisse = null;
-  if (!g || g.bouton !== 0 || g.bouge || pause) return;
+  if (g?.doigt) survol = null;
+  if (!tirerSiTape || !g || g.bouton !== 0 || g.bouge) return;
+  if (pause) { if (g.doigt) basculerPause(); return; }
   const v = viseAu(...posCanvas(e)); if (!v) return;
   if (puissance === 3) { const r = tirerExtra(...v); if (r.refus) dire(r.refus); }
   else tirer(PUISSANCES[puissance].cal, ...v);
-});
+}
+canvas.addEventListener('pointerup', e => lacher(e, true));
+canvas.addEventListener('pointercancel', e => lacher(e, false));
 canvas.addEventListener('wheel', e => { e.preventDefault(); rendu.zoomer(e.deltaY < 0 ? 1 : -1, posCanvas(e)); }, { passive: false });
 
 const tenues = new Set();

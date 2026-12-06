@@ -45,6 +45,14 @@ Clic : tirer (aucune recharge) ; 1, 2, 3 : Pierre (75), Poing (155), Masse (220)
 avant) ; molette : zoom ; clic droit glissé : déplacer ; ZQSD ou flèches : déplacer ; A/E : tourner ; R/F : incliner ;
 Espace : pause (aussi à la perte du focus) ; N : un autre village (autre graine). `?seed=7` impose la graine. Aucune sauvegarde, aucun son.
 
+**Au doigt (Jérôme, 6 déc. 2026, v0.186.1 : « active la possibilité de jouer sur mobile / iPad ; désactive la recherche Firefox par longue
+touche »)** : seule cette page ; le jeu reste pour ordinateur. Toucher : tirer (le réticule suit le doigt posé) ; un doigt glissé (plus de 12 px) :
+déplacer ; deux doigts : pincer = un cran de zoom par rapport d'écart de 1,35, tourner = tourner la vue, glisser = déplacer ; toucher en pause :
+reprendre. Aucun appui long n'agit : `contextmenu` et `selectstart` refusés sur toute la page, `user-select: none`, `-webkit-touch-callout: none`,
+`touch-action: none` (pas de zoom de page ni de défilement) ; viewport sans zoom. Sur un écran de moins de 640 px, le nom se raccourcit et les
+barres se resserrent ; les numéros des touches disparaissent au doigt. L'outil vérifie un téléphone (390 × 844) et une tablette (1 024 × 768) :
+un toucher tire, pincer zoome, le HUD tient sans chevauchement.
+
 ## Mesures (v0.186.0, rendu logiciel du conteneur, 1 280 × 800)
 
 `node outils/destruction.mjs` : 28 bâtiments posés, 300 hommes ; 60 obus remplissent ~60 % de la jauge (282 pièces, l'outil la force ensuite) ;

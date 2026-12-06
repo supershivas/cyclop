@@ -84,6 +84,37 @@ await p.mouse.move(640, 420); await p.waitForTimeout(1500);
 verifier(await J(() => document.querySelectorAll('#de-calque path').length >= 3), 'le carré et le réticule sont dessinés');
 await image('pres');
 
+// au doigt (Jérôme, 6 déc.) : un téléphone en portrait, une tablette en paysage ; toucher = tirer, pincer = zoomer, un appui long ne fait rien
+for (const [nom, w, h] of [['telephone', 390, 844], ['tablette', 1024, 768]]) {
+  const ctx = await b.newContext({ viewport: { width: w, height: h }, hasTouch: true, isMobile: true, deviceScaleFactor: 1 });
+  const t = await ctx.newPage();
+  t.on('console', m => { if (m.type() === 'error') erreurs.push(`${nom} : ${m.text()}`); });
+  t.on('pageerror', e => erreurs.push(`${nom} : exception ${e.message}`));
+  await t.goto(srv.base + 'destruction/?seed=7');
+  await t.waitForFunction(() => window.__destruction, null, { timeout: 90000 });
+  await t.waitForTimeout(1500);
+  await t.touchscreen.tap(w / 2, h / 2);
+  await t.waitForTimeout(300);
+  const coups = await t.evaluate(() => window.__destruction.coups);
+  verifier(coups === 1, `${nom} : un toucher tire (${coups} coup)`);
+  // pincer : deux doigts qui s'écartent (CDP), un cran de zoom au moins
+  const cdp = await ctx.newCDPSession(t), z0 = await t.evaluate(() => window.__destruction.rendu.vue.zoom);
+  const pts = e => [{ x: w / 2 - e, y: h / 2, id: 1 }, { x: w / 2 + e, y: h / 2, id: 2 }];
+  await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: pts(30) });
+  for (let e = 35; e <= 140; e += 7) await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: pts(e) });
+  await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+  await t.waitForTimeout(300);
+  const z1 = await t.evaluate(() => window.__destruction.rendu.vue.zoom);
+  verifier(z1 > z0, `${nom} : pincer zoome (zoom ${z0} → ${z1})`);
+  const style = await t.evaluate(() => { const c = getComputedStyle(document.body); return [c.userSelect || c.webkitUserSelect, getComputedStyle(document.getElementById('de-scene')).touchAction]; });
+  verifier(style[0] === 'none' && style[1] === 'none', `${nom} : ni sélection ni geste du navigateur (user-select ${style[0]}, touch-action ${style[1]})`);
+  const debord = await t.evaluate(() => [...document.querySelectorAll('.de-puissance, .de-bilan, .de-nom')].some(el => { const r = el.getBoundingClientRect(); return r.left < 0 || r.right > innerWidth + 0.5; })
+    || (() => { const a = document.querySelector('.de-nom').getBoundingClientRect(), c = document.querySelector('.de-bilan').getBoundingClientRect(); return a.right > c.left; })());
+  verifier(!debord, `${nom} : le HUD tient dans l'écran sans chevauchement`);
+  await t.screenshot({ path: `${sortie}/destruction-${nom}.png` });
+  await ctx.close();
+}
+
 verifier(!erreurs.length, `aucune erreur console${erreurs.length ? ' :\n  ' + erreurs.slice(0, 5).join('\n  ') : ''}`);
 await b.close(); srv.close?.();
 console.log(echecs.length ? `${echecs.length} échec(s)` : 'Tout tient.');

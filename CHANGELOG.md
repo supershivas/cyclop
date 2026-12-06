@@ -1,5 +1,9 @@
 # Journal des versions
 
+## 0.186.1 — 2026-12-06
+- Destruction se joue au doigt, sur téléphone et tablette : toucher pour tirer, un doigt pour déplacer, deux pour zoomer et tourner
+- Destruction : un appui long n'ouvre plus la recherche ni le menu du navigateur
+
 ## 0.186.0 — 2026-12-05
 - Destruction : la Colère se remplit de ce qu'on rase et éclate en champignon, onde de choc et poussière
 - Destruction : la garnison se met à couvert, fuit, se rallie ; des renforts arrivent par les routes
